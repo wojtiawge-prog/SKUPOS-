@@ -136,7 +136,7 @@ const magTxt = await p.evaluate(() => document.querySelector(".sk-main").innerTe
 const grab = (re) => { const m = magTxt.match(re); return m ? m[1] : "?"; };
 near("Magazyn · wartość (ile zapłaciłeś)", grab(/ile zapłaciłeś\)\s*\n\s*([^\n]+)/), E.magCost);
 near("Magazyn · potencjalny przychód", grab(/Potencjalny przychód\s*\n\s*([^\n]+)/), E.magSell);
-near("Magazyn · potencjalny zysk", grab(/Potencjalny zysk\s*\n\s*([^\n]+)/), E.magProfit);
+near("Magazyn · potencjalny zysk", grab(/teraz leży — inny niż zysk z dzisiejszych przyjęć\s*\n\s*([^\n]+)/), E.magProfit);
 ok("Magazyn · ostrzeżenie: materiały bez ceny", /bez ceny sprzedaży/.test(magTxt));
 // Papiery
 await p.locator("aside button:visible", { hasText: "Papiery" }).first().click(); await p.waitForTimeout(1800);
@@ -154,6 +154,13 @@ await p.getByRole("button", { name: "Historia" }).first().click(); await p.waitF
 const hTxt = await p.evaluate(() => document.querySelector(".sk-main").innerText);
 ok("Historia · brak przykładowych liczb (styczeń–maj)", !/42 000 zł|38 000 zł|51 000 zł|58 000 zł/.test(hTxt.replace(/ /g, " ")));
 ok("Historia · poprzedni miesiąc liczony z danych", (hTxt.match(/zysk netto/g) || []).length >= 2, (hTxt.match(/zysk netto/g) || []).length + " miesięcy");
+// Przecinek w polach cen (pola liczbowe nie mogą blokować polskiego zapisu)
+await p.locator("aside button:visible", { hasText: "Magazyn" }).first().click(); await p.waitForTimeout(800);
+await p.getByText(/Odbiorcy i ich ceny/).click(); await p.waitForTimeout(500);
+await p.getByText("Huta Dobra").first().click().catch(() => {}); await p.waitForTimeout(400);
+{ const inp = p.locator("input[inputmode=decimal]").first(); await inp.fill(""); await inp.pressSequentially("1,25", { delay: 30 }); await p.waitForTimeout(200);
+  const saved = await p.evaluate(() => JSON.parse(localStorage.getItem("sk_buyers_v1"))[0].prices);
+  ok("Odbiorcy · wpisanie „1,25” działa (pole pokazuje przecinek, zapis 1.25)", (await inp.inputValue()) === "1,25" && Object.values(saved).includes(1.25), `${await inp.inputValue()} ${JSON.stringify(saved)}`); }
 ok("zero błędów JS", errs.length === 0, errs.join(" | "));
 await browser.close();
 console.log(`\n${passed} OK, ${failed} błędów`);

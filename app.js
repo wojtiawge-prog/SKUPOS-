@@ -159,6 +159,25 @@ const calcWynik = (tx, dispatch, materials, keyOk) => {
 };
 /* średni RZECZYWISTY koszt zakupu kg (ważony wagą ze wszystkich przyjęć); brak przyjęć → cena z cennika */
 const avgCostMap = (tx, materials) => { const a = {}; (tx || []).forEach((t) => (t.pos || []).forEach((p) => { const x = a[p.matId] || (a[p.matId] = { w: 0, v: 0 }); x.w += +p.w || 0; x.v += lineVal(p); })); const out = {}; (materials || []).forEach((m) => { const x = a[m.id]; out[m.id] = x && x.w > 0 ? x.v / x.w : (+m.buy || 0); }); return out; };
+/* Pole liczbowe z polskim przecinkiem: w polu typu number przeglądarki (zwł. Chrome/Windows) nie dają wpisać przecinka.
+   Trzyma tekst wpisany przez użytkownika ("1,5"), a do onChange przekazuje wartość z kropką ("1.5"). */
+function NumIn(props) {
+    const { value, onChange, ...rest } = props;
+    const toS = (v) => (v == null || v === "" || (typeof v === "number" && isNaN(v)) ? "" : String(v).replace(".", ","));
+    const norm = (s) => s.replace(",", ".");
+    const [draft, setDraft] = useState(toS(value));
+    useEffect(() => {
+        const same = (draft === "" && (value == null || value === "" || +value === 0)) || (draft !== "" && parseFloat(norm(draft)) === parseFloat(String(value).replace(",", ".")));
+        if (!same) setDraft(toS(value));
+    }, [value]);
+    return React.createElement("input", { inputMode: "decimal", autoComplete: "off", ...rest, type: "text", value: draft, onChange: (e) => {
+            let s = String(e.target.value).replace(/[^\d,.\-]/g, "").replace(/\./g, ",");
+            const k = s.indexOf(",");
+            if (k >= 0) s = s.slice(0, k + 1) + s.slice(k + 1).replace(/,/g, "");
+            setDraft(s);
+            if (onChange) onChange({ target: { value: norm(s), name: e.target.name }, currentTarget: e.target, preventDefault() { }, stopPropagation() { } });
+        } });
+}
 const supplierName = (tx) => tx.kind === "FPO" ? `${tx.osoba.imie} ${tx.osoba.nazwisko}` : tx.firma.nazwa;
 const PAY = { gotowka: { label: "Gotówka", icon: Banknote }, przelew: { label: "Przelew", icon: CreditCard }, blik: { label: "BLIK", icon: Wallet } };
 /* ─────────── DANE POKAZOWE (tryb demo do sprzedaży) ─────────── */
@@ -1658,11 +1677,11 @@ function KonkurencjaView({ materials }) {
             React.createElement("label", { style: label }, "Nazwa skupu"),
             React.createElement("input", { style: inputStyle, value: edit.nazwa, onChange: e => setEdit({ ...edit, nazwa: e.target.value }), placeholder: "np. Z\u0142om-Stal Cz\u0119stochowa" }),
             React.createElement("label", { style: label }, "Odleg\u0142o\u015B\u0107 od Ciebie (km)"),
-            React.createElement("input", { type: "number", step: "0.1", style: { ...inputStyle, fontFamily: "var(--mono)", fontWeight: 700 }, value: edit.odleglosc, onChange: e => setEdit({ ...edit, odleglosc: e.target.value }), placeholder: "np. 3.5" }),
+            React.createElement(NumIn, { step: "0.1", style: { ...inputStyle, fontFamily: "var(--mono)", fontWeight: 700 }, value: edit.odleglosc, onChange: e => setEdit({ ...edit, odleglosc: e.target.value }), placeholder: "np. 3.5" }),
             React.createElement("label", { style: label }, "Ceny skupu konkurenta (z\u0142/kg)"),
             React.createElement("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8 } }, ["CU", "AL", "FE", "SS", "PB"].map(g => (React.createElement("div", { key: g },
                 React.createElement("div", { style: { fontSize: 12.5, color: "var(--muted)", marginBottom: 4 } }, METAL_LBL[g]),
-                React.createElement("input", { type: "number", step: "0.01", value: edit.ceny[g] || "", onChange: e => setEdit({ ...edit, ceny: { ...edit.ceny, [g]: parseFloat(e.target.value) || 0 } }), placeholder: "0", style: { width: "100%", padding: "9px 10px", borderRadius: 9, border: "1px solid var(--line2)", background: "var(--surface2)", color: "var(--text)", fontSize: 14, fontFamily: "var(--mono)", fontWeight: 700, outline: "none", boxSizing: "border-box" } }))))),
+                React.createElement(NumIn, { step: "0.01", value: edit.ceny[g] || "", onChange: e => setEdit({ ...edit, ceny: { ...edit.ceny, [g]: parseFloat(e.target.value) || 0 } }), placeholder: "0", style: { width: "100%", padding: "9px 10px", borderRadius: 9, border: "1px solid var(--line2)", background: "var(--surface2)", color: "var(--text)", fontSize: 14, fontFamily: "var(--mono)", fontWeight: 700, outline: "none", boxSizing: "border-box" } }))))),
             React.createElement("label", { style: label }, "Notatka (opcjonalnie)"),
             React.createElement("input", { style: inputStyle, value: edit.notatka, onChange: e => setEdit({ ...edit, notatka: e.target.value }), placeholder: "np. wy\u017Csze ceny miedzi" }),
             React.createElement("button", { style: { ...btnCopper, marginTop: 14 }, onClick: () => {
@@ -1898,7 +1917,7 @@ Odpowiedz WYŁĄCZNIE czystym JSON (tablica): [{"metal":"nazwa","kierunek":"w g�
                     [["min", "Marża krytyczna — alarm czerwony", "var(--red)"], ["ostrzezenie", "Marża niska — ostrzeżenie", "var(--amber)"], ["dobry", "Marża docelowa — cel rentowności", "var(--green)"]].map(([key, opis, kol]) => (React.createElement("div", { key: key, style: { marginBottom: 16 } },
                         React.createElement("label", { style: { fontSize: 14, color: "var(--muted)", display: "block", marginBottom: 6, lineHeight: 1.4 } }, opis),
                         React.createElement("div", { style: { display: "flex", gap: 10, alignItems: "center" } },
-                            React.createElement("input", { type: "number", value: progi[key], onChange: e => saveProgi({ ...progi, [key]: parseFloat(e.target.value) || 0 }), style: { flex: 1, padding: "11px 13px", borderRadius: 11, border: `1.5px solid ${kol}`, background: "var(--surface2)", color: kol, fontSize: 18, fontFamily: "var(--mono)", fontWeight: 800, outline: "none", boxSizing: "border-box" } }),
+                            React.createElement(NumIn, { value: progi[key], onChange: e => saveProgi({ ...progi, [key]: parseFloat(e.target.value) || 0 }), style: { flex: 1, padding: "11px 13px", borderRadius: 11, border: `1.5px solid ${kol}`, background: "var(--surface2)", color: kol, fontSize: 18, fontFamily: "var(--mono)", fontWeight: 800, outline: "none", boxSizing: "border-box" } }),
                             React.createElement("span", { style: { fontSize: 16, color: "var(--muted)", fontWeight: 700 } }, "%"))))),
                     React.createElement("div", { style: { fontSize: 13.5, lineHeight: 1.6, color: "var(--muted)", padding: "10px 12px", background: "var(--surface2)", borderRadius: 10 } },
                         "Metale kolorowe (mied\u017A, aluminium): mar\u017Ca 8-15% to norma. Stal: 15-25%. Ustaw ",
@@ -1925,7 +1944,7 @@ Odpowiedz WYŁĄCZNIE czystym JSON (tablica): [{"metal":"nazwa","kierunek":"w g�
                     React.createElement("div", { style: { display: "flex", gap: 8, marginTop: 12 } },
                         React.createElement("div", { style: { flex: 1 } },
                             React.createElement("label", { style: { fontSize: 12.5, color: "var(--muted)", marginBottom: 4, display: "block" } }, "Cena teraz (z\u0142/kg)"),
-                            React.createElement("input", { type: "number", step: "0.01", value: d.now, onChange: e => { const v = parseFloat(e.target.value) || 0; saveNot({ ...notowania, [metal]: { ...d, prev: d.now, now: v, hist: [...d.hist.slice(-5), v] } }); }, style: { width: "100%", padding: "9px 11px", borderRadius: 9, border: "1px solid var(--line2)", background: "var(--surface2)", color: "var(--text)", fontSize: 15, fontFamily: "var(--mono)", fontWeight: 700, outline: "none", boxSizing: "border-box" } }))),
+                            React.createElement(NumIn, { step: "0.01", value: d.now, onChange: e => { const v = parseFloat(e.target.value) || 0; saveNot({ ...notowania, [metal]: { ...d, prev: d.now, now: v, hist: [...d.hist.slice(-5), v] } }); }, style: { width: "100%", padding: "9px 11px", borderRadius: 9, border: "1px solid var(--line2)", background: "var(--surface2)", color: "var(--text)", fontSize: 15, fontFamily: "var(--mono)", fontWeight: 700, outline: "none", boxSizing: "border-box" } }))),
                     Math.abs(zmiana) > 2 && (React.createElement("div", { style: { marginTop: 10, padding: "9px 11px", background: up ? "rgba(16,185,129,.08)" : "rgba(220,38,38,.08)", borderRadius: 9, fontSize: 13.5, color: up ? "var(--green)" : "var(--red)", lineHeight: 1.5 } }, up ? `Cena rośnie — rozważ podniesienie skupu, by przyciągnąć dostawców, lub sprzedaj zapas zanim spadnie.` : `Cena spada — rozważ szybką sprzedaż zapasu i ostrożność przy skupie po wysokiej cenie.`))));
             }),
             !dodajMetalOpen ? (React.createElement("button", { onClick: () => setDodajMetalOpen(true), style: { ...btnGhost, marginTop: 4, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 } },
@@ -2195,10 +2214,10 @@ function Cennik({ materials, setMaterials, canEdit = true, company, showMargin =
             React.createElement("div", { style: { display: "flex", gap: 10 } },
                 React.createElement("div", { style: { flex: 1 } },
                     React.createElement("label", { style: label }, "Cena skupu (z\u0142/kg)"),
-                    React.createElement("input", { style: { ...inputStyle, fontFamily: "var(--mono)", fontWeight: 700, fontSize: 18 }, type: "number", inputMode: "decimal", value: b, onChange: (e) => setB(e.target.value) })),
+                    React.createElement(NumIn, { style: { ...inputStyle, fontFamily: "var(--mono)", fontWeight: 700, fontSize: 18 }, inputMode: "decimal", value: b, onChange: (e) => setB(e.target.value) })),
                 React.createElement("div", { style: { flex: 1 } },
                     React.createElement("label", { style: label }, "Cena sprzeda\u017Cy"),
-                    React.createElement("input", { style: { ...inputStyle, fontFamily: "var(--mono)", fontWeight: 700, fontSize: 18 }, type: "number", inputMode: "decimal", value: s, onChange: (e) => setS(e.target.value) }))),
+                    React.createElement(NumIn, { style: { ...inputStyle, fontFamily: "var(--mono)", fontWeight: 700, fontSize: 18 }, inputMode: "decimal", value: s, onChange: (e) => setS(e.target.value) }))),
             priceIssue(parseFloat(s), parseFloat(b)) && React.createElement("div", { style: { fontSize: 13.5, color: "var(--red)", fontWeight: 600, margin: "10px 2px 0" } }, priceIssue(parseFloat(s), parseFloat(b)) === "high" ? "Sprawdź cenę sprzedaży — jest ponad 2,5× wyższa od skupu. Taka cena nie wejdzie do zysku na pulpicie." : "Cena sprzedaży poniżej ceny skupu — na tym metalu tracisz."),
             React.createElement("div", { style: { fontSize: 14, color: "var(--muted)", margin: "12px 2px 0" } },
                 "Mar\u017Ca: ",
@@ -2377,7 +2396,7 @@ function KonsolidacjaTransportu({ materials, stock, isOwner = true, cost = {} })
                     hint && React.createElement("span", { style: { color: "var(--faint)", fontWeight: 400 } },
                         " \u00B7 ",
                         hint)),
-                React.createElement("input", { type: "number", value: param[k], onChange: e => upd(k, e.target.value), style: { width: "100%", padding: "10px 12px", borderRadius: 10, border: "1px solid var(--line2)", background: "var(--surface2)", color: "var(--text)", fontSize: 15, fontFamily: "var(--mono)", fontWeight: 700, outline: "none", boxSizing: "border-box" } })))),
+                React.createElement(NumIn, { value: param[k], onChange: e => upd(k, e.target.value), style: { width: "100%", padding: "10px 12px", borderRadius: 10, border: "1px solid var(--line2)", background: "var(--surface2)", color: "var(--text)", fontSize: 15, fontFamily: "var(--mono)", fontWeight: 700, outline: "none", boxSizing: "border-box" } })))),
             React.createElement("div", { style: { fontSize: 13, color: "var(--faint)", lineHeight: 1.5, marginTop: 4 } }, "Parametry zapisuj\u0105 si\u0119 lokalnie. Ustaw raz pod swoje auto i tras\u0119 do huty.")))));
 }
 function Magazyn({ materials, stock, mm, dispatch, setDispatch, buyers = [], setBuyers, isOwner = true, punkt = "", tx = [] }) {
@@ -2437,12 +2456,13 @@ function Magazyn({ materials, stock, mm, dispatch, setDispatch, buyers = [], set
                 React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 9 } },
                     React.createElement("div", { style: { width: 36, height: 36, borderRadius: 10, background: "var(--goldSoft)", display: "grid", placeItems: "center" } },
                         React.createElement(TrendingUp, { size: 18, color: "var(--gold)" })),
-                    React.createElement("span", { style: { fontFamily: "var(--display)", fontWeight: 600, fontSize: 15 } }, "Potencjalny zysk")),
+                    React.createElement("span", { style: { fontFamily: "var(--display)", fontWeight: 600, fontSize: 15 } }, "Zysk z towaru na placu", React.createElement("span", { style: { display: "block", fontFamily: "var(--body)", fontWeight: 500, fontSize: 12, color: "var(--muted)", marginTop: 2 } }, "gdy sprzedasz to, co teraz leży — inny niż zysk z dzisiejszych przyjęć"))),
                 React.createElement("span", { style: { fontFamily: "var(--mono)", fontWeight: 600, fontSize: 22, color: profit >= 0 ? "var(--gold)" : "var(--red)" } }, plnShort(profit))),
             bezCeny > 0 && React.createElement("div", { style: { fontSize: 12.5, color: "var(--amber)", marginTop: 8 } }, `${bezCeny} ${bezCeny === 1 ? "materiał" : "materiały"} bez ceny sprzedaży (albo z podejrzaną ceną) — nie wliczone. Uzupełnij w Cenniku.`)),
         minus.length > 0 && React.createElement(Card, { style: { marginTop: 11, background: "rgba(239,68,68,.08)", border: "1px solid rgba(239,68,68,.3)" } },
             React.createElement("div", { style: { fontWeight: 600, fontSize: 14.5, color: "var(--red)" } }, "Wydano więcej, niż przyjęto"),
-            React.createElement("div", { style: { fontSize: 13.5, color: "var(--muted)", marginTop: 4, lineHeight: 1.5 } }, minus.map((m) => `${m.n}: ${kg(stock[m.id])}`).join(" · "), ". Sprawdź wydania albo dopisz brakujące przyjęcia — inaczej stan i wynik są przekłamane.")),
+            React.createElement("div", { style: { fontSize: 13.5, color: "var(--muted)", marginTop: 4, lineHeight: 1.5 } }, minus.map((m) => `${m.n}: ${kg(stock[m.id])}`).join(" · "), "."),
+            React.createElement("div", { style: { fontSize: 13.5, color: "var(--text)", marginTop: 8, lineHeight: 1.5 } }, "Najczęstsza przyczyna: przyjęcia zostały usunięte (anulowane), a wydania tego towaru zostały w systemie. Te metale liczą się jako 0 kg na placu, więc nowe przyjęcia najpierw „spłacają” minus. Usuń zbędne wydania w zakładce Wywozy albo dopisz brakujące przyjęcia.")),
         React.createElement(KonsolidacjaTransportu, { materials: materials, stock: stock, isOwner: isOwner, cost }),
         React.createElement("div", { style: sectionTitle }, "Stany wg materia\u0142u"),
         rows.map((m) => (React.createElement(Card, { key: m.id, pad: 13, style: { marginBottom: 9 } },
@@ -2487,7 +2507,7 @@ function Magazyn({ materials, stock, mm, dispatch, setDispatch, buyers = [], set
             React.createElement("div", { style: { display: "flex", gap: 10 } },
                 React.createElement("div", { style: { flex: 1 } },
                     React.createElement("label", { style: label }, "Masa (kg)"),
-                    React.createElement("input", { style: { ...inputStyle, fontFamily: "var(--mono)", fontWeight: 700, fontSize: 18 }, type: "number", inputMode: "decimal", value: wW, onChange: (e) => setWW(e.target.value), placeholder: "0" })),
+                    React.createElement(NumIn, { style: { ...inputStyle, fontFamily: "var(--mono)", fontWeight: 700, fontSize: 18 }, inputMode: "decimal", value: wW, onChange: (e) => setWW(e.target.value), placeholder: "0" })),
                 React.createElement("div", { style: { flex: 1.4 } },
                     React.createElement("label", { style: label }, "Odbiorca"),
                     React.createElement("input", { style: inputStyle, list: "sk-buyers-list", value: wKontr, onChange: (e) => setWKontr(e.target.value), placeholder: "np. Huta Stali" }),
@@ -2495,7 +2515,7 @@ function Magazyn({ materials, stock, mm, dispatch, setDispatch, buyers = [], set
             (buyers || []).length > 0 && React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 7, marginTop: 10 } }, buyers.map((b) => React.createElement("button", { key: b.id, onClick: () => setWKontr(b.name), style: { padding: "7px 12px", borderRadius: 99, cursor: "pointer", fontSize: 13.5, fontWeight: 700, border: buyerByName(wKontr) === b ? "2px solid var(--copper)" : "1px solid var(--line2)", background: buyerByName(wKontr) === b ? "rgba(16,185,129,.12)" : "transparent", color: "var(--text)" } }, b.name))),
             isOwner && React.createElement("div", { style: { marginTop: 12 } },
                 React.createElement("label", { style: label }, "Cena sprzeda\u017Cy (z\u0142/kg)", buyerByName(wKontr) && buyerByName(wKontr).prices && buyerByName(wKontr).prices[wMat] != null ? React.createElement("span", { style: { color: "var(--faint)", fontWeight: 400 } }, " \u00B7 z cennika odbiorcy, mo\u017Cesz zmieni\u0107") : React.createElement("span", { style: { color: "var(--faint)", fontWeight: 400 } }, " \u00B7 z Twojego cennika, mo\u017Cesz zmieni\u0107")),
-                React.createElement("input", { style: { ...inputStyle, fontFamily: "var(--mono)", fontWeight: 700, fontSize: 18 }, type: "number", inputMode: "decimal", value: wPrice, onChange: (e) => setWPrice(e.target.value), placeholder: "0.00" }),
+                React.createElement(NumIn, { style: { ...inputStyle, fontFamily: "var(--mono)", fontWeight: 700, fontSize: 18 }, inputMode: "decimal", value: wPrice, onChange: (e) => setWPrice(e.target.value), placeholder: "0.00" }),
                 parseFloat(wW) > 0 && parseFloat(wPrice) > 0 && React.createElement("div", { style: { fontSize: 13.5, color: "var(--muted)", marginTop: 6 } }, "Przych\u00F3d z wydania: ", React.createElement("b", { style: { color: "var(--text)" } }, plnShort(parseFloat(wW) * parseFloat(wPrice)))),
                 wMat && priceIssue(parseFloat(String(wPrice).replace(",", ".")), (cost[wMat] != null ? cost[wMat] : (mm[wMat] || {}).buy)) && React.createElement("div", { style: { fontSize: 13.5, color: "var(--red)", marginTop: 6, fontWeight: 600 } }, priceIssue(parseFloat(String(wPrice).replace(",", ".")), (cost[wMat] != null ? cost[wMat] : (mm[wMat] || {}).buy)) === "high" ? `Sprawdź cenę — płaciłeś średnio ${(cost[wMat] || 0).toFixed(2).replace(".", ",")} zł/kg. Pomyłka o rząd wielkości przekłamie wynik.` : `Sprzedajesz poniżej średniej ceny zakupu (${(cost[wMat] || 0).toFixed(2).replace(".", ",")} zł/kg) — strata.`)),
             wMat && parseFloat(wW) > 0 && (stock[wMat] || 0) - parseFloat(wW) < 0 && React.createElement("div", { style: { fontSize: 13.5, color: "var(--amber)", marginTop: 10, fontWeight: 600 } }, "Uwaga: wydanie wi\u0119ksze ni\u017C stan \u2014 magazyn zejdzie poni\u017Cej zera."),
@@ -2581,7 +2601,7 @@ function OdbiorcyPanel({ buyers, setBuyers, materials, onClose }) {
             (materials || []).map((m) => { const pv = b.prices && b.prices[m.id] != null ? +b.prices[m.id] : null; const iss = priceIssue(pv, m.buy); return React.createElement("div", { key: m.id, style: { display: "flex", alignItems: "center", gap: 10, padding: "8px 2px", borderBottom: "1px solid var(--line)" } },
                 React.createElement("span", { style: { flex: 1, fontSize: 14, fontWeight: 600, minWidth: 0 } }, m.n,
                     React.createElement("span", { style: { display: "block", fontSize: 12, fontWeight: 500, color: iss ? "var(--red)" : "var(--faint)", marginTop: 2 } }, iss === "high" ? `Sprawdź! Skup ${(+m.buy).toFixed(2).replace(".", ",")} zł/kg — to ${Math.round(pv / m.buy)}× więcej. Nie liczę do zysku.` : iss === "low" ? `Poniżej Twojej ceny skupu (${(+m.buy).toFixed(2).replace(".", ",")}) — strata.` : `skup ${(+m.buy).toFixed(2).replace(".", ",")} zł/kg`)),
-                React.createElement("input", { style: { ...inputStyle, width: 100, marginTop: 0, fontFamily: "var(--mono)", fontWeight: 700, textAlign: "right" }, type: "number", inputMode: "decimal", value: b.prices && b.prices[m.id] != null ? b.prices[m.id] : "", placeholder: (m.sell || 0).toFixed(2), onChange: (e) => setPrice(m.id, e.target.value) })); }),
+                React.createElement(NumIn, { style: { ...inputStyle, width: 100, marginTop: 0, fontFamily: "var(--mono)", fontWeight: 700, textAlign: "right" }, inputMode: "decimal", value: b.prices && b.prices[m.id] != null ? b.prices[m.id] : "", placeholder: (m.sell || 0).toFixed(2), onChange: (e) => setPrice(m.id, e.target.value) })); }),
             React.createElement("button", { onClick: remove, style: { ...btnGhost, marginTop: 18, color: "var(--red)", borderColor: "rgba(220,38,38,.3)" } }, "Usu\u0144 odbiorc\u0119")));
 }
 /* ─────────── Intake (full screen) ─────────── */
@@ -2771,10 +2791,10 @@ function Intake({ materials, mm, company, onClose, commitIntake, tx }) {
                         React.createElement("div", { style: { flex: 1.3 } },
                             React.createElement("div", { style: { fontSize: 12.5, color: "var(--muted)", marginBottom: 4 } }, "Masa (kg)"),
                             React.createElement("div", { style: { display: "flex", gap: 6 } },
-                                React.createElement("input", { style: { ...inputStyle, fontFamily: "var(--mono)", fontWeight: 700, fontSize: 17, padding: "11px 12px" }, type: "number", inputMode: "decimal", value: p.w || "", placeholder: "0", autoFocus: true, onChange: (e) => upd(p.rid, { w: e.target.value }) }))),
+                                React.createElement(NumIn, { style: { ...inputStyle, fontFamily: "var(--mono)", fontWeight: 700, fontSize: 17, padding: "11px 12px" }, inputMode: "decimal", value: p.w || "", placeholder: "0", autoFocus: true, onChange: (e) => upd(p.rid, { w: e.target.value }) }))),
                         React.createElement("div", { style: { flex: 1 } },
                             React.createElement("div", { style: { fontSize: 12.5, color: "var(--muted)", marginBottom: 4 } }, "Cena z\u0142/kg"),
-                            React.createElement("input", { style: { ...inputStyle, fontFamily: "var(--mono)", fontWeight: 700, fontSize: 17, padding: "11px 12px" }, type: "number", inputMode: "decimal", value: p.price, placeholder: "0", onChange: (e) => upd(p.rid, { price: e.target.value }) }))),
+                            React.createElement(NumIn, { style: { ...inputStyle, fontFamily: "var(--mono)", fontWeight: 700, fontSize: 17, padding: "11px 12px" }, inputMode: "decimal", value: p.price, placeholder: "0", onChange: (e) => upd(p.rid, { price: e.target.value }) }))),
                     React.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 11, paddingTop: 10, borderTop: "1px solid var(--line)" } },
                         React.createElement("span", { style: { fontSize: 13.5, color: "var(--muted)" } }, "Warto\u015B\u0107 pozycji"),
                         React.createElement("span", { style: { fontFamily: "var(--mono)", fontWeight: 700, fontSize: 16, color: "var(--copper)" } }, pln(lineVal(p))))));
@@ -3258,7 +3278,7 @@ function RequestsInbox({ requests, setRequests, mm }) {
         React.createElement(Sheet, { open: !!replyFor, onClose: () => setReplyFor(null), title: "Wycena dla klienta" }, replyFor && (React.createElement(React.Fragment, null,
             replyFor.photo && React.createElement("img", { src: replyFor.photo, alt: "", style: { width: "100%", maxHeight: 220, objectFit: "cover", borderRadius: 12, marginBottom: 12, border: "1px solid var(--line)" } }),
             React.createElement("label", { style: label }, "Proponowana cena / wyp\u0142ata (z\u0142)"),
-            React.createElement("input", { type: "number", inputMode: "decimal", value: rPrice, onChange: (e) => setRPrice(e.target.value), placeholder: "np. 140", style: { ...inputStyle, fontFamily: "var(--mono)", fontWeight: 700, fontSize: 18 } }),
+            React.createElement(NumIn, { inputMode: "decimal", value: rPrice, onChange: (e) => setRPrice(e.target.value), placeholder: "np. 140", style: { ...inputStyle, fontFamily: "var(--mono)", fontWeight: 700, fontSize: 18 } }),
             React.createElement("label", { style: label }, "Wiadomo\u015B\u0107"),
             React.createElement("textarea", { value: rMsg, onChange: (e) => setRMsg(e.target.value), placeholder: "np. Mied\u017A mix ~5 kg, zapraszamy do punktu \u2014 cena wa\u017Cna 3 dni.", rows: 3, style: { ...inputStyle, resize: "vertical", lineHeight: 1.4 } }),
             React.createElement("button", { onClick: sendReply, style: { ...btnCopper, marginTop: 16 } },
@@ -4174,7 +4194,7 @@ function Marketing({ requests, materials, campaigns, setCampaigns, tx, company }
                         React.createElement("button", { onClick: () => downloadText(id + ".txt", txt), style: { padding: "7px 11px", borderRadius: 9, fontSize: 13.5, fontWeight: 700, cursor: "pointer", border: "1px solid var(--line2)", background: "var(--surface2)", color: "var(--muted)" } }, "\u2193 .txt"))),
                 id === "referral" && (React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 9, marginBottom: 10, padding: "9px 11px", background: "var(--surface2)", borderRadius: 9 } },
                     React.createElement("span", { style: { fontSize: 14, color: "var(--muted)", fontWeight: 600 } }, "Premia za polecenie:"),
-                    React.createElement("input", { type: "number", inputMode: "decimal", value: refBonus, onChange: (e) => setRefBonus(e.target.value), placeholder: "0", style: { width: 74, padding: "7px 9px", borderRadius: 8, border: "1px solid var(--line2)", background: "var(--surface)", color: "var(--copper)", fontSize: 14, fontFamily: "var(--mono)", fontWeight: 700, outline: "none", textAlign: "right" } }),
+                    React.createElement(NumIn, { inputMode: "decimal", value: refBonus, onChange: (e) => setRefBonus(e.target.value), placeholder: "0", style: { width: 74, padding: "7px 9px", borderRadius: 8, border: "1px solid var(--line2)", background: "var(--surface)", color: "var(--copper)", fontSize: 14, fontFamily: "var(--mono)", fontWeight: 700, outline: "none", textAlign: "right" } }),
                     React.createElement("span", { style: { fontSize: 14.5, color: "var(--muted)", fontWeight: 600 } }, "z\u0142"))),
                 React.createElement("pre", { style: { fontSize: 13, lineHeight: 1.5, color: "var(--text)", background: "var(--surface2)", padding: "10px 12px", borderRadius: 9, overflowX: "auto", whiteSpace: "pre-wrap", margin: 0, fontFamily: "var(--mono)" } }, txt)));
         }))),
@@ -4188,7 +4208,7 @@ function Marketing({ requests, materials, campaigns, setCampaigns, tx, company }
                     m.buy.toFixed(2),
                     " z\u0142/kg"))),
                 React.createElement("label", { style: label }, "Bonus ponad cen\u0119 (z\u0142/kg)"),
-                React.createElement("input", { type: "number", step: "0.05", value: promoBonus, onChange: e => setPromoBonus(e.target.value), style: { ...inputStyle, fontFamily: "var(--mono)", fontWeight: 700, fontSize: 18 } }),
+                React.createElement(NumIn, { step: "0.05", value: promoBonus, onChange: e => setPromoBonus(e.target.value), style: { ...inputStyle, fontFamily: "var(--mono)", fontWeight: 700, fontSize: 18 } }),
                 React.createElement("div", { style: { display: "flex", gap: 8, marginTop: 12 } },
                     React.createElement("button", { onClick: () => copyText(postPromocja(promoMat, promoBonus), "promo"), style: { ...btnCopper, flex: 1 } }, copied === "promo" ? "✓ Skopiowano!" : "📋 Kopiuj post"),
                     React.createElement("button", { onClick: () => downloadText("wzrost-cen.txt", postPromocja(promoMat, promoBonus)), style: { ...btnGhost, width: 44 } }, "\u2193"))),
@@ -4248,9 +4268,9 @@ function Marketing({ requests, materials, campaigns, setCampaigns, tx, company }
             React.createElement("label", { style: label }, "Data"),
             React.createElement("input", { type: "date", style: { ...inputStyle }, value: edit.date, onChange: (e) => setEdit({ ...edit, date: e.target.value }) }),
             React.createElement("label", { style: label }, "Bud\u017Cet (z\u0142)"),
-            React.createElement("input", { type: "number", style: { ...inputStyle, fontFamily: "var(--mono)", fontWeight: 700 }, value: edit.budget || "", onChange: e => setEdit({ ...edit, budget: e.target.value }), placeholder: "0" }),
+            React.createElement(NumIn, { style: { ...inputStyle, fontFamily: "var(--mono)", fontWeight: 700 }, value: edit.budget || "", onChange: e => setEdit({ ...edit, budget: e.target.value }), placeholder: "0" }),
             React.createElement("label", { style: label }, "ROI (%)"),
-            React.createElement("input", { type: "number", style: { ...inputStyle, fontFamily: "var(--mono)", fontWeight: 700 }, value: edit.roi || "", onChange: e => setEdit({ ...edit, roi: e.target.value }), placeholder: "np. 250" }),
+            React.createElement(NumIn, { style: { ...inputStyle, fontFamily: "var(--mono)", fontWeight: 700 }, value: edit.roi || "", onChange: e => setEdit({ ...edit, roi: e.target.value }), placeholder: "np. 250" }),
             React.createElement("label", { style: label }, "Status"),
             React.createElement("div", { style: { display: "flex", gap: 8 } }, [["plan", "Planowana"], ["active", "Aktywna"], ["done", "Zakończona"]].map(([k, l]) => (React.createElement("button", { key: k, onClick: () => setEdit({ ...edit, status: k }), style: { flex: 1, padding: "9px", borderRadius: 9, cursor: "pointer", fontSize: 13.5, fontWeight: 700, border: edit.status === k ? "1.5px solid var(--copper)" : "1px solid var(--line2)", background: edit.status === k ? "rgba(16,185,129,.1)" : "var(--surface)", color: edit.status === k ? "var(--copper)" : "var(--muted)" } }, l)))),
             React.createElement("label", { style: label }, "Notatka"),
@@ -4367,13 +4387,13 @@ function KalkulatorZysku({ materials, stock, tx, kupMonth, kupTot, month }) {
             React.createElement("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 7 } },
                 React.createElement("div", null,
                     React.createElement("div", { style: { fontSize: 12, color: "var(--muted)", marginBottom: 3 } }, "Ilo\u015B\u0107 (kg)"),
-                    React.createElement("input", { type: "number", value: r.qty, onChange: e => upd(r.id, "qty", e.target.value), style: { width: "100%", padding: "8px 9px", borderRadius: 9, border: "1px solid var(--line2)", background: "var(--surface2)", color: "var(--text)", fontSize: 14, fontFamily: "var(--mono)", fontWeight: 700, outline: "none", boxSizing: "border-box" } })),
+                    React.createElement(NumIn, { value: r.qty, onChange: e => upd(r.id, "qty", e.target.value), style: { width: "100%", padding: "8px 9px", borderRadius: 9, border: "1px solid var(--line2)", background: "var(--surface2)", color: "var(--text)", fontSize: 14, fontFamily: "var(--mono)", fontWeight: 700, outline: "none", boxSizing: "border-box" } })),
                 React.createElement("div", null,
                     React.createElement("div", { style: { fontSize: 12, color: "var(--muted)", marginBottom: 3 } }, "Skup (z\u0142/kg)"),
-                    React.createElement("input", { type: "number", step: "0.01", value: r.buy, onChange: e => upd(r.id, "buy", e.target.value), style: { width: "100%", padding: "8px 9px", borderRadius: 9, border: "1px solid var(--line2)", background: "var(--surface2)", color: "var(--copper)", fontSize: 14, fontFamily: "var(--mono)", fontWeight: 700, outline: "none", boxSizing: "border-box" } })),
+                    React.createElement(NumIn, { step: "0.01", value: r.buy, onChange: e => upd(r.id, "buy", e.target.value), style: { width: "100%", padding: "8px 9px", borderRadius: 9, border: "1px solid var(--line2)", background: "var(--surface2)", color: "var(--copper)", fontSize: 14, fontFamily: "var(--mono)", fontWeight: 700, outline: "none", boxSizing: "border-box" } })),
                 React.createElement("div", null,
                     React.createElement("div", { style: { fontSize: 12, color: "var(--muted)", marginBottom: 3 } }, "Sprzeda\u017C (z\u0142/kg)"),
-                    React.createElement("input", { type: "number", step: "0.01", value: r.sell, onChange: e => upd(r.id, "sell", e.target.value), style: { width: "100%", padding: "8px 9px", borderRadius: 9, border: "1px solid var(--line2)", background: "var(--surface2)", color: "var(--green)", fontSize: 14, fontFamily: "var(--mono)", fontWeight: 700, outline: "none", boxSizing: "border-box" } }))),
+                    React.createElement(NumIn, { step: "0.01", value: r.sell, onChange: e => upd(r.id, "sell", e.target.value), style: { width: "100%", padding: "8px 9px", borderRadius: 9, border: "1px solid var(--line2)", background: "var(--surface2)", color: "var(--green)", fontSize: 14, fontFamily: "var(--mono)", fontWeight: 700, outline: "none", boxSizing: "border-box" } }))),
             React.createElement("div", { style: { display: "flex", justifyContent: "space-between", marginTop: 8, fontSize: 13, color: "var(--muted)" } },
                 React.createElement("span", null,
                     "mar\u017Ca: ",
@@ -4387,7 +4407,7 @@ function KalkulatorZysku({ materials, stock, tx, kupMonth, kupTot, month }) {
         React.createElement(Card, { pad: 14 },
             React.createElement("div", { style: { fontSize: 14, color: "var(--muted)", marginBottom: 8, lineHeight: 1.5 } }, "Transport do huty, ci\u0119cie, robocizna, paliwo \u2014 wszystko co pomniejsza zysk z tej partii."),
             React.createElement("div", { style: { display: "flex", gap: 8, alignItems: "center" } },
-                React.createElement("input", { type: "number", value: extraCost, onChange: e => { setExtraCost(e.target.value); save(null, e.target.value); }, placeholder: "0", style: { flex: 1, padding: "12px 14px", borderRadius: 11, border: "1px solid var(--line2)", background: "var(--surface2)", color: "var(--red)", fontSize: 18, fontFamily: "var(--mono)", fontWeight: 800, outline: "none", boxSizing: "border-box" } }),
+                React.createElement(NumIn, { value: extraCost, onChange: e => { setExtraCost(e.target.value); save(null, e.target.value); }, placeholder: "0", style: { flex: 1, padding: "12px 14px", borderRadius: 11, border: "1px solid var(--line2)", background: "var(--surface2)", color: "var(--red)", fontSize: 18, fontFamily: "var(--mono)", fontWeight: 800, outline: "none", boxSizing: "border-box" } }),
                 React.createElement("span", { style: { fontSize: 14, color: "var(--muted)", fontWeight: 600 } }, "z\u0142"))),
         React.createElement(Card, { style: { marginTop: 14, background: "var(--surface2)" } },
             React.createElement("div", { style: { fontWeight: 700, fontSize: 15, marginBottom: 12 } }, "Kalkulacja ko\u0144cowa"),
@@ -4680,13 +4700,13 @@ function HistoriaZyskow({ tx, materials, kupTot, month, dispatch }) {
             React.createElement("div", { style: { display: "flex", gap: 8 } },
                 React.createElement("div", { style: { flex: 1 } },
                     React.createElement("label", { style: { fontSize: 12, color: "var(--muted)", marginBottom: 4, display: "block" } }, "Przych\u00F3d"),
-                    React.createElement("input", { type: "number", value: edP, onChange: e => setEdP(e.target.value), placeholder: "0", style: { width: "100%", padding: "9px 10px", borderRadius: 9, border: "1px solid var(--line2)", background: "var(--surface)", color: "var(--green)", fontSize: 14, fontFamily: "var(--mono)", fontWeight: 700, outline: "none", boxSizing: "border-box" } })),
+                    React.createElement(NumIn, { value: edP, onChange: e => setEdP(e.target.value), placeholder: "0", style: { width: "100%", padding: "9px 10px", borderRadius: 9, border: "1px solid var(--line2)", background: "var(--surface)", color: "var(--green)", fontSize: 14, fontFamily: "var(--mono)", fontWeight: 700, outline: "none", boxSizing: "border-box" } })),
                 React.createElement("div", { style: { flex: 1 } },
                     React.createElement("label", { style: { fontSize: 12, color: "var(--muted)", marginBottom: 4, display: "block" } }, "Koszt skupu"),
-                    React.createElement("input", { type: "number", value: edK, onChange: e => setEdK(e.target.value), placeholder: "0", style: { width: "100%", padding: "9px 10px", borderRadius: 9, border: "1px solid var(--line2)", background: "var(--surface)", color: "var(--copper)", fontSize: 14, fontFamily: "var(--mono)", fontWeight: 700, outline: "none", boxSizing: "border-box" } })),
+                    React.createElement(NumIn, { value: edK, onChange: e => setEdK(e.target.value), placeholder: "0", style: { width: "100%", padding: "9px 10px", borderRadius: 9, border: "1px solid var(--line2)", background: "var(--surface)", color: "var(--copper)", fontSize: 14, fontFamily: "var(--mono)", fontWeight: 700, outline: "none", boxSizing: "border-box" } })),
                 React.createElement("div", { style: { flex: 1 } },
                     React.createElement("label", { style: { fontSize: 12, color: "var(--muted)", marginBottom: 4, display: "block" } }, "KUP"),
-                    React.createElement("input", { type: "number", value: edKup, onChange: e => setEdKup(e.target.value), placeholder: "0", style: { width: "100%", padding: "9px 10px", borderRadius: 9, border: "1px solid var(--line2)", background: "var(--surface)", color: "var(--red)", fontSize: 14, fontFamily: "var(--mono)", fontWeight: 700, outline: "none", boxSizing: "border-box" } }))),
+                    React.createElement(NumIn, { value: edKup, onChange: e => setEdKup(e.target.value), placeholder: "0", style: { width: "100%", padding: "9px 10px", borderRadius: 9, border: "1px solid var(--line2)", background: "var(--surface)", color: "var(--red)", fontSize: 14, fontFamily: "var(--mono)", fontWeight: 700, outline: "none", boxSizing: "border-box" } }))),
             React.createElement("button", { onClick: () => { if (!edMonth || !(parseFloat(edP) > 0))
                     return; save({ ...hist, [edMonth]: { przychod: parseFloat(edP) || 0, koszt: parseFloat(edK) || 0, kup: parseFloat(edKup) || 0 } }); setEdMonth(""); setEdP(""); setEdK(""); setEdKup(""); }, style: { ...btnCopper, marginTop: 12, fontSize: 15 } }, "Zapisz miesi\u0105c"))),
         React.createElement(Card, { pad: 4 }, dane.slice().reverse().map((d, i) => (React.createElement("div", { key: d.mk, style: { display: "flex", alignItems: "center", gap: 10, padding: "11px 10px", borderBottom: i < dane.length - 1 ? "1px solid var(--line)" : "none" } },
@@ -5100,7 +5120,7 @@ function Ksiegowosc({ tx, materials, stock, company, dispatch }) {
                 React.createElement("label", { style: label }, "Data"),
                 React.createElement("input", { type: "date", style: { ...inputStyle }, value: kupEdit.date, onChange: e => setKupEdit({ ...kupEdit, date: e.target.value }) }),
                 React.createElement("label", { style: label }, "Kwota netto (z\u0142)"),
-                React.createElement("input", { type: "number", step: "0.01", style: { ...inputStyle, fontFamily: "var(--mono)", fontWeight: 700, fontSize: 20 }, value: kupEdit.netto, onChange: e => setKupEdit({ ...kupEdit, netto: e.target.value }), placeholder: "0.00" }),
+                React.createElement(NumIn, { step: "0.01", style: { ...inputStyle, fontFamily: "var(--mono)", fontWeight: 700, fontSize: 20 }, value: kupEdit.netto, onChange: e => setKupEdit({ ...kupEdit, netto: e.target.value }), placeholder: "0.00" }),
                 React.createElement("label", { style: label }, "VAT (%)"),
                 React.createElement("div", { style: { display: "flex", gap: 7 } }, [["0", "0%"], ["8", "8%"], ["23", "23%"]].map(([v, l]) => React.createElement("button", { key: v, onClick: () => setKupEdit({ ...kupEdit, vat: v }), style: { flex: 1, padding: "9px", borderRadius: 9, cursor: "pointer", fontSize: 14.5, fontWeight: 700, border: kupEdit.vat === v ? "1.5px solid var(--copper)" : "1px solid var(--line2)", background: kupEdit.vat === v ? "rgba(16,185,129,.1)" : "var(--surface)", color: kupEdit.vat === v ? "var(--copper)" : "var(--muted)" } }, l))),
                 React.createElement("label", { style: label }, "Opis (opcjonalnie)"),
@@ -5352,7 +5372,7 @@ function Wywozy({ pickups, setPickups }) {
                     React.createElement("input", { style: inputStyle, value: edit.phone, onChange: (e) => setEdit({ ...edit, phone: e.target.value }), placeholder: "\u2014" })),
                 React.createElement("div", { style: { flex: 1 } },
                     React.createElement("label", { style: label }, "Szac. masa (kg)"),
-                    React.createElement("input", { type: "number", inputMode: "decimal", style: { ...inputStyle, fontFamily: "var(--mono)" }, value: edit.qtyKg, onChange: (e) => setEdit({ ...edit, qtyKg: e.target.value }), placeholder: "0" }))),
+                    React.createElement(NumIn, { inputMode: "decimal", style: { ...inputStyle, fontFamily: "var(--mono)" }, value: edit.qtyKg, onChange: (e) => setEdit({ ...edit, qtyKg: e.target.value }), placeholder: "0" }))),
             React.createElement("label", { style: label }, "Rodzaj z\u0142omu"),
             React.createElement("input", { style: inputStyle, value: edit.material, onChange: (e) => setEdit({ ...edit, material: e.target.value }), placeholder: "np. stal, mied\u017A, mix" }),
             React.createElement("label", { style: label }, "Priorytet zlecenia"),
@@ -5669,7 +5689,7 @@ Jeśli nie masz pewności, ustaw pewnosc "niska" i wybierz najbardziej prawdopod
                         C[m.g].code,
                         ")"))),
                     React.createElement("label", { style: label }, "Masa (kg)"),
-                    React.createElement("input", { type: "number", inputMode: "decimal", value: cW, onChange: (e) => setCW(e.target.value), placeholder: "0", style: { ...inputStyle, fontFamily: "var(--mono)", fontWeight: 700, fontSize: 18 } }),
+                    React.createElement(NumIn, { inputMode: "decimal", value: cW, onChange: (e) => setCW(e.target.value), placeholder: "0", style: { ...inputStyle, fontFamily: "var(--mono)", fontWeight: 700, fontSize: 18 } }),
                     React.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 14, padding: "14px 16px", borderRadius: 13, background: "rgba(156,163,175,.08)" } },
                         React.createElement("span", { style: { fontSize: 14.5, color: "var(--muted)", fontWeight: 600 } }, "Szacowana wyp\u0142ata"),
                         React.createElement("span", { style: { fontFamily: "var(--mono)", fontWeight: 800, fontSize: 24, color: TEAL } }, pln(cEst))),
@@ -5821,7 +5841,7 @@ function ClientAlerty({ materials, snapshot, rises, notifOn, onEnableNotif, clie
                             m.buy.toFixed(2),
                             " z\u0142/kg")),
                     aktywny ? (React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 6 } },
-                        React.createElement("input", { type: "number", step: "0.5", value: prog, onChange: e => setPrefs({ ...prefs, progi: { ...prefs.progi, [m.id]: parseFloat(e.target.value) || 0 } }), style: { width: 70, padding: "7px 8px", borderRadius: 8, border: `1.5px solid ${osiagniety ? "var(--green)" : "var(--line2)"}`, background: "var(--surface2)", color: osiagniety ? "var(--green)" : "var(--text)", fontSize: 14.5, fontFamily: "var(--mono)", fontWeight: 700, outline: "none", boxSizing: "border-box" } }),
+                        React.createElement(NumIn, { step: "0.5", value: prog, onChange: e => setPrefs({ ...prefs, progi: { ...prefs.progi, [m.id]: parseFloat(e.target.value) || 0 } }), style: { width: 70, padding: "7px 8px", borderRadius: 8, border: `1.5px solid ${osiagniety ? "var(--green)" : "var(--line2)"}`, background: "var(--surface2)", color: osiagniety ? "var(--green)" : "var(--text)", fontSize: 14.5, fontFamily: "var(--mono)", fontWeight: 700, outline: "none", boxSizing: "border-box" } }),
                         React.createElement("button", { onClick: () => { const p = { ...prefs.progi }; delete p[m.id]; setPrefs({ ...prefs, progi: p }); }, style: { width: 26, height: 26, borderRadius: 7, border: "none", background: "transparent", color: "var(--faint)", cursor: "pointer", fontSize: 15 } }, "\u00D7"))) : (React.createElement("button", { onClick: () => setPrefs({ ...prefs, progi: { ...prefs.progi, [m.id]: Math.ceil(m.buy * 1.05 * 2) / 2 } }), style: { padding: "6px 11px", borderRadius: 8, fontSize: 13, fontWeight: 700, cursor: "pointer", border: "1px solid var(--line2)", background: "var(--surface2)", color: "var(--copper)" } }, "+ Pr\u00F3g"))));
             })),
         React.createElement("div", { style: { ...sectionTitle, display: "flex", justifyContent: "space-between", alignItems: "center" } },
