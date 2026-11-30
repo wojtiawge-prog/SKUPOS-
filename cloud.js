@@ -450,7 +450,7 @@ function Shell({ children }) {
     return React.createElement("div", { style: { background: BG, minHeight: "100vh", color: TEXT, fontFamily: "'Inter',system-ui,-apple-system,sans-serif", maxWidth: 440, margin: "0 auto", padding: "0 18px 40px" } }, children);
 }
 function Logo() {
-    return React.createElement("img", { src: (typeof location !== "undefined" && /\/klient\//.test(location.pathname) ? "../" : "") + "icon-192.png", alt: "SkupOS", width: 72, height: 72, style: { display: "block", margin: "0 auto", borderRadius: 20, boxShadow: "0 12px 30px rgba(16,185,129,.35)" } });
+    return React.createElement("img", { src: (typeof location !== "undefined" && /\/klient\//.test(location.pathname) ? "../" : "") + "icon-v2-192.png", alt: "SkupOS", width: 72, height: 72, style: { display: "block", margin: "0 auto", borderRadius: 20, boxShadow: "0 12px 30px rgba(16,185,129,.35)" } });
 }
 function AuthScreen({ onDone, onSetup, onPending }) {
     const [tryb, setTryb] = useState("login");
