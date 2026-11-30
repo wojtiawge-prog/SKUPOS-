@@ -922,10 +922,11 @@ export default function App() {
             viewDoc && React.createElement(DocOverlay, { tx: viewDoc, company: company, onClose: () => setViewDoc(null), onDelete: (id) => { setTx((p) => p.filter((t) => t.id !== id)); setViewDoc(null); } }))));
 }
 /* ─────────── Panel kategorii (szybki, artystyczny przełącznik sekcji) ─────────── */
+// bez tęczy: jeden spokojny kolor ikon, akcent tylko dla „pieniężnych” sekcji
 const CAT_COLORS = {
-    home: "#10B981", tx: "#22c55e", cennik: "#e0a13f", intel: "#a78bfa",
-    kopia: "#0ea5e9", mag: "#38bdf8", wyw: "#2dd4bf", zadania: "#f472b6", mkt: "#fb923c",
-    ksieg: "#818cf8", ai: "#facc15", req: "#34d399", nadzorca: "#f87171", social: "#60a5fa", konkur: "#2dd4bf",
+    home: "#10B981", tx: "#10B981", cennik: "#10B981", intel: "#D4A537",
+    kopia: "#9CA3AF", mag: "#10B981", wyw: "#9CA3AF", zadania: "#9CA3AF", mkt: "#9CA3AF",
+    ksieg: "#D4A537", ai: "#9CA3AF", req: "#F59E0B", nadzorca: "#F59E0B", social: "#9CA3AF", konkur: "#9CA3AF",
 };
 const CAT_DESC = { tx: "Lista kwitów FPO i KPO", intel: "Marże, ceny, opłacalność", ksieg: "BDO, KPO, eksport dla księgowej", zadania: "Co do zrobienia w zespole", req: "Prośby klientów o wycenę i odbiór", kopia: "Excel, kopia danych, historia zmian", nadzorca: "Anomalie i rzeczy do sprawdzenia", ai: "Zapytaj o ceny, marże, strategię", mag: "Stan i wartość towaru", cennik: "Ceny skupu", wyw: "Odbiory i transport", mkt: "Kampanie i klienci", social: "Posty i media", konkur: "Ceny konkurencji" };
 function KategoriePanel({ nav, activeTab, onPick, onClose, isOwner, theme, setTheme, big, setBig, onLogout, onSwitch }) {
@@ -1503,7 +1504,7 @@ function KonkurencjaView({ materials }) {
             naszeCeny[g] = mats.reduce((a, m) => a + m.buy, 0) / mats.length;
     });
     const METAL_LBL = { CU: "Miedź", AL: "Aluminium", FE: "Stal", SS: "Nierdz.", PB: "Ołów" };
-    const METAL_KOL = { CU: "#c2703d", AL: "#8aa2ad", FE: "#6b7787", SS: "var(--muted)", PB: "#566" };
+    const METAL_KOL = { CU: "#B87333", AL: "#A8B2BD", FE: "#5B6770", SS: "var(--muted)", PB: "#566" };
     const runAnalizaAI = async () => {
         setAiBusy(true);
         setAnalizaAI(null);
@@ -1547,7 +1548,7 @@ function KonkurencjaView({ materials }) {
     });
     const STATUS_INFO = {
         najwyzej: { lbl: "Najwyższa cena", kol: "var(--green)", ic: "", opis: "Przyciągasz najwięcej dostawców tego metalu" },
-        powyzej: { lbl: "Powyżej średniej", kol: "#84cc16", ic: "▲", opis: "Konkurencyjna cena" },
+        powyzej: { lbl: "Powyżej średniej", kol: "#10B981", ic: "▲", opis: "Konkurencyjna cena" },
         rynek: { lbl: "Cena rynkowa", kol: "var(--muted)", ic: "●", opis: "Średnia dla okolicy" },
         ponizej: { lbl: "Poniżej średniej", kol: "var(--amber)", ic: "▼", opis: "Klienci mogą iść do konkurencji" },
         najnizej: { lbl: "Najniższa cena", kol: "var(--red)", ic: "", opis: "Tracisz dostawców — rozważ podwyżkę" },
@@ -1571,8 +1572,8 @@ function KonkurencjaView({ materials }) {
             const kol = { red: "var(--red)", amber: "var(--amber)", green: "var(--green)" };
             const order = { red: 0, amber: 1, green: 2 };
             syg.sort((a, b) => order[a.sev] - order[b.sev]);
-            return (React.createElement(Card, { style: { marginBottom: 14, border: "1px solid rgba(45,212,191,.3)", background: "linear-gradient(145deg, rgba(45,212,191,.08), var(--surface))" } },
-                React.createElement("div", { style: { fontSize: 12.5, fontWeight: 800, color: "#2dd4bf", textTransform: "uppercase", letterSpacing: ".06em", marginBottom: 11 } }, "Sygna\u0142y rynkowe \u2014 co robi\u0107"),
+            return (React.createElement(Card, { style: { marginBottom: 14, border: "1px solid rgba(16,185,129,.3)", background: "linear-gradient(145deg, rgba(16,185,129,.08), var(--surface))" } },
+                React.createElement("div", { style: { fontSize: 12.5, fontWeight: 800, color: "#34D399", textTransform: "uppercase", letterSpacing: ".06em", marginBottom: 11 } }, "Sygna\u0142y rynkowe \u2014 co robi\u0107"),
                 syg.map((s, i) => (React.createElement("div", { key: i, style: { display: "flex", gap: 9, marginBottom: i < syg.length - 1 ? 10 : 0 } },
                     React.createElement("span", { style: { width: 8, height: 8, borderRadius: 99, background: kol[s.sev], marginTop: 5, flexShrink: 0 } }),
                     React.createElement("span", { style: { fontSize: 14.5, color: "var(--muted)", lineHeight: 1.5 } }, s.txt.split(/(\*\*[^*]+\*\*)/g).map((part, j) => part.startsWith("**") ? React.createElement("b", { key: j, style: { color: "var(--text)" } }, part.slice(2, -2)) : part)))))));
@@ -1791,7 +1792,7 @@ Odpowiedz WYŁĄCZNIE czystym JSON (tablica): [{"metal":"nazwa","kierunek":"w g�
     });
     const krytyczne = analiza.filter(a => a.poziom === "krytyczny").sort((a, b) => a.marza - b.marza);
     const ostrzezenia = analiza.filter(a => a.poziom === "ostrzezenie").sort((a, b) => a.marza - b.marza);
-    const POZIOM_KOL = { krytyczny: "var(--red)", ostrzezenie: "var(--amber)", ok: "#84cc16", dobry: "var(--green)" };
+    const POZIOM_KOL = { krytyczny: "var(--red)", ostrzezenie: "var(--amber)", ok: "#34D399", dobry: "var(--green)" };
     const POZIOM_LBL = { krytyczny: "KRYTYCZNA", ostrzezenie: "Niska", ok: "OK", dobry: "Dobra" };
     // Mapowanie grup materiałów na metale notowane
     const GRUPA_METAL = { CU: "CU", AL: "AL", FE: "FE", PB: "PB", ZN: "AL", SS: "SS", KAB: "CU" };
@@ -2272,7 +2273,7 @@ function KonsolidacjaTransportu({ materials, stock, isOwner = true }) {
             return { txt: `Auto wypełnione w ${Math.round(wypelnienie)}%. Poczekaj na więcej materiału — jeden kurs z pełnym ładunkiem jest znacznie tańszy na kg.`, kol: "var(--amber)", ic: "⏳" };
         if (wypelnienie >= 90)
             return { txt: `Auto prawie pełne (${Math.round(wypelnienie)}%). Dobry moment na wywóz do huty!`, kol: "var(--green)", ic: "" };
-        return { txt: `Auto wypełnione w ${Math.round(wypelnienie)}%. Możesz jechać lub poczekać na dopełnienie.`, kol: "#84cc16", ic: "" };
+        return { txt: `Auto wypełnione w ${Math.round(wypelnienie)}%. Możesz jechać lub poczekać na dopełnienie.`, kol: "var(--green)", ic: "" };
     })();
     return (React.createElement(React.Fragment, null,
         React.createElement("div", { style: sectionTitle }, "Konsolidacja transportu do huty"),
@@ -2280,7 +2281,7 @@ function KonsolidacjaTransportu({ materials, stock, isOwner = true }) {
             const karta = (nazwa, mass, val, fill, cel, ikona) => {
                 const st = fill >= 90 ? { lbl: "Można wywozić", kol: "var(--green)", ic: "", bg: "rgba(16,185,129,.1)", br: "rgba(16,185,129,.3)" }
                     : fill < 60 ? { lbl: "Poczekaj", kol: "var(--amber)", ic: "⏳", bg: "rgba(217,119,6,.1)", br: "rgba(217,119,6,.3)" }
-                        : { lbl: "Możesz wywozić", kol: "#84cc16", ic: "", bg: "rgba(132,204,22,.08)", br: "rgba(132,204,22,.3)" };
+                        : { lbl: "Możesz wywozić", kol: "var(--green)", ic: "", bg: "rgba(16,185,129,.08)", br: "rgba(16,185,129,.3)" };
                 return (React.createElement(Card, { style: { background: st.bg, border: `1px solid ${st.br}`, marginBottom: 10 } },
                     React.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 } },
                         React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 9 } },
@@ -2301,7 +2302,7 @@ function KonsolidacjaTransportu({ materials, stock, isOwner = true }) {
                             "% z ",
                             kg(cel))),
                     React.createElement("div", { style: { height: 7, background: "var(--surface2)", borderRadius: 9, overflow: "hidden" } },
-                        React.createElement("div", { style: { height: "100%", width: Math.min(100, fill) + "%", background: fill >= 90 ? "linear-gradient(90deg,var(--green),#10b981)" : fill >= 60 ? "#84cc16" : "var(--amber)", borderRadius: 9, transition: "width .4s" } }))));
+                        React.createElement("div", { style: { height: "100%", width: Math.min(100, fill) + "%", background: fill >= 90 ? "linear-gradient(90deg,var(--green),#10b981)" : fill >= 60 ? "var(--green)" : "var(--amber)", borderRadius: 9, transition: "width .4s" } }))));
             };
             return (React.createElement(React.Fragment, null,
                 karta("Stal", stalMass, stalVal, fillStal, celStal, ""),
@@ -4506,7 +4507,7 @@ function RentownoscMaterialow({ tx, materials, stock, month }) {
                         React.createElement("div", { style: { fontSize: 15, fontWeight: 700, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, m.n)),
                     React.createElement("span", { style: { fontFamily: "var(--mono)", fontWeight: 800, fontSize: 14, color: val >= 0 ? "var(--text)" : "var(--red)" } }, SORT_UNIT(m))),
                 React.createElement("div", { style: { height: 6, background: "var(--surface2)", borderRadius: 9, overflow: "hidden", marginBottom: 8 } },
-                    React.createElement("div", { style: { height: "100%", width: pct + "%", background: i === 0 ? "linear-gradient(90deg,var(--copper),#0B8F63)" : "linear-gradient(90deg,var(--green),#0d7a37)", borderRadius: 9 } })),
+                    React.createElement("div", { style: { height: "100%", width: pct + "%", background: i === 0 ? "linear-gradient(90deg,var(--copper),#0B8F63)" : "linear-gradient(90deg,var(--green),#0B8F63)", borderRadius: 9 } })),
                 React.createElement("div", { style: { display: "flex", justifyContent: "space-between", fontSize: 12.5, color: "var(--muted)" } },
                     React.createElement("span", null,
                         "obr\u00F3t: ",
@@ -4605,7 +4606,7 @@ function HistoriaZyskow({ tx, materials, kupTot, month, dispatch }) {
             React.createElement("div", { style: { fontSize: 11, fontFamily: "var(--mono)", fontWeight: 700, color: d.biez ? "var(--copper)" : "var(--muted)", whiteSpace: "nowrap" } },
                 Math.round(d.zysk / 1000),
                 "k"),
-            React.createElement("div", { style: { width: "100%", maxWidth: 38, height: h, background: d.biez ? "linear-gradient(180deg,var(--copper),#0B8F63)" : isNeg ? "linear-gradient(180deg,#dc2626,#991b1b)" : "linear-gradient(180deg,var(--green),#0d7a37)", borderRadius: "6px 6px 0 0", position: "relative" } }, d.biez && React.createElement("div", { style: { position: "absolute", top: -4, left: "50%", transform: "translateX(-50%)", width: 6, height: 6, borderRadius: 99, background: "var(--copper)" } })),
+            React.createElement("div", { style: { width: "100%", maxWidth: 38, height: h, background: d.biez ? "linear-gradient(180deg,var(--copper),#0B8F63)" : isNeg ? "linear-gradient(180deg,#dc2626,#991b1b)" : "linear-gradient(180deg,var(--green),#0B8F63)", borderRadius: "6px 6px 0 0", position: "relative" } }, d.biez && React.createElement("div", { style: { position: "absolute", top: -4, left: "50%", transform: "translateX(-50%)", width: 6, height: 6, borderRadius: 99, background: "var(--copper)" } })),
             React.createElement("div", { style: { fontSize: 11.5, color: d.biez ? "var(--copper)" : "var(--muted)", fontWeight: d.biez ? 700 : 500 } }, mcName(d.mk))));
     })));
     return (React.createElement("div", { style: { marginTop: 14 } },
