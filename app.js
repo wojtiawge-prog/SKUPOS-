@@ -1,5 +1,11 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { createPortal } from "react-dom";
+import { Sidebar, MobileNav, CommandPalette } from "./ui/shell.jsx";
+import { OwnerHome, WorkerHome } from "./ui/home.jsx";
+import { TxList } from "./ui/txlist.jsx";
+import { L } from "./ui/lib.js";
+import { Sheet as SheetV2 } from "./ui/sheet.jsx";
+import { IntakeWizard } from "./ui/intake.jsx";
 import { Scale, Recycle, Receipt, Banknote, Building2, User, Truck, Warehouse, Factory, Camera, ScanLine, Search, Plus, Coins, TrendingUp, FileText, ChevronRight, ChevronLeft, Check, X, Trash2, ArrowRight, MapPin, Wallet, BadgeCheck, Clock, AlertTriangle, Settings, CreditCard, Printer, Smartphone, Bell, RefreshCw, Sparkles, Calculator, LogOut, Inbox, Send, MessageSquare, ShieldCheck, Megaphone, MoreHorizontal, Users, Download } from "lucide-react";
 /* ─────────── storage ─────────── */
 const mem = new Map();
@@ -387,17 +393,7 @@ const btnCopper = { width: "100%", minHeight: 52, padding: "15px 18px", borderRa
 const btnGhost = { width: "100%", minHeight: 52, padding: "14px 16px", borderRadius: 14, border: "none", cursor: "pointer", background: "var(--surface2)", color: "var(--text)", fontWeight: 600, fontSize: 15.5, fontFamily: "var(--display)" };
 const sectionTitle = { fontFamily: "var(--display)", fontSize: 17, fontWeight: 600, color: "var(--text)", letterSpacing: "-.015em", margin: "32px 4px 12px" };
 function Sheet({ open, onClose, title, children }) {
-    useEffect(() => { if (!open) return; const k = (e) => { if (e.key === "Escape") onClose && onClose(); }; window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, [open, onClose]);
-    if (!open)
-        return null;
-    return (React.createElement("div", { onClick: onClose, className: "sk-sheet-ov", style: { position: "fixed", inset: 0, zIndex: 80, background: "rgba(20,24,28,.45)", backdropFilter: "blur(3px)", display: "flex", alignItems: "flex-end", justifyContent: "center", animation: "fade .2s ease" } },
-        React.createElement("div", { onClick: (e) => e.stopPropagation(), className: "sk-sheet", style: { width: "100%", maxWidth: 480, background: "var(--bg)", borderTopLeftRadius: 30, borderTopRightRadius: 30, borderTop: "1px solid var(--line)", padding: "10px 18px 28px", boxShadow: "0 -20px 50px -20px rgba(0,0,0,.35)", animation: "slideUp .28s cubic-bezier(.2,.9,.2,1)", maxHeight: "86vh", overflowY: "auto" } },
-            React.createElement("div", { style: { width: 40, height: 4, borderRadius: 99, background: "var(--line2)", margin: "6px auto 14px" } }),
-            React.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 } },
-                React.createElement("h3", { style: { margin: 0, fontFamily: "var(--display)", fontSize: 19, fontWeight: 800 } }, title),
-                React.createElement("button", { onClick: onClose, style: iconBtn },
-                    React.createElement(X, { size: 18 }))),
-            children)));
+    return React.createElement(SheetV2, { open, onClose, title }, children);
 }
 function Toast({ msg, onClose }) {
     useEffect(() => { const t = setTimeout(onClose, 8000); return () => clearTimeout(t); }, [onClose]);
@@ -765,6 +761,11 @@ export default function App() {
     const [theme, setThemeS] = useState(() => { try { return localStorage.getItem("sk_theme") || "dark"; } catch (e) { return "dark"; } });
     const [big, setBigS] = useState(() => { try { return localStorage.getItem("sk_big") === "1"; } catch (e) { return false; } });
     const setTheme = (t) => { setThemeS(t); try { localStorage.setItem("sk_theme", t); } catch (e) { } };
+    const [sideCollapsed, setSideCollapsedS] = useState(() => { try { return localStorage.getItem("sk_side") === "1"; } catch (e) { return false; } });
+    const setSideCollapsed = (v) => { setSideCollapsedS(v); try { localStorage.setItem("sk_side", v ? "1" : "0"); } catch (e) { } };
+    const [paletteOpen, setPaletteOpen] = useState(false);
+    const [txClientFilter, setTxClientFilter] = useState("");
+    useEffect(() => { const k = (e) => { if ((e.ctrlKey || e.metaKey) && String(e.key).toLowerCase() === "k") { e.preventDefault(); setPaletteOpen((o) => !o); } }; window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, []);
     const setBig = (b) => { setBigS(b); try { localStorage.setItem("sk_big", b ? "1" : "0"); } catch (e) { } };
     const loadDemo = () => { setMaterials(seedMaterials()); const _dt = demoTransactions(); setTx(_dt); setDispatch(demoDispatch(_dt)); setPickups(demoPickups()); setZadania(demoTasks(users)); setTab("home"); };
     const clearDemo = () => { setTx([]); setPickups([]); setZadania([]); setMaterials((prev) => prev.map((m) => ({ ...m, stock: 0 }))); };
@@ -844,7 +845,7 @@ export default function App() {
     const segBar = (items) => React.createElement(SegBar, { items: items.filter(([id]) => NAV.some((n) => n.id === id)), active: activeTab, onPick: setTab });
     return (React.createElement("div", { style: { ...rootBase, background: theme === "light" ? "#F3F6F4" : rootBase.background } },
         React.createElement("style", null, CSS),
-        React.createElement("div", { className: "sk-root" + (theme === "light" ? " sk-light" : "") + (big ? " sk-big" : ""), style: { minHeight: "100vh", maxWidth: 480, margin: "0 auto", position: "relative", paddingBottom: 150 } },
+        React.createElement("div", { className: "sk-root" + (theme === "light" ? " sk-light" : "") + (big ? " sk-big" : ""), style: { minHeight: "100vh", maxWidth: 480, margin: "0 auto", position: "relative", paddingBottom: 150, "--side-w": sideCollapsed ? "72px" : "240px" } },
             toast && React.createElement(Toast, { msg: toast.msg, onClose: () => setToast(null) }),
             usersOpen && React.createElement(UsersManager, { users: users, setUsers: setUsers, currentUser: currentUser, onClose: () => setUsersOpen(false) }),
             permsOpen && React.createElement(PermsManager, { perms: perms, setPerms: setPerms, onClose: () => setPermsOpen(false) }),
@@ -854,8 +855,8 @@ export default function App() {
                 isOwner && punkty.length > 0 && React.createElement(PunktSwitch, { punkty, value: punktOk, onChange: setPunktSel }),
                 activeTab === "punkty" && isOwner && React.createElement(PunktyPanel, { punkty, savePunkty, users, setUsers, punktSel: punktOk, setPunktSel }),
                 activeTab === "home" && currentUser?.role === "kierowca" && React.createElement(KierowcaHome, { pickups: pickups, setPickups: setPickups, currentUser: currentUser }),
-                activeTab === "home" && currentUser?.role !== "kierowca" && React.createElement(Pulpit, { tx, dispatch, mm, materials, stock, company, setCompany, openIntake: () => setIntakeOpen(true), setViewDoc, setTab, controls, setControls, settings, setSettings, reports, generateReport, currentUser, isOwner, can, onLogout: logout, openUsers: () => setUsersOpen(true), openPerms: () => setPermsOpen(true), openClient: () => setMode("client"), newReqCount, notifItems, notifCount: notifItems.length, markNotifsRead, notifOn: settings.notif, onEnableNotif: enableNotif, loadDemo, clearDemo }),
-                activeTab === "tx" && can("transactions") && React.createElement(Transakcje, { tx, setViewDoc }),
+                activeTab === "home" && currentUser?.role !== "kierowca" && React.createElement(Pulpit, { buyers, zadania, setZadania, openPalette: () => setPaletteOpen(true), tx, dispatch, mm, materials, stock, company, setCompany, openIntake: () => setIntakeOpen(true), setViewDoc, setTab, controls, setControls, settings, setSettings, reports, generateReport, currentUser, isOwner, can, onLogout: logout, openUsers: () => setUsersOpen(true), openPerms: () => setPermsOpen(true), openClient: () => setMode("client"), newReqCount, notifItems, notifCount: notifItems.length, markNotifsRead, notifOn: settings.notif, onEnableNotif: enableNotif, loadDemo, clearDemo }),
+                activeTab === "tx" && can("transactions") && React.createElement(TxList, { tx, setViewDoc, isOwner, buyers, mm, clientFilter: txClientFilter, setClientFilter: setTxClientFilter }),
                 activeTab === "cennik" && can("cennikView") && React.createElement(Cennik, { materials, setMaterials, canEdit: can("cennikEdit"), company, showMargin: isOwner }),
                 activeTab === "intel" && can("cennikView") && React.createElement(InteligencjaCen, { materials, setMaterials, stock }),
                 activeTab === "mag" && can("magazyn") && React.createElement(Magazyn, { materials, stock, mm, dispatch, setDispatch, buyers, setBuyers, isOwner, punkt: punktOk }),
@@ -871,17 +872,19 @@ export default function App() {
                 activeTab === "req" && can("requests") && React.createElement(RequestsInbox, { requests, setRequests, mm })),
             (() => {
                 const canIn = isOwner || can("intake") || currentUser.role === "operator";
-                const btn = (key, on, Ic, lbl, onClick) => React.createElement("button", { key, onClick, style: { position: "relative", background: "none", border: "none", cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 3, minHeight: 58, padding: 0, color: on ? "var(--copper)" : "var(--muted)" } },
-                    React.createElement("span", { style: { display: "grid", placeItems: "center", width: 50, height: 30, borderRadius: 99, background: on ? "var(--copperSoft)" : "transparent", transition: "background .25s ease" } },
-                        React.createElement(Ic, { size: 21, strokeWidth: on ? 2.5 : 2 })),
-                    React.createElement("span", { style: { fontSize: 12, fontWeight: on ? 800 : 600, letterSpacing: "-.01em" } }, lbl));
-                const items = primaryTabs.map((n) => btn(n.id, tabOn(n.id), n.icon, n.label, () => setTab(n.id)));
-                if (moreTabs.length) items.push(btn("more", moreActive, MoreHorizontal, isOwner ? "Szef" : "Wi\u0119cej", () => setMoreOpen(true)));
-                if (canIn) items.splice(Math.min(2, items.length), 0, React.createElement("button", { key: "intake", onClick: () => setIntakeOpen(true), "aria-label": "Nowe przyj\u0119cie", className: "sk-fab", style: { background: "none", border: "none", cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", gap: 3, padding: 0, color: "var(--copper)", marginTop: -28 } },
-                    React.createElement("span", { style: { width: 64, height: 64, borderRadius: 22, display: "grid", placeItems: "center", background: "var(--grad)", color: "var(--onAccent)", boxShadow: "0 14px 26px -8px rgba(6,95,70,.6), 0 0 0 5px var(--bg)", transition: "transform .15s ease" } },
-                        React.createElement(Plus, { size: 30, strokeWidth: 3 })),
-                    React.createElement("span", { style: { fontSize: 12, fontWeight: 800 } }, "Przyj\u0119cie")));
-                return React.createElement("nav", { className: "sk-nav", style: { position: "fixed", bottom: "calc(10px + env(safe-area-inset-bottom))", left: 12, right: 12, zIndex: 40, maxWidth: 456, margin: "0 auto", background: "var(--navbg)", backdropFilter: "blur(22px) saturate(1.6)", WebkitBackdropFilter: "blur(22px) saturate(1.6)", border: "1px solid var(--line)", borderRadius: 26, boxShadow: "0 16px 36px -14px rgba(16,24,40,.35)", display: "grid", gridTemplateColumns: `repeat(${items.length},1fr)`, alignItems: "end", padding: "6px 4px" } }, items);
+                const badges = { req: newReqCount };
+                const mItems = primaryTabs.map((n) => ({ id: n.id, label: n.label, icon: n.icon, on: tabOn(n.id), onClick: () => setTab(n.id) }));
+                if (moreTabs.length) mItems.push({ id: "more", label: isOwner ? "Szef" : "Wi\u0119cej", icon: MoreHorizontal, on: moreActive, badge: badges.req || 0, onClick: () => setMoreOpen(true) });
+                // desktop: do 7 pozycji głównych, reszta w grupie „Więcej”
+                const SIDE_MAIN = ["home", "tx", "cennik", "mag", "intel", "ksieg", "zadania"];
+                const sideAll = NAV.filter((n) => !MERGED.includes(n.id) || !hasMag && n.id === "wyw");
+                const sideMain = SIDE_MAIN.map((id) => sideAll.find((n) => n.id === id)).filter(Boolean);
+                const sideMore = sideAll.filter((n) => !SIDE_MAIN.includes(n.id));
+                const sideActive = activeTab === "wyw" && hasMag ? "mag" : activeTab === "konkur" ? "cennik" : activeTab;
+                return React.createElement(React.Fragment, null,
+                    React.createElement(Sidebar, { main: sideMain, more: sideMore, activeId: sideActive, onPick: setTab, canIn, onIntake: () => setIntakeOpen(true), collapsed: sideCollapsed, setCollapsed: setSideCollapsed, onSearch: () => setPaletteOpen(true), userName: currentUser.name, userRole: ROLE_LABEL[currentUser.role] || "", onUser: () => setMoreOpen(true), badges, company: company && company.name }),
+                    React.createElement(MobileNav, { items: mItems, canIn, onIntake: () => setIntakeOpen(true) }),
+                    React.createElement(CommandPalette, { open: paletteOpen, onClose: () => setPaletteOpen(false), sections: NAV.filter((n) => !MERGED.includes(n.id) || n.id === "wyw"), tx: can("transactions") ? tx : [], materials: can("cennikView") ? materials : [], showMoney: true, onSection: (id) => setTab(id), onTx: (t) => setViewDoc(t), onClient: (name) => { setTxClientFilter(name); setTab(can("transactions") ? "tx" : "home"); }, onMaterial: () => setTab("cennik") }));
             })(),
             (typeof window !== "undefined" && window.APP_MODE === "local") && React.createElement("button", { onClick: () => setSwitcherOpen(true), className: "sk-switcher", style: { position: "fixed", bottom: 104, left: 12, zIndex: 46, display: "flex", alignItems: "center", gap: 7, padding: "9px 13px", borderRadius: 99, border: "1px solid rgba(124,111,155,.5)", background: "rgba(124,111,155,.18)", backdropFilter: "blur(8px)", color: "#9b8fc0", fontSize: 13.5, fontWeight: 800, cursor: "pointer" } },
                 React.createElement(RefreshCw, { size: 14 }),
@@ -910,7 +913,7 @@ export default function App() {
                         React.createElement("div", { style: { fontSize: 13.5, color: "var(--muted)" } }, "Aplikacja dla klienta skupu (demo)")))),
             backHint && (React.createElement("div", { style: { position: "fixed", bottom: 90, left: "50%", transform: "translateX(-50%)", zIndex: 100, background: "rgba(20,24,30,.96)", color: "#fff", padding: "11px 18px", borderRadius: 99, fontSize: 14.5, fontWeight: 600, border: "1px solid var(--line2)", boxShadow: "0 8px 24px rgba(0,0,0,.45)" } }, "Naci\u015Bnij wstecz ponownie, aby wyj\u015B\u0107")),
             moreOpen && React.createElement(KategoriePanel, { nav: moreTabs, activeTab: activeTab, onPick: setTab, onClose: () => setMoreOpen(false), isOwner, theme, setTheme, big, setBig, onLogout: logout }),
-            intakeOpen && React.createElement(Intake, { materials, mm, company, tx, onClose: () => setIntakeOpen(false), commitIntake }),
+            intakeOpen && React.createElement(IntakeWizard, { materials, mm, company, tx, onClose: () => setIntakeOpen(false), commitIntake }),
             viewDoc && React.createElement(DocOverlay, { tx: viewDoc, company: company, onClose: () => setViewDoc(null), onDelete: (id) => { setTx((p) => p.filter((t) => t.id !== id)); setViewDoc(null); } }))));
 }
 /* ─────────── Panel kategorii (szybki, artystyczny przełącznik sekcji) ─────────── */
@@ -1187,7 +1190,7 @@ function LiveFeed({ tx, setViewDoc, setTab }) {
                     React.createElement("div", { style: { fontFamily: "var(--mono)", fontWeight: 800, fontSize: 15, whiteSpace: "nowrap" } }, plnShort(txTotal(x))));
             })));
 }
-function Pulpit({ tx, dispatch, mm, materials, stock, company, setCompany, openIntake, setViewDoc, setTab, controls, setControls, settings, setSettings, reports, generateReport, openClient, currentUser, isOwner, can, onLogout, openUsers, openPerms, newReqCount, notifItems, notifCount, markNotifsRead, notifOn, onEnableNotif, loadDemo, clearDemo }) {
+function Pulpit({ buyers, zadania, setZadania, openPalette, tx, dispatch, mm, materials, stock, company, setCompany, openIntake, setViewDoc, setTab, controls, setControls, settings, setSettings, reports, generateReport, openClient, currentUser, isOwner, can, onLogout, openUsers, openPerms, newReqCount, notifItems, notifCount, markNotifsRead, notifOn, onEnableNotif, loadDemo, clearDemo }) {
     can = can || (() => true);
     notifItems = notifItems || [];
     const [notifOpen, setNotifOpen] = useState(false);
@@ -1244,51 +1247,8 @@ function Pulpit({ tx, dispatch, mm, materials, stock, company, setCompany, openI
                 React.createElement(Sparkles, { size: 17 }),
                 " Za\u0142aduj dane pokazowe"),
             React.createElement("div", { style: { fontSize: 12.5, color: "var(--faint)", marginTop: 9, textAlign: "center" } }, "Wyczy\u015Bcisz je p\u00F3\u017Aniej w Ustawieniach (z\u0119batka u g\u00F3ry)."))),
-        React.createElement(Card, { style: { marginTop: 18, background: "radial-gradient(420px 220px at 100% 0%, rgba(255,255,255,.22), transparent 60%), var(--grad)", border: "none", color: "#fff", boxShadow: "0 22px 44px -22px rgba(6,95,70,.75)", padding: 20 } },
-            React.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "flex-start" } },
-                React.createElement("div", null,
-                    React.createElement("div", { style: { fontSize: 14, color: "rgba(255,255,255,.82)", fontWeight: 600 } }, "Wyp\u0142acono dzi\u015B (skup)"),
-                    React.createElement("div", { style: { fontFamily: "var(--mono)", fontWeight: 700, fontSize: 38, letterSpacing: "-.03em", marginTop: 4 } }, React.createElement(CountUp, { value: paid })),
-                    React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 7, fontSize: 13, color: "rgba(255,255,255,.88)", marginTop: 4 } },
-                        React.createElement("span", { style: { width: 7, height: 7, borderRadius: 99, background: "#7CFFB2", animation: "pulse 1.8s infinite" } }),
-                        lastTx ? `Ostatnie przyj\u0119cie ${agoTxt(lastTx.ts)}` : "Czekam na pierwsze przyj\u0119cie",
-                        avg7 > 0 && todayList.length > 0 ? ` \u00B7 ${paid >= avg7 ? "\u25B2" : "\u25BC"} ${Math.abs(Math.round((paid / avg7 - 1) * 100))}% vs \u015Brednia dnia` : "")),
-                React.createElement("div", { style: { textAlign: "right" } },
-                    React.createElement("div", { style: { fontSize: 13, color: "rgba(255,255,255,.82)" } }, "Got\u00F3wka dzi\u015B"),
-                    React.createElement("div", { style: { fontFamily: "var(--mono)", fontWeight: 700, fontSize: 17, color: "#fff", marginTop: 4 } }, React.createElement(CountUp, { value: cashOut })))),
-            React.createElement("div", { style: { display: "flex", gap: 22, marginTop: 16, paddingTop: 14, borderTop: "1px solid rgba(255,255,255,.25)" } },
-                React.createElement("div", null,
-                    React.createElement("div", { style: { fontSize: 13, color: "rgba(255,255,255,.82)" } }, "Przyj\u0119\u0107"),
-                    React.createElement("div", { style: { fontFamily: "var(--mono)", fontWeight: 700, fontSize: 18 } }, React.createElement(CountUp, { value: todayList.length, fmt: (v) => Math.round(v) }))),
-                React.createElement("div", null,
-                    React.createElement("div", { style: { fontSize: 13, color: "rgba(255,255,255,.82)" } }, "Masa skupiona"),
-                    React.createElement("div", { style: { fontFamily: "var(--mono)", fontWeight: 700, fontSize: 18 } }, React.createElement(CountUp, { value: mass, fmt: (v) => kg(Math.round(v)) }))),
-                React.createElement("div", null,
-                    React.createElement("div", { style: { fontSize: 13, color: "rgba(255,255,255,.82)" } }, "Warto\u015B\u0107 magazynu"),
-                    React.createElement("div", { style: { fontFamily: "var(--mono)", fontWeight: 700, fontSize: 18, color: "#FFE6CF" } }, React.createElement(CountUp, { value: magValue }))))),
-        isOwner && React.createElement(PriceTicker, { materials, stock }), // ceny huty i marże — tylko właściciel
-        isOwner && (() => {
-            const mk = new Date().toISOString().slice(0, 7);
-            const W = calcWynik(tx, dispatch, materials, (k) => k.slice(0, 7) === mk);
-            const cell = (l, v, col) => React.createElement("div", { style: { flex: 1, minWidth: 0 } },
-                React.createElement("div", { style: { fontSize: 13, color: "var(--muted)", fontWeight: 600 } }, l),
-                React.createElement("div", { style: { fontFamily: "var(--mono)", fontWeight: 800, fontSize: "clamp(13.5px, 3.7vw, 17px)", marginTop: 3, color: col || "var(--text)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } }, React.createElement(CountUp, { value: v })));
-            return React.createElement(React.Fragment, null,
-                React.createElement("div", { style: sectionTitle }, "Ten miesi\u0105c \u2014 ile zarabiam"),
-                React.createElement(Card, { onClick: () => setTab("ksieg"), style: { cursor: "pointer" } },
-                    React.createElement("div", { style: { display: "flex", gap: 10 } },
-                        cell("Wydane na skup", W.skup),
-                        cell("Sprzeda\u017C do huty", W.sprzedaz),
-                        cell("Mar\u017Ca na sprzedanym", W.marza, W.marza >= 0 ? "var(--green)" : "var(--red)")),
-                    React.createElement("div", { style: { fontSize: 13, color: "var(--muted)", marginTop: 10, lineHeight: 1.5 } }, W.sprzMasa > 0 ? `Sprzedane ${kg(W.sprzMasa)}: ${pln(W.sprzedaz)} − koszt tego towaru ${pln(W.koszt)} (średnia cena skupu) = marża.` : "Brak sprzedaży do huty w tym miesiącu — dodaj wydanie w Magazynie"),
-                    W.naMagazyn !== 0 && React.createElement("div", { style: { fontSize: 13, color: "var(--muted)", marginTop: 4, lineHeight: 1.5 } }, W.naMagazyn > 0 ? `Kupione, a jeszcze niesprzedane: ${pln(W.naMagazyn)} — leży na placu, zarobisz na tym przy sprzedaży.` : `Sprzedano więcej, niż skupiono w tym miesiącu: ${pln(-W.naMagazyn)} z wcześniejszych zapasów.`),
-                    React.createElement("div", { style: { fontSize: 12.5, color: "var(--faint)", marginTop: 6 } }, "Szczegóły w „Papiery i podatki” →")),
-                React.createElement("div", { className: "sk-grid2", style: { marginTop: 12 } },
-                    React.createElement(Trend14, { tx, dispatch, materials }),
-                    React.createElement(MonthGoal, { W, settings, setSettings })));
-        })(),
-        React.createElement(MetalMix, { tx, todayList }),
-        React.createElement(LiveFeed, { tx, setViewDoc, setTab }),
+        isOwner ? React.createElement(OwnerHome, { tx, dispatch, materials, mm, buyers, settings, setSettings, setViewDoc, setTab, controls, newReqCount, Sheet: SheetV2 })
+            : React.createElement(WorkerHome, { tx, setViewDoc, openIntake, zadania, setZadania, currentUser, canIntake: can("intake") || (currentUser && currentUser.role === "operator"), setTab }),
         isOwner && (React.createElement(React.Fragment, null,
             React.createElement("div", { style: sectionTitle }, "Zesp\u00F3\u0142"),
             React.createElement(Card, { onClick: openUsers, style: { cursor: "pointer", display: "flex", alignItems: "center", gap: 13 } },
@@ -5999,8 +5959,8 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
 .sk-root input:focus,.sk-root textarea:focus,.sk-root select:focus{ border-color:var(--copper)!important; box-shadow:0 0 0 3px rgba(16,185,129,.16); }
 .sk-card{ transition:transform .2s cubic-bezier(.34,1.56,.64,1), box-shadow .25s ease, border-color .2s ease; }
 .sk-card:active{ transform:scale(.992); }
-.sk-root nav button{ transition:color .2s ease, transform .15s ease; }
-.sk-root nav button:active{ transform:scale(.88); }
+.sk-nav button{ transition:color .2s ease, transform .15s ease; }
+.sk-nav button:active{ transform:scale(.92); }
 .sk-root a{ -webkit-tap-highlight-color:transparent; }
 @keyframes slideFade{ from{ opacity:0; transform:translateY(10px) scale(.995);} to{ opacity:1; transform:translateY(0) scale(1);} }
 @keyframes popIn{ 0%{ opacity:0; transform:scale(.92);} 60%{ opacity:1; transform:scale(1.015);} 100%{ transform:scale(1);} }
@@ -6035,34 +5995,13 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
 /* ═══════════ TRYB DESKTOP (>=1024px) — mobile bez zmian ═══════════ */
 @media (min-width: 1024px) {
   /* treść: szeroka kolumna na prawo od sidebara */
-  .sk-root { max-width: 1040px !important; margin-left: 264px !important; margin-right: auto !important; padding: 8px 28px 56px !important; }
+  .sk-root { max-width: 1080px !important; margin-left: calc(var(--side-w, 240px) + 24px) !important; margin-right: auto !important; padding: 8px 28px 56px !important; transition: margin-left .3s cubic-bezier(.2,.8,.2,1); }
   /* gęstszy układ na komputerze: mniej przewijania */
-  .sk-main { zoom: .9; }
-  .sk-main [style*="position: fixed"] { zoom: 1.1111; }
-  .sk-main [style*="position: fixed"] [style*="position: fixed"] { zoom: 1; }
+  /* (bez zoomu — nowy układ jest przewiewny także na komputerze) */
 
-  /* nawigacja: dolny pasek -> lewy sidebar */
-  .sk-root nav { position: fixed !important; top: 0 !important; bottom: 0 !important; left: 0 !important; right: auto !important; width: 236px !important; max-width: 236px !important; display: flex !important; flex-direction: column !important; align-items: stretch !important; gap: 4px !important; padding: 22px 12px !important; border-top: none !important; border-right: 1px solid var(--line); background: rgba(13,16,20,.92) !important; overflow-y: auto; }
-  .sk-root nav::before { content: "SkupOS"; display: block; font-family: var(--display); font-weight: 900; font-size: 21px; letter-spacing: .4px; color: var(--copper); padding: 2px 12px 18px; }
-  .sk-root nav button { flex-direction: row !important; justify-content: flex-start !important; gap: 13px !important; padding: 12px 14px !important; border-radius: 12px !important; }
-  .sk-root nav button:hover { background: rgba(255,255,255,.05) !important; color: #e6e8eb !important; }
-  .sk-root nav button span { font-size: 13.5px !important; }
-
-  /* sidebar v2: główny przycisk pod logo, równe pozycje, aktywna = pasek z lewej */
-  .sk-root nav::before { order: -2; }
-  .sk-root nav { border-radius: 0 !important; box-shadow: none !important; border-left: none !important; border-top: none !important; border-bottom: none !important; margin: 0 !important; }
-  .sk-root nav button { min-height: 44px !important; color: #9aa1ab !important; position: relative; }
-  .sk-root nav button > span:first-child { width: 24px !important; height: 24px !important; background: transparent !important; border-radius: 0 !important; }
-  .sk-root nav button > span:last-child { font-size: 14px !important; font-weight: 600 !important; }
-  .sk-root nav button[style*="var(--copper)"]:not(.sk-fab) { color: #fff !important; background: rgba(255,255,255,.07) !important; box-shadow: inset 3px 0 0 var(--copper); border-radius: 4px 12px 12px 4px !important; }
-  .sk-root nav button[style*="var(--copper)"]:not(.sk-fab) > span:first-child { color: var(--copper) !important; }
-  .sk-root nav .sk-fab { order: -1; margin: 0 0 16px !important; padding: 12px 14px !important; background: var(--grad) !important; color: #fff !important; box-shadow: 0 6px 16px -8px rgba(6,95,70,.6) !important; animation: none !important; }
-  .sk-root nav .sk-fab > span:first-child { width: 24px !important; height: 24px !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; }
-  .sk-root nav .sk-fab > span:first-child svg { width: 20px; height: 20px; }
-  .sk-root nav .sk-fab > span:last-child { font-size: 0 !important; }
-  .sk-root nav .sk-fab > span:last-child::after { content: "Nowe przyjęcie"; font-size: 14px; font-weight: 800; }
-  .sk-root nav .sk-fab:hover { filter: brightness(1.08); background: var(--grad) !important; }
-  .sk-switcher { left: 260px !important; bottom: 28px !important; }
+  /* nawigacja: dolny pasek ukryty, zamiast niego sidebar (ui/shell.jsx, .sk-side) */
+  .sk-root .sk-nav { display: none !important; }
+  .sk-switcher { left: auto !important; right: 24px !important; bottom: 24px !important; }
 
   /* panel Szef: modal na środku, siatka 2 kolumny */
   .sk-kat-ov { align-items: center !important; padding: 32px; }
@@ -6083,3 +6022,5 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
   .sk-root input, .sk-root textarea, .sk-root select { font-size: 14.5px; }
 }
 `;
+/* rejestr pomocników dla nowych komponentów UI (ui/*.jsx) */
+Object.assign(L, { resizeImage, DocOverlay, fnorm, txTotal, lineVal, txMass, supplierName, fmtDateKey, C, calcWynik, plnShort, pln, kg, r2, PAY, ROLE_LABEL, PL_MON, now, todayStr, uid });

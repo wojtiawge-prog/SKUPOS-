@@ -1,0 +1,234 @@
+// SkupOS — pulpit „Dziś”: właściciel (moment pieniądza) i pracownik (szybkie przyjęcie)
+import React, { useMemo, useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Scale, Wallet, TrendingUp, ChevronRight, Sparkles, AlertTriangle, Plus, Inbox, Clock, CheckCircle2, Circle, Receipt, Pencil, Banknote } from "lucide-react";
+import { Card, Label, CountUp, Trend, KpiCard, MetalDot, SectionTitle, EmptyState, Button, Screen, ICON, cn, zl, zlShort, kgShort, pctChange, ago, dayKeysBack, buzz } from "./kit.jsx";
+import { L } from "./lib.js";
+
+/* cena sprzedaży materiału u odbiorcy (pusta = ogólna cena sprzedaży z cennika) */
+const priceAt = (b, matId, mm) => { const p = b && b.prices ? b.prices[matId] : undefined; return p != null && p !== "" && !isNaN(+p) ? +p : (+(mm[matId] || {}).sell || 0); };
+const bestPrice = (matId, buyers, mm) => Math.max(+(mm[matId] || {}).sell || 0, ...(buyers || []).map((b) => priceAt(b, matId, mm)));
+const lineProfit = (p, buyers, mm, buyer) => { const sp = buyer ? priceAt(buyer, p.matId, mm) : bestPrice(p.matId, buyers, mm); return sp > 0 ? L.r2((+p.w || 0) * (sp - (+p.price || 0))) : 0; };
+export const txProfit = (t, buyers, mm, buyer) => (t.pos || []).reduce((a, p) => a + lineProfit(p, buyers, mm, buyer), 0);
+
+/* Karta przyjęcia: metal • waga • kwota • czas */
+export function TxCard({ t, onClick, profit, highlight, delay = 0 }) {
+  const groups = [...new Set((t.pos || []).map((p) => p.g))];
+  const main = (t.pos || [])[0] || {};
+  return (
+    <motion.button layout initial={{ opacity: 0, y: highlight ? -20 : 10, scale: highlight ? 0.97 : 1 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ type: "spring", stiffness: 380, damping: 30, delay }}
+      onClick={onClick} className={cn("press w-full text-left rounded-card bg-surface hover:bg-surface2 shadow-card p-3.5 sm:p-4 flex items-center gap-3.5 border-0 cursor-pointer mb-2.5", highlight && "ring-1 ring-primary/60")}>
+      <div className="relative h-11 w-11 shrink-0 rounded-full grid place-items-center" style={{ background: `${L.C && L.C[main.g] ? L.C[main.g].color : "#5B6770"}26` }}>
+        <div className="flex -space-x-1">{groups.slice(0, 3).map((g) => <MetalDot key={g} g={g} size={12} />)}</div>
+      </div>
+      <div className="flex-1 min-w-0">
+        <div className="text-[15px] font-semibold truncate text-fg">{main.n || "Przyjęcie"}{(t.pos || []).length > 1 && <span className="text-muted font-medium"> +{t.pos.length - 1}</span>}</div>
+        <div className="text-[13px] text-muted truncate">{L.supplierName(t)} · {ago(t.ts)}</div>
+      </div>
+      <div className="text-right shrink-0">
+        <div className="text-[16px] font-semibold tnum text-fg">{zl(L.txTotal(t))}</div>
+        <div className="text-[13px] text-muted tnum">{kgShort(L.txMass(t))}{profit != null && profit > 0 ? <span className="text-gold"> · +{zlShort(profit)}</span> : null}</div>
+      </div>
+    </motion.button>
+  );
+}
+
+function WeekBars({ values, keys }) {
+  const max = Math.max(1, ...values);
+  const D = ["Nd", "Pn", "Wt", "Śr", "Cz", "Pt", "Sb"];
+  return (
+    <div className="flex items-end gap-1.5 h-12 mt-1">
+      {values.map((v, i) => (
+        <div key={i} className="flex-1 flex flex-col items-center gap-1 h-full justify-end">
+          <motion.div initial={{ scaleY: 0 }} animate={{ scaleY: 1 }} transition={{ delay: 0.15 + i * 0.05, type: "spring", stiffness: 260, damping: 26 }} style={{ height: `${Math.max(6, (v / max) * 100)}%`, transformOrigin: "bottom" }}
+            className={cn("w-full rounded-[5px]", i === values.length - 1 ? "bg-gold" : "bg-gold/30")} />
+          <span className={cn("text-[10px] leading-none", i === values.length - 1 ? "text-fg" : "text-muted")}>{i === values.length - 1 ? "dziś" : D[new Date(keys[i] + "T12:00").getDay()]}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/* ─────────── WŁAŚCICIEL ─────────── */
+export function OwnerHome({ tx, dispatch, materials, mm, buyers, settings, setSettings, setViewDoc, setTab, controls, newReqCount, Sheet }) {
+  const [profitOpen, setProfitOpen] = useState(false);
+  const [cashOpen, setCashOpen] = useState(false);
+  const [goalEdit, setGoalEdit] = useState(false);
+  const [goalVal, setGoalVal] = useState(settings && settings.monthGoal ? String(settings.monthGoal) : "");
+  const [cashVal, setCashVal] = useState("");
+  const keys = dayKeysBack(8); const today = keys[7];
+  const byDay = useMemo(() => {
+    const m = {}; keys.forEach((k) => (m[k] = { profit: 0, kg: 0, paid: 0, cash: 0, n: 0 }));
+    tx.forEach((t) => { const k = L.fmtDateKey(t.ts); const d = m[k]; if (!d) return; d.profit += txProfit(t, buyers, mm); d.kg += L.txMass(t); d.paid += L.txTotal(t); if (t.payment === "gotowka") d.cash += L.txTotal(t); d.n++; });
+    return m;
+  }, [tx, buyers, mm]);
+  const T = byDay[today];
+  const prev = keys.slice(0, 7).map((k) => byDay[k]).filter((d) => d.n > 0);
+  const avg = (f) => (prev.length ? prev.reduce((a, d) => a + d[f], 0) / prev.length : 0);
+  const todayTx = tx.filter((t) => L.fmtDateKey(t.ts) === today).sort((a, b) => b.ts - a.ts);
+  const week = keys.slice(1);
+  const profit7 = week.reduce((a, k) => a + byDay[k].profit, 0);
+  const cashKey = "cash_" + today;
+  const cashStart = settings && settings.cashDay === today ? +settings.cashStart || 0 : null;
+  const cashNow = cashStart != null ? cashStart - T.cash : null;
+  const buyerRows = (buyers || []).map((b) => ({ b, v: todayTx.reduce((a, t) => a + txProfit(t, buyers, mm, b), 0) })).sort((a, b) => b.v - a.v);
+  const cennikRow = todayTx.reduce((a, t) => a + (t.pos || []).reduce((s, p) => { const sp = +(mm[p.matId] || {}).sell || 0; return s + (sp > 0 ? L.r2((+p.w || 0) * (sp - (+p.price || 0))) : 0); }, 0), 0);
+  // miesiąc
+  const mk = today.slice(0, 7);
+  const W = L.calcWynik(tx, dispatch, materials, (k) => k.slice(0, 7) === mk);
+  const d = new Date(); const dim = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate(); const dayN = d.getDate();
+  const goal = +(settings && settings.monthGoal) || 0;
+  const gp = goal ? Math.min(100, (W.marza / goal) * 100) : 0, tp = (dayN / dim) * 100;
+  // alerty tylko gdy wymagają działania
+  const alerts = [];
+  if (cashNow != null && cashNow < 5000) alerts.push({ tone: "warn", icon: Wallet, text: `W kasie zostało ${zl(cashNow)}. Dowieź gotówkę, zanim zabraknie na wypłaty.`, onClick: () => setCashOpen(true) });
+  if (newReqCount > 0) alerts.push({ tone: "warn", icon: Inbox, text: `${newReqCount} ${newReqCount === 1 ? "nowe zgłoszenie klienta czeka" : "nowe zgłoszenia klientów czekają"} na odpowiedź.`, onClick: () => setTab("req") });
+  (controls || []).forEach((c) => { const dd = Math.round((new Date(c.date) - new Date(today)) / 864e5); if (dd <= 7) alerts.push({ tone: dd < 0 ? "danger" : "warn", icon: Clock, text: `${c.name}: ${dd < 0 ? `${-dd} dni po terminie` : dd === 0 ? "dziś" : `za ${dd} dni`}.` }); });
+  if (!(buyers || []).length && materials.every((m) => !(+m.sell > 0))) alerts.push({ tone: "gold", icon: Sparkles, text: "Dodaj odbiorców i ich ceny w Magazynie, a zobaczysz prawdziwy zysk z każdego przyjęcia.", onClick: () => setTab("mag") });
+  const saveGoal = () => { const g = Math.round(parseFloat(String(goalVal).replace(/\s/g, "").replace(",", ".")) || 0); setSettings({ ...settings, monthGoal: g }); setGoalEdit(false); buzz(8); };
+  const saveCash = () => { const v = parseFloat(String(cashVal).replace(/\s/g, "").replace(",", ".")); if (isNaN(v)) return; setSettings({ ...settings, cashStart: v, cashDay: today }); setCashOpen(false); buzz(8); };
+  return (
+    <Screen>
+      {/* HERO: dzisiejszy zysk */}
+      <motion.div whileTap={{ scale: 0.99 }} onClick={() => setProfitOpen(true)} className="relative mt-5 cursor-pointer" role="button" aria-label="Dzisiejszy zysk — szczegóły per odbiorca">
+        <div className="absolute -inset-x-6 -top-8 h-48 rounded-full bg-gold/10 blur-3xl pointer-events-none" />
+        <div className="relative rounded-[22px] bg-gradient-to-b from-surface2 to-surface p-5 sm:p-7 shadow-glowGold">
+          <div className="flex items-center justify-between"><Label className="text-gold">Dzisiejszy zysk</Label><span className="text-[12px] text-muted flex items-center gap-1">per odbiorca <ChevronRight size={14} /></span></div>
+          <div className="text-hero text-gold mt-2"><CountUp value={T.profit} format={zl} duration={1.1} /></div>
+          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1">
+            <Trend pct={T.n ? pctChange(T.profit, avg("profit")) : null} label="vs średni dzień" />
+            <span className="text-[13px] text-muted">{T.n ? `${T.n} ${T.n === 1 ? "przyjęcie" : T.n < 5 ? "przyjęcia" : "przyjęć"} · zarobisz przy sprzedaży` : "Pierwsze przyjęcie dnia jeszcze przed Tobą"}</span>
+          </div>
+        </div>
+      </motion.div>
+      {/* 3 KPI */}
+      <div className="mt-3 grid grid-cols-2 lg:grid-cols-3 gap-3">
+        <KpiCard label="Tonaż dziś" value={T.kg} format={kgShort} trend={T.n ? pctChange(T.kg, avg("kg")) : null} trendLabel="vs średnia" spark={week.map((k) => byDay[k].kg)} icon={Scale} onClick={() => setTab("tx")} />
+        <KpiCard label={cashNow != null ? "Gotówka w kasie" : "Wypłacono gotówką"} value={cashNow != null ? cashNow : T.cash} format={zlShort} tone={cashNow != null && cashNow < 5000 ? "warn" : undefined} icon={Wallet} onClick={() => { setCashVal(cashStart != null ? String(cashStart) : ""); setCashOpen(true); }} trend={null} spark={cashNow == null ? week.map((k) => byDay[k].cash) : null} sparkColor="rgb(var(--c-muted))" />
+        <div className="col-span-2 lg:col-span-1">
+          <Card className="flex flex-col gap-2 h-full">
+            <div className="flex items-center justify-between"><Label>Zysk 7 dni</Label><TrendingUp {...ICON} size={18} className="text-muted" /></div>
+            <div className="text-kpi tnum text-fg"><CountUp value={profit7} format={zlShort} /></div>
+            <WeekBars values={week.map((k) => byDay[k].profit)} keys={week} />
+          </Card>
+        </div>
+      </div>
+      {alerts.length > 0 && (
+        <>
+          <SectionTitle>Do zrobienia</SectionTitle>
+          {alerts.slice(0, 4).map((a, i) => (
+            <Card key={i} interactive={!!a.onClick} onClick={a.onClick} className="flex items-center gap-3.5 py-3.5 mb-2.5">
+              <div className={cn("h-10 w-10 rounded-ctl grid place-items-center shrink-0", a.tone === "danger" ? "bg-danger/15 text-danger" : a.tone === "gold" ? "bg-gold/15 text-gold" : "bg-warn/15 text-warn")}><a.icon {...ICON} /></div>
+              <div className="flex-1 text-[14px] leading-snug text-fg">{a.text}</div>
+              {a.onClick && <ChevronRight size={18} className="text-muted shrink-0" />}
+            </Card>
+          ))}
+        </>
+      )}
+      {/* miesiąc: marża + cel (szczegóły w Papierach) */}
+      <SectionTitle>Ten miesiąc — ile zarabiam</SectionTitle>
+      <Card>
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0" onClick={() => setTab("ksieg")} role="button" style={{ cursor: "pointer" }}>
+            <Label>Marża na sprzedanym</Label>
+            <div className="text-kpi tnum mt-1" style={{ color: W.marza >= 0 ? "rgb(var(--c-gold))" : "rgb(var(--c-danger))" }}><CountUp value={W.marza} format={zl} /></div>
+            <div className="text-[13px] text-muted mt-1 tnum">Skup {zlShort(W.skup)} · Huta {zlShort(W.sprzedaz)}{W.naMagazyn > 0 ? ` · na placu ${zlShort(W.naMagazyn)}` : ""}</div>
+          </div>
+          <button onClick={() => setGoalEdit(!goalEdit)} className="press shrink-0 h-9 px-3 rounded-full bg-surface2 text-muted hover:text-fg text-[13px] font-medium border-0 cursor-pointer inline-flex items-center gap-1.5"><Pencil size={14} />{goal ? "Cel" : "Ustaw cel"}</button>
+        </div>
+        <AnimatePresence initial={false}>
+          {goalEdit && (
+            <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
+              <div className="flex gap-2 mt-3">
+                <input inputMode="numeric" value={goalVal} onChange={(e) => setGoalVal(e.target.value)} onKeyDown={(e) => e.key === "Enter" && saveGoal()} placeholder="Cel marży na miesiąc, np. 150000" className="flex-1 h-12 rounded-ctl bg-surface2 border-0 px-4 text-[16px] text-fg outline-none" style={{ fontFamily: "inherit" }} />
+                <Button onClick={saveGoal}>Zapisz</Button>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+        {goal > 0 && (
+          <div className="mt-4">
+            <div className="relative h-2.5 rounded-full bg-surface3">
+              <motion.div className={cn("h-full rounded-full", gp >= tp ? "bg-gold" : "bg-warn")} initial={{ width: 0 }} animate={{ width: `${gp}%` }} transition={{ duration: 0.9, ease: [0.2, 0.8, 0.2, 1] }} />
+              <div title="dzień miesiąca" className="absolute -top-1.5 h-5 w-0.5 rounded bg-fg/60" style={{ left: `${tp}%` }} />
+            </div>
+            <div className="text-[13px] text-muted mt-2 tnum">{Math.round(gp)}% z {zlShort(goal)} · {W.marza >= goal ? "cel zrobiony" : `${gp >= tp ? "przed planem" : "za planem"} · ok. ${zlShort((goal - W.marza) / Math.max(1, dim - dayN + 1))} dziennie`}</div>
+          </div>
+        )}
+      </Card>
+      {/* ostatnie przyjęcia */}
+      <SectionTitle action={<button onClick={() => setTab("tx")} className="text-sm text-primary font-medium flex items-center gap-1 border-0 bg-transparent cursor-pointer">Wszystkie <ChevronRight size={16} /></button>}>Ostatnie przyjęcia</SectionTitle>
+      {todayTx.length === 0 ? <Card><EmptyState icon={Scale} title="Plac czeka na pierwsze przyjęcie" sub="Każde przyjęcie pojawi się tu od razu, z zyskiem." /></Card> :
+        todayTx.slice(0, 5).map((t, i) => <TxCard key={t.id} t={t} profit={txProfit(t, buyers, mm)} delay={i * 0.04} onClick={() => setViewDoc(t)} />)}
+      {/* zysk per odbiorca */}
+      <Sheet open={profitOpen} onClose={() => setProfitOpen(false)} title="Zysk dziś per odbiorca">
+        <div className="text-[14px] text-muted leading-snug">Ile zarobisz na dzisiejszym towarze, zależnie od tego, komu go sprzedasz.</div>
+        <div className="mt-4 rounded-card bg-gold/10 p-4 flex items-center justify-between gap-3">
+          <div><div className="text-[13px] text-gold font-medium flex items-center gap-1.5"><Sparkles size={15} /> Najlepszy miks</div><div className="text-[13px] text-muted mt-0.5">każdy metal tam, gdzie płacą najwięcej</div></div>
+          <div className="text-kpi text-gold tnum whitespace-nowrap">{zl(T.profit)}</div>
+        </div>
+        <div className="mt-3 flex flex-col gap-2">
+          {buyerRows.map(({ b, v }, i) => (
+            <div key={b.id} className="rounded-ctl bg-surface2 p-3.5 flex items-center gap-3">
+              <div className="h-9 w-9 rounded-full bg-surface3 grid place-items-center text-[13px] font-semibold text-fg">{i + 1}</div>
+              <div className="flex-1 min-w-0"><div className="font-medium truncate text-fg">{b.name}</div><div className="text-[12px] text-muted">{i === 0 ? "najlepszy pojedynczy odbiorca" : `${zl(buyerRows[0].v - v)} mniej`}</div></div>
+              <div className="font-semibold tnum text-fg">{zl(v)}</div>
+            </div>
+          ))}
+          <div className="rounded-ctl bg-surface2 p-3.5 flex items-center gap-3">
+            <div className="h-9 w-9 rounded-full bg-surface3 grid place-items-center text-muted"><Receipt size={16} /></div>
+            <div className="flex-1 min-w-0"><div className="font-medium text-fg">Cena z Twojego cennika</div><div className="text-[12px] text-muted">ogólna cena sprzedaży</div></div>
+            <div className="font-semibold tnum text-fg">{zl(cennikRow)}</div>
+          </div>
+        </div>
+        {!(buyers || []).length && <div className="mt-4 text-[13px] text-muted">Nie masz jeszcze odbiorców. Dodasz ich w Magazynie → „Odbiorcy i ich ceny”.</div>}
+        <div className="mt-4 text-[13px] text-muted">Zysk = waga × (cena odbiorcy − cena skupu). Realizujesz go przy sprzedaży.</div>
+      </Sheet>
+      {/* stan kasy */}
+      <Sheet open={cashOpen} onClose={() => setCashOpen(false)} title="Gotówka w kasie">
+        <div className="text-[14px] text-muted leading-snug">Wpisz, ile gotówki było w kasie rano. Apka odejmie każdą wypłatę gotówką i pokaże, ile zostało.</div>
+        <div className="mt-4 grid grid-cols-2 gap-2.5">
+          <div className="rounded-ctl bg-surface2 p-3.5"><Label>Wypłacono dziś</Label><div className="text-[18px] font-semibold tnum mt-1 text-fg">{zl(T.cash)}</div></div>
+          <div className="rounded-ctl bg-surface2 p-3.5"><Label>Zostało</Label><div className="text-[18px] font-semibold tnum mt-1 text-fg">{cashNow != null ? zl(cashNow) : "—"}</div></div>
+        </div>
+        <div className="flex gap-2 mt-4">
+          <input inputMode="decimal" value={cashVal} onChange={(e) => setCashVal(e.target.value)} onKeyDown={(e) => e.key === "Enter" && saveCash()} placeholder="Stan kasy rano, np. 40000" className="flex-1 h-12 rounded-ctl bg-surface2 border-0 px-4 text-[16px] text-fg outline-none" style={{ fontFamily: "inherit" }} />
+          <Button onClick={saveCash}><Banknote size={18} /> Zapisz</Button>
+        </div>
+      </Sheet>
+    </Screen>
+  );
+}
+
+/* ─────────── PRACOWNIK (bez cen sprzedaży i marż) ─────────── */
+export function WorkerHome({ tx, setViewDoc, openIntake, zadania, setZadania, currentUser, canIntake, setTab }) {
+  const today = L.fmtDateKey(Date.now());
+  const todayTx = tx.filter((t) => L.fmtDateKey(t.ts) === today).sort((a, b) => b.ts - a.ts);
+  const moje = (zadania || []).filter((z) => z.status !== "done" && (!z.assignee || z.assignee === (currentUser && currentUser.id))).sort((a, b) => (a.due || "9").localeCompare(b.due || "9")).slice(0, 5);
+  const done = (id) => { buzz(10); setZadania && setZadania((zadania || []).map((z) => (z.id === id ? { ...z, status: "done", doneAt: Date.now() } : z))); };
+  return (
+    <Screen>
+      {canIntake && (
+        <motion.button whileTap={{ scale: 0.98 }} onClick={() => { buzz(8); openIntake(); }} aria-label="Rozpocznij przyjęcie" className="mt-5 w-full rounded-[22px] bg-primary text-onprimary p-6 sm:p-8 flex items-center gap-5 shadow-glowGreen text-left border-0 cursor-pointer">
+          <div className="h-16 w-16 rounded-card grid place-items-center shrink-0" style={{ background: "rgba(4,20,13,.14)" }}><Plus size={34} strokeWidth={2.2} /></div>
+          <div><div className="text-[24px] sm:text-[28px] font-semibold tracking-tight leading-tight">Nowe przyjęcie</div><div className="text-[14px] opacity-75 mt-0.5">Klient → metal → waga → gotowe</div></div>
+        </motion.button>
+      )}
+      <div className="mt-3 grid grid-cols-2 gap-3">
+        <Card><Label>Przyjęcia dziś</Label><div className="text-kpi tnum mt-1 text-fg"><CountUp value={todayTx.length} format={(v) => Math.round(v)} /></div></Card>
+        <Card><Label>Zważone dziś</Label><div className="text-kpi tnum mt-1 text-fg"><CountUp value={todayTx.reduce((a, t) => a + L.txMass(t), 0)} format={kgShort} /></div></Card>
+      </div>
+      <SectionTitle action={<button onClick={() => setTab("zadania")} className="text-sm text-primary font-medium flex items-center gap-1 border-0 bg-transparent cursor-pointer">Wszystkie <ChevronRight size={16} /></button>}>Zadania na dziś</SectionTitle>
+      {moje.length === 0 ? <Card><EmptyState icon={CheckCircle2} title="Wszystko zrobione" sub="Nowe zadania od szefa pojawią się tutaj." /></Card> :
+        moje.map((z) => (
+          <Card key={z.id} className="flex items-center gap-3.5 py-3.5 mb-2.5">
+            <button onClick={() => done(z.id)} aria-label="Oznacz jako zrobione" className="press h-11 w-11 -m-1 grid place-items-center rounded-full border-0 bg-transparent cursor-pointer text-muted hover:text-primary"><Circle {...ICON} size={24} /></button>
+            <div className="flex-1 min-w-0"><div className="text-[15px] text-fg leading-snug">{z.title}</div>{z.due && <div className="text-[12px] text-muted mt-0.5">do {z.due}</div>}</div>
+          </Card>
+        ))}
+      <SectionTitle>Ostatnie przyjęcia</SectionTitle>
+      {todayTx.length === 0 ? <Card><EmptyState icon={Scale} title="Jeszcze nikt nie przyjechał" action={canIntake ? "Dodaj pierwsze przyjęcie" : null} onAction={openIntake} /></Card> :
+        todayTx.slice(0, 6).map((t, i) => <TxCard key={t.id} t={t} delay={i * 0.04} onClick={() => setViewDoc(t)} />)}
+    </Screen>
+  );
+}

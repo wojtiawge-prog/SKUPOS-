@@ -49,9 +49,11 @@ console.log("SkupOS e2e");
   await p.getByPlaceholder("Imię").fill("Jan"); await p.getByPlaceholder("Nazwisko").fill("Kowalski");
   await p.getByPlaceholder("Adres zamieszkania (wymagany)").fill("ul. Polna 1, 00-001 Wieś");
   await p.getByPlaceholder("Nr dowodu").fill("ABC123456");
-  await p.locator("button").filter({ hasText: /Dodaj pozycję z cennika/ }).click(); await p.waitForTimeout(400);
-  await p.locator("button").filter({ hasText: /\d zł$/ }).first().click(); await p.waitForTimeout(300);
+  // kreator: Klient → Metal → Waga → Podsumowanie
+  await p.getByRole("button", { name: /Dalej: towar/ }).click(); await p.waitForTimeout(400);
+  await p.locator("button").filter({ hasText: /zł\/kg$/ }).first().click(); await p.waitForTimeout(400);
   await p.locator("input[inputmode=decimal]").first().fill("12.5");
+  await p.getByRole("button", { name: /Dalej: podsumowanie/ }).click(); await p.waitForTimeout(400);
   await p.getByRole("button", { name: "Własne gospodarstwo domowe" }).click();
   await p.getByRole("button", { name: "Rury i rynny" }).click();
   await p.evaluate(() => [...document.querySelectorAll("input[type=checkbox]")].forEach((x) => { if (!x.checked) x.click(); }));
@@ -77,11 +79,13 @@ console.log("SkupOS e2e");
   const staly = await p.getByText("Stały klient").isVisible().catch(() => false);
   ok("rozpoznanie stałego klienta po tablicy", staly);
   if (staly) { await p.getByText("Stały klient").click(); await p.waitForTimeout(300); }
+  await p.getByRole("button", { name: "Krok 3: Waga" }).click(); await p.waitForTimeout(400);
+  const ins = p.locator("input[inputmode=decimal]"); const k = await ins.count();
+  for (let i = 0; i < k; i += 2) await ins.nth(i).fill("150");
+  await p.getByRole("button", { name: "Krok 4: Podsumowanie" }).click(); await p.waitForTimeout(400);
   // dane pokazowe są losowe: stały klient może być osobą fizyczną (FPO) — wtedy wymagane źródło pochodzenia
   const zr = p.getByRole("button", { name: "Własne gospodarstwo domowe" });
   if (await zr.count()) await zr.click();
-  const ins = p.locator("input[inputmode=decimal]"); const k = await ins.count();
-  for (let i = 0; i < k; i += 2) await ins.nth(i).fill("150");
   await p.evaluate(() => [...document.querySelectorAll("input[type=checkbox]")].forEach((x) => { if (!x.checked) x.click(); }));
   await p.locator("button").filter({ hasText: /Zapisz i wystaw|wypłać/ }).last().click(); await p.waitForTimeout(1500);
   const n1 = await txCount(p);
