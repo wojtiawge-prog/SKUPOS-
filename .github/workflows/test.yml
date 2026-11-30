@@ -17,5 +17,5 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run build
       - name: Paczka w repo jest aktualna
-        run: git diff --exit-code skupos.bundle.js || (echo "skupos.bundle.js nieaktualny — uruchom npm run build i dodaj plik" && exit 1)
+        run: git diff --exit-code skupos.bundle.js skupos.css || (echo "paczka (skupos.bundle.js / skupos.css) nieaktualna — uruchom npm run build i dodaj pliki" && exit 1)
       - run: npm test

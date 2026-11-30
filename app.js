@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { createPortal } from "react-dom";
+import { MotionConfig } from "framer-motion";
 import { Sidebar, MobileNav, CommandPalette } from "./ui/shell.jsx";
 import { OwnerHome, WorkerHome } from "./ui/home.jsx";
 import { TxList } from "./ui/txlist.jsx";
@@ -844,7 +845,7 @@ export default function App() {
     const tabOn = (id) => activeTab === id || (id === "mag" && activeTab === "wyw" && hasMag) || (id === "cennik" && activeTab === "konkur");
     const moreActive = moreTabs.some((n) => n.id === activeTab);
     const segBar = (items) => React.createElement(SegBar, { items: items.filter(([id]) => NAV.some((n) => n.id === id)), active: activeTab, onPick: setTab });
-    return (React.createElement("div", { style: { ...rootBase, background: theme === "light" ? "#F3F6F4" : rootBase.background } },
+    return React.createElement(MotionConfig, { reducedMotion: "user" }, React.createElement("div", { style: { ...rootBase, background: theme === "light" ? "#F3F6F4" : rootBase.background } },
         React.createElement("style", null, CSS),
         React.createElement("div", { className: "sk-root" + (theme === "light" ? " sk-light" : "") + (big ? " sk-big" : ""), style: { minHeight: "100vh", maxWidth: 480, margin: "0 auto", position: "relative", paddingBottom: 150, "--side-w": sideCollapsed ? "72px" : "240px" } },
             toast && React.createElement(Toast, { msg: toast.msg, onClose: () => setToast(null) }),

@@ -49,6 +49,27 @@ function WeekBars({ values, keys }) {
   );
 }
 
+/* Struktura skupu dziś (wcześniej osobna karta na pulpicie) — teraz w arkuszu szczegółów zysku */
+function MetalMixToday({ todayTx }) {
+  const by = {};
+  todayTx.forEach((t) => (t.pos || []).forEach((p) => { const a = by[p.g] || (by[p.g] = { v: 0, w: 0 }); a.v += L.lineVal(p); a.w += +p.w || 0; }));
+  const rows = Object.entries(by).filter(([g]) => L.C && L.C[g]).sort((a, b) => b[1].v - a[1].v);
+  const tot = rows.reduce((a, [, r]) => a + r.v, 0) || 1;
+  if (!rows.length) return null;
+  return (
+    <div className="mt-6">
+      <div className="text-[13px] font-medium text-muted mb-2">Struktura skupu dziś</div>
+      <div className="flex h-3 rounded-full overflow-hidden gap-0.5 mb-3">{rows.map(([g, r]) => <div key={g} style={{ width: `${(r.v / tot) * 100}%`, background: L.C[g].color }} />)}</div>
+      {rows.map(([g, r]) => (
+        <div key={g} className="flex items-center gap-2.5 py-1.5 text-[14px]">
+          <MetalDot g={g} /><span className="flex-1 min-w-0 truncate text-fg">{L.C[g].label}</span>
+          <span className="text-muted tnum text-[13px]">{kgShort(r.w)}</span><span className="tnum font-semibold text-fg w-24 text-right">{zl(r.v)}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 /* ─────────── WŁAŚCICIEL ─────────── */
 export function OwnerHome({ tx, dispatch, materials, mm, buyers, settings, setSettings, setViewDoc, setTab, controls, newReqCount, Sheet }) {
   const [profitOpen, setProfitOpen] = useState(false);
@@ -181,6 +202,7 @@ export function OwnerHome({ tx, dispatch, materials, mm, buyers, settings, setSe
             <div className="font-semibold tnum text-fg">{zl(cennikRow)}</div>
           </div>
         </div>
+        <MetalMixToday todayTx={todayTx} />
         {!(buyers || []).length && <div className="mt-4 text-[13px] text-muted">Nie masz jeszcze odbiorców. Dodasz ich w Magazynie → „Odbiorcy i ich ceny”.</div>}
         <div className="mt-4 text-[13px] text-muted">Zysk = waga × (cena odbiorcy − cena skupu). Realizujesz go przy sprzedaży.</div>
       </Sheet>

@@ -240,7 +240,7 @@ export function IntakeWizard({ materials, mm, company, onClose, commitIntake, tx
                             </div>
                             <div className="flex gap-2.5 mt-2.5 items-end">
                               <label className="flex-[1.4] min-w-0"><div className="text-[12.5px] mb-1" style={{ color: "var(--muted)" }}>Masa (kg)</div>
-                                <input type="number" inputMode="decimal" value={p.w || ""} placeholder="0" onFocus={() => setActive(p.rid)} onChange={(e) => upd(p.rid, { w: e.target.value })} className={cn(field, "text-[22px] font-semibold tnum")} style={fieldStyle} /></label>
+                                <input type="number" inputMode="decimal" autoFocus={on && typeof window !== "undefined" && window.innerWidth >= 1024} value={p.w || ""} placeholder="0" onFocus={() => setActive(p.rid)} onChange={(e) => upd(p.rid, { w: e.target.value })} className={cn(field, "text-[22px] font-semibold tnum")} style={fieldStyle} /></label>
                               <label className="flex-1 min-w-0"><div className="text-[12.5px] mb-1" style={{ color: "var(--muted)" }}>Cena zł/kg</div>
                                 <input type="number" inputMode="decimal" value={p.price} placeholder="0.00" onChange={(e) => upd(p.rid, { price: e.target.value })} className={cn(field, "text-[18px] font-semibold tnum")} style={fieldStyle} /></label>
                             </div>

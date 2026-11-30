@@ -5,7 +5,8 @@
   "description": "SkupOS — system dla skupów złomu (aplikacja właściciela + portal klienta)",
   "scripts": {
     "build": "tailwindcss -c tailwind.config.cjs -i ui/tw.css -o skupos.css --minify && esbuild entry.js --bundle --format=iife --minify --target=es2019 --jsx=automatic --loader:.js=jsx --define:process.env.NODE_ENV=\\\"production\\\" --outfile=skupos.bundle.js",
-    "test": "node tests/datalayer.test.mjs && node tests/e2e.mjs"
+    "test": "node tests/lint.mjs && node tests/datalayer.test.mjs && node tests/e2e.mjs",
+    "lint": "node tests/lint.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.45.0",

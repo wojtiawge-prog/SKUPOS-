@@ -39,6 +39,8 @@ Szczegółowy plan etapów i komendy: `ROADMAP.md`. Ten plik: kontekst, zasady, 
 - `sw.js` — network-first, cache tylko offline. **Podbij `CACHE` przy każdym wdrożeniu.**
 - `supabase/` — migracje 0001–0005 (RLS per firma, role, numeracja FPO/KPO, zakaz kasowania przyjęć, ceny prywatne), funkcja `agent-ai`, testy RLS.
 - `legal/` — szkice regulaminu, polityki prywatności, umowy powierzenia (do prawnika).
+- `ui/` — **nowy wygląd (od 30.11.2026)**: JSX + Tailwind (bez preflight, `tailwind.config.cjs`, kolory z `--c-*`) + framer-motion. `kit.jsx` (KPI, chipy, licznik, przyciski), `shell.jsx` (sidebar, dolny pasek, Ctrl+K), `home.jsx` (pulpity), `txlist.jsx` (Przyjęcia), `intake.jsx` (kreator przyjęcia), `sheet.jsx` (bottom sheet), `client.jsx`. Pomocniki z `app.js` przez rejestr `ui/lib.js` (`L`). Build: `skupos.css` + `skupos.bundle.js`.
+- `docs/redesign/` — PLAN.md, RAPORT.md, porownanie.html (zrzuty przed/po).
 - `v2/` — podgląd nowego wyglądu (React + Tailwind + framer-motion, dane pokazowe Złom-Met Kościerzyna): https://wojtiawge-prog.github.io/SKUPOS-/v2/
 - Hosting: GitHub Pages z `main` → https://wojtiawge-prog.github.io/SKUPOS-/ . Repo jest **publiczne** (do zmiany: prywatne + Cloudflare Pages + domena skupos.pl).
 - Baza: Supabase **SKUPOS-prod**, `irwoybtcwclmdqihkkdg`, Frankfurt.
@@ -73,6 +75,9 @@ Właściciel zatwierdził pełny brief redesignu:
 - Przyjęcie jako kreator krokami (Klient → Metal → Waga → Podsumowanie), duża klawiatura, przyciski ≥ 48 px, jedna ręka, rękawice.
 - Zakazy: wygląd Excela, długie formularze na jednym ekranie, ściany tekstu, > 3 KPI, neony, konfetti.
 
+## 6b. Stan redesignu
+- Zrobione (30.11 w nocy): tokeny, szkielet, pulpity, kreator przyjęcia, Przyjęcia, portal (hero). Pozostałe ekrany na nowych tokenach, ale układ wewnątrz do przebudowy (Ceny, Papiery, Wynik, Magazyn, Doradca, Wywozy) — kolejny pakiet.
+
 ## 7. Otwarte sprawy przed 22.12
 - Repo prywatne + Cloudflare Pages + domena; tryb chmury jako domyślny (`wdrażamy`).
 - Usunąć konta testowe; niespójność enumów ról; Cloudflare Worker / `agent-ai` jako proxy Doradcy.
@@ -80,6 +85,6 @@ Właściciel zatwierdził pełny brief redesignu:
 - 2FA na Google, GitHub, Supabase.
 
 ## 8. Testy i jakość
-- `npm test` = `tests/datalayer.test.mjs` + `tests/e2e.mjs` (Playwright, 17 sprawdzeń: menu, wszystkie ekrany Szefa bez błędów JS, brak poziomego przewijania na 390 px, FPO A4/80 mm, stały klient po tablicy, zapis przyjęcia + dziennik, CSV, kopia bez sesji, role).
+- `npm test` = `tests/lint.mjs` (pełna kompilacja, 0 ostrzeżeń) + `tests/datalayer.test.mjs` + `tests/e2e.mjs` (Playwright, 17 sprawdzeń: menu, wszystkie ekrany Szefa bez błędów JS, brak poziomego przewijania na 390 px, FPO A4/80 mm, stały klient po tablicy, zapis przyjęcia + dziennik, CSV, kopia bez sesji, role).
 - GitHub Actions uruchamia testy na każdym pushu do `main`.
 - Po zmianach UI: zrzuty ekranów telefon (390 px) i laptop (1440 px), tryb ciemny i jasny, każda rola.
