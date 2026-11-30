@@ -88,6 +88,7 @@ Właściciel zatwierdził pełny brief redesignu:
 - Decyzja otwarta: czy księgowy ma widzieć sprzedaż i marżę w Papierach.
 
 ## 7. Otwarte sprawy przed 22.12
+- 30.11 baza SKUPOS-prod wyczyszczona do zera na prośbę właściciela (przyjęcia, wydania, klienci, dziennik, ustawienia operacyjne). Zostały: firma, konta (w tym 6 testowych), cennik z cenami, uprawnienia ról. Kopia w schemacie `backup_20261130` — usunąć po 7.12.2026.
 - Repo prywatne + Cloudflare Pages + domena; tryb chmury jako domyślny (`wdrażamy`).
 - Usunąć konta testowe; niespójność enumów ról; Cloudflare Worker / `agent-ai` jako proxy Doradcy.
 - Resend SMTP, Sentry, kopie zapasowe (PITR), środowisko testowe.
