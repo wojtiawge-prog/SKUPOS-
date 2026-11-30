@@ -119,14 +119,14 @@ export function OwnerHome({ tx, dispatch, materials, mm, buyers, settings, setSe
           <div className="flex items-center justify-between"><Label className="text-gold">Dzisiejszy zysk</Label><span className="text-[12px] text-muted flex items-center gap-1">per odbiorca <ChevronRight size={14} /></span></div>
           <div className="text-hero text-gold mt-2"><CountUp value={T.profit} format={zl} duration={1.1} /></div>
           <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1">
-            <Trend pct={T.n ? pctChange(T.profit, avg("profitNow")) : null} label="vs zwykle o tej porze" />
+            <Trend pct={T.n ? pctChange(T.profitNow, avg("profitNow")) : null} label="vs zwykle o tej porze" />
             <span className="text-[13px] text-muted">{T.n ? `${T.n} ${T.n === 1 ? "przyjęcie" : T.n < 5 ? "przyjęcia" : "przyjęć"} · zarobisz przy sprzedaży` : "Pierwsze przyjęcie dnia jeszcze przed Tobą"}</span>
           </div>
         </div>
       </motion.div>
       {/* 3 KPI */}
       <div className="mt-3 grid grid-cols-2 lg:grid-cols-3 gap-3">
-        <KpiCard label="Tonaż dziś" value={T.kg} format={kgShort} trend={T.n ? pctChange(T.kg, avg("kgNow")) : null} trendLabel="vs zwykle" spark={week.map((k) => byDay[k].kg)} icon={Scale} onClick={() => setTab("tx")} />
+        <KpiCard label="Tonaż dziś" value={T.kg} format={kgShort} trend={T.n ? pctChange(T.kgNow, avg("kgNow")) : null} trendLabel="vs zwykle" spark={week.map((k) => byDay[k].kg)} icon={Scale} onClick={() => setTab("tx")} />
         <KpiCard label={cashNow != null ? "Gotówka w kasie" : "Gotówka dziś"} value={cashNow != null ? cashNow : T.cash} format={zlShort} tone={cashNow != null && cashNow < 5000 ? "warn" : undefined} icon={Wallet} onClick={() => { setCashVal(cashStart != null ? String(cashStart) : ""); setCashOpen(true); }} trend={null} spark={cashNow == null ? week.map((k) => byDay[k].cash) : null} sparkColor="rgb(var(--c-muted))" />
         <div className="col-span-2 lg:col-span-1">
           <Card className="flex flex-col gap-2 h-full">

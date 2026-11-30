@@ -76,7 +76,8 @@ Właściciel zatwierdził pełny brief redesignu:
 - Zakazy: wygląd Excela, długie formularze na jednym ekranie, ściany tekstu, > 3 KPI, neony, konfetti.
 
 ## 6b. Stan redesignu
-- Zrobione (30.11 w nocy): tokeny, szkielet, pulpity, kreator przyjęcia, Przyjęcia, portal (hero). Pozostałe ekrany na nowych tokenach, ale układ wewnątrz do przebudowy (Ceny, Papiery, Wynik, Magazyn, Doradca, Wywozy) — kolejny pakiet.
+- Zrobione (30.11): tokeny, szkielet, pulpity, kreator przyjęcia, Przyjęcia, portal (hero), Ceny (karty), Papiery (hero + 2 KPI), zakładki z pillem. Do przebudowy na komponenty `ui/`: Wynik, Magazyn (lista stanów), Doradca, Wywozy, Konkurencja, Zadania.
+- Decyzja otwarta: czy księgowy ma widzieć sprzedaż i marżę w Papierach.
 
 ## 7. Otwarte sprawy przed 22.12
 - Repo prywatne + Cloudflare Pages + domena; tryb chmury jako domyślny (`wdrażamy`).

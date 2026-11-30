@@ -57,8 +57,17 @@
 10. **Księgowy nadal widzi sprzedaż i marżę w „Papiery i podatki”** — potrzebne do podatków; uprawnień nie ruszałem. Twoja decyzja, czy tak zostaje.
 11. **Tag `pre-redesign`** jest lokalnie; push tagów blokuje proxy sesji. Punkt powrotu = commit `d3bfe06`.
 
+## Druga runda (30.11, przed południem)
+- **Ceny:** tabela → karty pogrupowane po metalach, chipy filtrów, cena skupu duża, huta i marża pod spodem (tylko właściciel), kłódka zamiast edycji u pracownika. Usunięty fałszywy napis „notowania: dziś 8:00” (był na sztywno, niezależnie od danych).
+- **Papiery i podatki:** 1 liczba hero (marża złotem) + 2 KPI; zysk po kosztach, dokumenty, FPO/KPO i magazyn po rozwinięciu „Więcej liczb”.
+- **Zakładki** (Ceny/Konkurencja, Magazyn/Wywozy, itd.) z płynnym pillem.
+- **Zysk złotem** także w Magazynie („Potencjalny zysk”) i Papierach; wszystkie zielenie ujednolicone do szmaragdu; menu „Szef” bez tęczy.
+- **Kody BDO** jako neutralny chip z kropką metalu (czytelne w jasnym motywie).
+- **Portal klienta:** zamiast sztywnego „saldo 0 zł · wszystko wypłacone” — prawda z danych: „wypłacone na miejscu” albo „w tym przelewem: X zł”.
+- **Trend na pulpicie** porównuje dziś do tej godziny z poprzednimi dniami do tej samej godziny (bez absurdalnych +1000% na danych pokazowych).
+
 ## Znane problemy / czego nie zrobiłem
-- Ceny, Papiery, Wynik, Magazyn, Doradca, Wywozy: nowe kolory i atomy, ale **układ wewnątrz bez przebudowy** (np. cennik i rozliczenia nadal są tabelami). To następny pakiet: ekran po ekranie na komponentach z `ui/`.
+- Wynik, Magazyn (lista stanów), Doradca, Wywozy, Konkurencja, Zadania: nowe kolory i atomy, układ wewnątrz bez większej przebudowy — wyglądają spójnie, ale nie są jeszcze na komponentach z `ui/`.
 - W danych pokazowych nie ma odbiorców → zysk liczy się z cennika. Dodaj 1–2 odbiorców w Magazynie, żeby zobaczyć „per odbiorca”.
 - Chipy filtrów mają 36 px wysokości (poniżej 48 px) — świadomie, to nie są przyciski z placu; przyciski kreatora i klawiatura mają 52–60 px.
 - Lint = pełna kompilacja esbuild (0 ostrzeżeń). ESLint nie był skonfigurowany w projekcie.
