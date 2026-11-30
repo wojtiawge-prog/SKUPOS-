@@ -79,8 +79,10 @@ export function OwnerHome({ tx, dispatch, materials, mm, buyers, settings, setSe
   const [cashVal, setCashVal] = useState("");
   const keys = dayKeysBack(8); const today = keys[7];
   const byDay = useMemo(() => {
-    const m = {}; keys.forEach((k) => (m[k] = { profit: 0, kg: 0, paid: 0, cash: 0, n: 0 }));
-    tx.forEach((t) => { const k = L.fmtDateKey(t.ts); const d = m[k]; if (!d) return; d.profit += txProfit(t, buyers, mm); d.kg += L.txMass(t); d.paid += L.txTotal(t); if (t.payment === "gotowka") d.cash += L.txTotal(t); d.n++; });
+    const m = {}; keys.forEach((k) => (m[k] = { profit: 0, kg: 0, paid: 0, cash: 0, n: 0, profitNow: 0, kgNow: 0 }));
+    const nowMin = new Date().getHours() * 60 + new Date().getMinutes();
+    tx.forEach((t) => { const k = L.fmtDateKey(t.ts); const d = m[k]; if (!d) return; const pr = txProfit(t, buyers, mm), w = L.txMass(t); d.profit += pr; d.kg += w; d.paid += L.txTotal(t); if (t.payment === "gotowka") d.cash += L.txTotal(t); d.n++;
+      const dt = new Date(t.ts); if (dt.getHours() * 60 + dt.getMinutes() <= nowMin) { d.profitNow += pr; d.kgNow += w; } });
     return m;
   }, [tx, buyers, mm]);
   const T = byDay[today];
@@ -117,14 +119,14 @@ export function OwnerHome({ tx, dispatch, materials, mm, buyers, settings, setSe
           <div className="flex items-center justify-between"><Label className="text-gold">Dzisiejszy zysk</Label><span className="text-[12px] text-muted flex items-center gap-1">per odbiorca <ChevronRight size={14} /></span></div>
           <div className="text-hero text-gold mt-2"><CountUp value={T.profit} format={zl} duration={1.1} /></div>
           <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1">
-            <Trend pct={T.n ? pctChange(T.profit, avg("profit")) : null} label="vs średni dzień" />
+            <Trend pct={T.n ? pctChange(T.profit, avg("profitNow")) : null} label="vs zwykle o tej porze" />
             <span className="text-[13px] text-muted">{T.n ? `${T.n} ${T.n === 1 ? "przyjęcie" : T.n < 5 ? "przyjęcia" : "przyjęć"} · zarobisz przy sprzedaży` : "Pierwsze przyjęcie dnia jeszcze przed Tobą"}</span>
           </div>
         </div>
       </motion.div>
       {/* 3 KPI */}
       <div className="mt-3 grid grid-cols-2 lg:grid-cols-3 gap-3">
-        <KpiCard label="Tonaż dziś" value={T.kg} format={kgShort} trend={T.n ? pctChange(T.kg, avg("kg")) : null} trendLabel="vs średnia" spark={week.map((k) => byDay[k].kg)} icon={Scale} onClick={() => setTab("tx")} />
+        <KpiCard label="Tonaż dziś" value={T.kg} format={kgShort} trend={T.n ? pctChange(T.kg, avg("kgNow")) : null} trendLabel="vs zwykle" spark={week.map((k) => byDay[k].kg)} icon={Scale} onClick={() => setTab("tx")} />
         <KpiCard label={cashNow != null ? "Gotówka w kasie" : "Gotówka dziś"} value={cashNow != null ? cashNow : T.cash} format={zlShort} tone={cashNow != null && cashNow < 5000 ? "warn" : undefined} icon={Wallet} onClick={() => { setCashVal(cashStart != null ? String(cashStart) : ""); setCashOpen(true); }} trend={null} spark={cashNow == null ? week.map((k) => byDay[k].cash) : null} sparkColor="rgb(var(--c-muted))" />
         <div className="col-span-2 lg:col-span-1">
           <Card className="flex flex-col gap-2 h-full">

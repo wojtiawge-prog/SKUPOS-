@@ -49,12 +49,13 @@
 2. **Ciemny motyw domyślny** (brief), jasny zostaje jako opcja „plac, słońce” w menu.
 3. **„Dzisiejszy zysk” = kg × (najlepsza cena odbiorcy, a gdy brak — cena z cennika − cena skupu).** To zysk do zrealizowania przy sprzedaży; `calcWynik` (marża na sprzedanym) bez zmian.
 4. **Gotówka w kasie** potrzebuje stanu kasy rano — dodałem pole w ustawieniach (`cashStart`/`cashDay`). Bez wpisu karta pokazuje wypłaty gotówką z dziś.
-5. **Klawiatura numeryczna tylko na telefonie**; na komputerze pole wagi ma autofokus.
-6. **Testy e2e dostosowane do kreatora** (te same sprawdzenia, nowa ścieżka kliknięć) + nowy `npm run lint`.
-7. **Emoji usunięte z ekranów**; zostały w treściach dla klientów (SMS/posty marketingowe) i w promptach AI.
-8. **Bezpieczeństwo (jedyna zmiana poza wyglądem):** pracownik widział „Wartość (ceny sprzedaży)” i „Zysk po transporcie” w konsolidacji transportu (Magazyn) — ukryte dla nie-właściciela. Pasek cen huty na pulpicie też tylko dla właściciela.
-9. **Księgowy nadal widzi sprzedaż i marżę w „Papiery i podatki”** — potrzebne do podatków; uprawnień nie ruszałem. Twoja decyzja, czy tak zostaje.
-10. **Tag `pre-redesign`** jest lokalnie; push tagów blokuje proxy sesji. Punkt powrotu = commit `d3bfe06`.
+5. **Trend „vs zwykle o tej porze”**: dzisiejszy zysk i tonaż porównuję ze średnią poprzednich dni do tej samej godziny — rano nie świeci się na czerwono tylko dlatego, że dzień trwa.
+6. **Klawiatura numeryczna tylko na telefonie**; na komputerze pole wagi ma autofokus.
+7. **Testy e2e dostosowane do kreatora** (te same sprawdzenia, nowa ścieżka kliknięć) + nowy `npm run lint`.
+8. **Emoji usunięte z ekranów**; zostały w treściach dla klientów (SMS/posty marketingowe) i w promptach AI.
+9. **Bezpieczeństwo (jedyna zmiana poza wyglądem):** pracownik widział „Wartość (ceny sprzedaży)” i „Zysk po transporcie” w konsolidacji transportu (Magazyn) — ukryte dla nie-właściciela. Pasek cen huty na pulpicie też tylko dla właściciela.
+10. **Księgowy nadal widzi sprzedaż i marżę w „Papiery i podatki”** — potrzebne do podatków; uprawnień nie ruszałem. Twoja decyzja, czy tak zostaje.
+11. **Tag `pre-redesign`** jest lokalnie; push tagów blokuje proxy sesji. Punkt powrotu = commit `d3bfe06`.
 
 ## Znane problemy / czego nie zrobiłem
 - Ceny, Papiery, Wynik, Magazyn, Doradca, Wywozy: nowe kolory i atomy, ale **układ wewnątrz bez przebudowy** (np. cennik i rozliczenia nadal są tabelami). To następny pakiet: ekran po ekranie na komponentach z `ui/`.
