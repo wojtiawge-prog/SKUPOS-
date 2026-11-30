@@ -1,0 +1,33 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Design tokens — zmienne CSS (RGB, żeby działała przezroczystość Tailwind) */
+:root, .dark {
+  --bg: 10 15 13;          /* #0A0F0D grafitowo-zielone tło */
+  --surface: 18 26 22;     /* #121A16 */
+  --surface2: 24 34 29;    /* #18221D */
+  --surface3: 32 44 38;
+  --fg: 245 247 246;       /* #F5F7F6 */
+  --muted: 156 163 175;    /* #9CA3AF */
+  --primary: 16 185 129;   /* #10B981 */
+  --primary-hover: 14 163 113;
+  --gold: 212 165 55;      /* #D4A537 */
+  --danger: 239 68 68;
+  --warn: 245 158 11;
+  /* odstępy w siatce 4/8, promienie 12–16, ruch */
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-6: 24px; --space-8: 32px;
+  --radius-ctl: 12px; --radius-card: 16px;
+  --ease-out: cubic-bezier(.2,.8,.2,1);
+  --dur-fast: 180ms; --dur-base: 220ms; --dur-slow: 250ms;
+  color-scheme: dark;
+}
+html, body, #root { height: 100%; }
+body { @apply bg-bg text-fg font-sans antialiased; font-feature-settings: "cv11", "ss01"; -webkit-tap-highlight-color: transparent; }
+.tnum { font-variant-numeric: tabular-nums; }
+.no-scrollbar::-webkit-scrollbar { display: none; } .no-scrollbar { scrollbar-width: none; }
+.skeleton { background: linear-gradient(90deg, rgb(var(--surface2)) 0%, rgb(var(--surface3)) 50%, rgb(var(--surface2)) 100%); background-size: 800px 100%; @apply animate-shimmer rounded-ctl; }
+.press { transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-fast), box-shadow var(--dur-base); }
+.press:active { transform: scale(.98); }
+:focus-visible { outline: 2px solid rgb(var(--primary)); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
