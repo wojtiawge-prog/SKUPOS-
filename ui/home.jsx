@@ -38,7 +38,7 @@ export const suspiciousPrices = (materials, buyers) => {
 };
 
 /* Karta przyjęcia: metal • waga • kwota • czas (awatar = pełne kółka kolorów metali, jak w podglądzie v2) */
-export function TxCard({ t, onClick, profit, highlight, delay = 0, sub }) {
+export function TxCard({ t, onClick, profit, highlight, delay = 0, sub, focus }) {
   const groups = [...new Set((t.pos || []).map((p) => p.g))];
   const main = (t.pos || [])[0] || {};
   const col = (g) => (L.C && L.C[g] ? L.C[g].color : "#5B6770");
@@ -53,8 +53,13 @@ export function TxCard({ t, onClick, profit, highlight, delay = 0, sub }) {
         <div className="text-[13px] text-muted truncate">{sub || L.supplierName(t)} · {ago(t.ts)}</div>
       </div>
       <div className="text-right shrink-0">
-        <div className="text-[16px] font-semibold tnum text-fg">{zl(L.txTotal(t))}</div>
-        <div className="text-[13px] text-muted tnum">{kgShort(L.txMass(t))}{profit != null && profit > 0 ? <span className="text-gold"> · +{zlShort(profit)}</span> : null}</div>
+        {focus ? (<>
+          <div className="text-[16px] font-semibold tnum text-fg">{zl(focus.val)}</div>
+          <div className="text-[13px] text-muted tnum">{kgShort(focus.kg)} · całość {zlShort(L.txTotal(t))}</div>
+        </>) : (<>
+          <div className="text-[16px] font-semibold tnum text-fg">{zl(L.txTotal(t))}</div>
+          <div className="text-[13px] text-muted tnum">{kgShort(L.txMass(t))}{profit != null && profit > 0 ? <span className="text-gold"> · +{zlShort(profit)}</span> : null}</div>
+        </>)}
       </div>
     </motion.button>
   );

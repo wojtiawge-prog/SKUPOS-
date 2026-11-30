@@ -99,6 +99,7 @@ E.pcc = inM.filter((t) => t.kind === "FPO").reduce((a, t) => a + (tot(t) > prog(
 const from7 = key(NOW - 6 * DAY);
 const tx7 = TX.filter((t) => key(t.ts) >= from7);
 E.list7 = r2(tx7.reduce((a, t) => a + tot(t), 0)); E.list7kg = tx7.reduce((a, t) => a + mass(t), 0);
+E.list7cu = r2(tx7.reduce((a, t) => a + t.pos.filter((p) => p.matId === "a_cu").reduce((s, p) => s + lv(p), 0), 0)); E.list7cuKg = tx7.reduce((a, t) => a + t.pos.filter((p) => p.matId === "a_cu").reduce((s, p) => s + p.w, 0), 0);
 E.suspicious = [["Huta Pomyłka", "a_pb"], ["Huta Pomyłka", "a_fe"]].length;
 
 /* ── odczyt ekranów ── */
@@ -130,6 +131,9 @@ ok("Pulpit · alarm pozycji bez ceny sprzedaży", /bez ceny sprzedaży/.test(bod
 await p.locator("aside button:visible", { hasText: "Przyjęcia" }).first().click(); await p.waitForTimeout(1800);
 near("Przyjęcia 7 dni · wypłacono", await cardVal("Wypłacono"), E.list7);
 near("Przyjęcia 7 dni · zważono", await cardVal("Zważono"), E.list7kg);
+await p.locator("button:visible", { hasText: /^Miedź/ }).first().click(); await p.waitForTimeout(1500);
+near("Przyjęcia 7 dni + filtr miedź · wypłacono tylko za miedź", await cardVal("Wypłacono · Miedź"), E.list7cu);
+near("Przyjęcia 7 dni + filtr miedź · zważono tylko miedź", await cardVal("Zważono · Miedź"), E.list7cuKg);
 // Magazyn
 await p.locator("aside button:visible", { hasText: "Magazyn" }).first().click(); await p.waitForTimeout(1500);
 const magTxt = await p.evaluate(() => document.querySelector(".sk-main").innerText);

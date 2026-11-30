@@ -24,7 +24,11 @@ export function TxList({ tx, setViewDoc, isOwner, buyers, mm, clientFilter, setC
     if (q.trim()) { const n = norm(q).replace(/\s/g, ""); const hay = norm(L.supplierName(t) + " " + (t.no || "") + " " + (t.plate || "")).replace(/\s/g, ""); if (!hay.includes(n)) return false; }
     return true;
   });
-  const sum = list.reduce((a, t) => a + L.txTotal(t), 0), kgs = list.reduce((a, t) => a + L.txMass(t), 0);
+  // przy filtrze metalu liczymy TYLKO pozycje tego metalu (a nie całe przyjęcia, w których on występuje)
+  const valOf = (t) => (metal ? L.r2((t.pos || []).filter((p) => p.g === metal).reduce((a, p) => a + L.lineVal(p), 0)) : L.txTotal(t));
+  const kgOf = (t) => (metal ? (t.pos || []).filter((p) => p.g === metal).reduce((a, p) => a + (+p.w || 0), 0) : L.txMass(t));
+  const sum = list.reduce((a, t) => a + valOf(t), 0), kgs = list.reduce((a, t) => a + kgOf(t), 0);
+  const mLabel = metal && L.C && L.C[metal] ? L.C[metal].label.split(",")[0] : "";
   const shown = list.slice(0, lim);
   const groups = [];
   shown.forEach((t) => { const k = L.fmtDateKey(t.ts); let g = groups[groups.length - 1]; if (!g || g.k !== k) groups.push((g = { k, items: [] })); g.items.push(t); });
@@ -38,8 +42,8 @@ export function TxList({ tx, setViewDoc, isOwner, buyers, mm, clientFilter, setC
         <h1 className="m-0 text-[26px] md:text-[30px] font-semibold tracking-tight leading-tight text-fg">Przyjęcia</h1>
       </header>
       <div className="mt-4 grid grid-cols-2 gap-3">
-        <Card className="py-3.5"><Label>Wypłacono</Label><div className="text-kpi tnum mt-1 text-fg"><CountUp value={sum} format={zlShort} /></div></Card>
-        <Card className="py-3.5"><Label>Zważono</Label><div className="text-kpi tnum mt-1 text-fg"><CountUp value={kgs} format={kgShort} /></div></Card>
+        <Card className="py-3.5"><Label>{metal ? `Wypłacono · ${mLabel}` : "Wypłacono"}</Label><div className="text-kpi tnum mt-1 text-fg"><CountUp value={sum} format={zlShort} /></div></Card>
+        <Card className="py-3.5"><Label>{metal ? `Zważono · ${mLabel}` : "Zważono"}</Label><div className="text-kpi tnum mt-1 text-fg"><CountUp value={kgs} format={kgShort} /></div></Card>
       </div>
       <div className="mt-4 relative">
         <Search {...ICON} size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted pointer-events-none" />
@@ -61,9 +65,9 @@ export function TxList({ tx, setViewDoc, isOwner, buyers, mm, clientFilter, setC
           <div key={g.k}>
             <div className="flex items-baseline justify-between mt-7 mb-2.5 px-1 gap-3">
               <div className="text-[15px] font-semibold capitalize text-fg">{dLabel(g.k)}</div>
-              <div className="text-[13px] text-muted tnum whitespace-nowrap">{zlShort(all.reduce((a, t) => a + L.txTotal(t), 0))} · {kgShort(all.reduce((a, t) => a + L.txMass(t), 0))}</div>
+              <div className="text-[13px] text-muted tnum whitespace-nowrap">{zlShort(all.reduce((a, t) => a + valOf(t), 0))} · {kgShort(all.reduce((a, t) => a + kgOf(t), 0))}</div>
             </div>
-            {g.items.map((t, i) => <TxCard key={t.id} t={t} profit={isOwner ? txProfit(t, buyers, mm) : null} highlight={i === 0 && isFresh(t)} onClick={() => setDet(t)} />)}
+            {g.items.map((t, i) => <TxCard key={t.id} t={t} focus={metal ? { label: mLabel, val: valOf(t), kg: kgOf(t) } : null} profit={isOwner ? txProfit(t, buyers, mm) : null} highlight={i === 0 && isFresh(t)} onClick={() => setDet(t)} />)}
           </div>
         );
       })}
