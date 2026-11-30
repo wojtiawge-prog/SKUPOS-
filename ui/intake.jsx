@@ -185,6 +185,9 @@ export function IntakeWizard({ materials, mm, company, onClose, commitIntake, tx
                       <Search {...ICON} size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color: "var(--muted)" }} />
                       <input value={cq} onChange={(e) => setCq(e.target.value)} placeholder="Nazwisko lub tablica, np. GKS 4F21" className={cn(field, "h-14 pl-11")} style={fieldStyle} />
                     </div>
+                    <button onClick={() => { setFormMode(true); const v = cq.trim(); if (v) { if (/\d/.test(v) && v.replace(/\s/g, "").length <= 9) setPlate(v.toUpperCase()); else { const [a, ...b] = v.split(" "); setOsoba({ ...osoba, imie: a, nazwisko: b.join(" ") }); } } buzz(6); }} className="press w-full min-h-[56px] mt-2.5 rounded-card px-4 flex items-center gap-3.5 text-left border-0 cursor-pointer font-semibold text-[15px]" style={{ color: "var(--copper)", background: "rgba(16,185,129,.08)", boxShadow: "inset 0 0 0 1px rgba(16,185,129,.25)" }}>
+                      <div className="h-10 w-10 rounded-full grid place-items-center shrink-0" style={{ background: "rgba(16,185,129,.15)" }}><UserPlus {...ICON} size={18} /></div>{cq.trim() ? `Nowy klient: „${cq.trim()}”` : "Nowy klient"}
+                    </button>
                     <div className="text-[13px] mt-4 mb-2 px-1" style={{ color: "var(--muted)" }}>{cq ? "Wyniki" : "Najczęściej przyjeżdżają"}</div>
                   </div>
                   <div className="flex-1 overflow-y-auto px-4 pb-4 flex flex-col gap-2" style={{ overscrollBehavior: "contain" }}>
@@ -195,9 +198,7 @@ export function IntakeWizard({ materials, mm, company, onClose, commitIntake, tx
                       </button>
                     ))}
                     {clientsShown.length === 0 && clients.length > 0 && <div className="text-center py-6 text-[14px]" style={{ color: "var(--muted)" }}>Nie ma takiego klienta — dodaj nowego.</div>}
-                    <button onClick={() => { setFormMode(true); const v = cq.trim(); if (v) { if (/\d/.test(v) && v.replace(/\s/g, "").length <= 9) setPlate(v.toUpperCase()); else { const [a, ...b] = v.split(" "); setOsoba({ ...osoba, imie: a, nazwisko: b.join(" ") }); } } buzz(6); }} className="press w-full min-h-[64px] rounded-card px-4 flex items-center gap-3.5 text-left border-0 cursor-pointer bg-transparent font-semibold text-[15px]" style={{ color: "var(--copper)" }}>
-                      <div className="h-10 w-10 rounded-full grid place-items-center shrink-0" style={{ background: "rgba(16,185,129,.15)" }}><UserPlus {...ICON} size={18} /></div>{cq.trim() ? `Nowy klient: „${cq.trim()}”` : "Nowy klient"}
-                    </button>
+
                   </div>
                 </div>
               )}
