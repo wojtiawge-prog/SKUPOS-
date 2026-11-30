@@ -1,7 +1,8 @@
 // SkupOS — pulpit „Dziś”: właściciel (moment pieniądza) i pracownik (szybkie przyjęcie)
 import React, { useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Scale, Wallet, TrendingUp, ChevronRight, Sparkles, AlertTriangle, Plus, Inbox, Clock, CheckCircle2, Circle, Receipt, Pencil, Banknote } from "lucide-react";
+import { Scale, Wallet, TrendingUp, ChevronRight, Sparkles, AlertTriangle, Plus, Inbox, Clock, CheckCircle2, Circle, Receipt, Pencil, Banknote, FileText, Printer, User, Building2 } from "lucide-react";
+import { Sheet as SheetV } from "./sheet.jsx";
 import { Card, Label, CountUp, Trend, KpiCard, MetalDot, SectionTitle, EmptyState, Button, Screen, ICON, cn, zl, zlShort, kgShort, pctChange, ago, dayKeysBack, buzz } from "./kit.jsx";
 import { L } from "./lib.js";
 
@@ -11,25 +12,61 @@ const bestPrice = (matId, buyers, mm) => Math.max(+(mm[matId] || {}).sell || 0, 
 const lineProfit = (p, buyers, mm, buyer) => { const sp = buyer ? priceAt(buyer, p.matId, mm) : bestPrice(p.matId, buyers, mm); return sp > 0 ? L.r2((+p.w || 0) * (sp - (+p.price || 0))) : 0; };
 export const txProfit = (t, buyers, mm, buyer) => (t.pos || []).reduce((a, p) => a + lineProfit(p, buyers, mm, buyer), 0);
 
-/* Karta przyjęcia: metal • waga • kwota • czas */
-export function TxCard({ t, onClick, profit, highlight, delay = 0 }) {
+/* Karta przyjęcia: metal • waga • kwota • czas (awatar = pełne kółka kolorów metali, jak w podglądzie v2) */
+export function TxCard({ t, onClick, profit, highlight, delay = 0, sub }) {
   const groups = [...new Set((t.pos || []).map((p) => p.g))];
   const main = (t.pos || [])[0] || {};
+  const col = (g) => (L.C && L.C[g] ? L.C[g].color : "#5B6770");
   return (
-    <motion.button layout initial={{ opacity: 0, y: highlight ? -20 : 10, scale: highlight ? 0.97 : 1 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ type: "spring", stiffness: 380, damping: 30, delay }}
-      onClick={onClick} className={cn("press w-full text-left rounded-card bg-surface hover:bg-surface2 shadow-card p-3.5 sm:p-4 flex items-center gap-3.5 border-0 cursor-pointer mb-2.5", highlight && "ring-1 ring-primary/60")}>
-      <div className="relative h-11 w-11 shrink-0 rounded-full grid place-items-center" style={{ background: `${L.C && L.C[main.g] ? L.C[main.g].color : "#5B6770"}26` }}>
-        <div className="flex -space-x-1">{groups.slice(0, 3).map((g) => <MetalDot key={g} g={g} size={12} />)}</div>
+    <motion.button layout initial={{ opacity: 0, y: highlight ? -24 : 10, scale: highlight ? 0.97 : 1 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ type: "spring", stiffness: 380, damping: 30, delay }}
+      onClick={onClick} className={cn("press w-full text-left rounded-card bg-surface hover:bg-surface2 shadow-card p-4 flex items-center gap-3.5 border-0 cursor-pointer mb-2.5", highlight && "ring-1 ring-primary/50")}>
+      <div className="relative h-11 w-11 shrink-0">
+        {groups.slice(0, 3).map((g, i) => <span key={g} className="absolute h-11 w-11 rounded-full" style={{ left: 0, top: 0, background: col(g), opacity: 1 - i * 0.25, transform: `translateX(${i * 5}px) scale(${1 - i * 0.12})`, zIndex: 3 - i, boxShadow: "0 0 0 2px rgb(var(--c-surface))" }} />)}
       </div>
       <div className="flex-1 min-w-0">
         <div className="text-[15px] font-semibold truncate text-fg">{main.n || "Przyjęcie"}{(t.pos || []).length > 1 && <span className="text-muted font-medium"> +{t.pos.length - 1}</span>}</div>
-        <div className="text-[13px] text-muted truncate">{L.supplierName(t)} · {ago(t.ts)}</div>
+        <div className="text-[13px] text-muted truncate">{sub || L.supplierName(t)} · {ago(t.ts)}</div>
       </div>
       <div className="text-right shrink-0">
         <div className="text-[16px] font-semibold tnum text-fg">{zl(L.txTotal(t))}</div>
         <div className="text-[13px] text-muted tnum">{kgShort(L.txMass(t))}{profit != null && profit > 0 ? <span className="text-gold"> · +{zlShort(profit)}</span> : null}</div>
       </div>
     </motion.button>
+  );
+}
+
+/* świeże przyjęcie (zapisane przed chwilą) wpada na listę podświetlone */
+export const isFresh = (t) => Date.now() - (t.created || t.ts || 0) < 25000;
+
+/* Szczegóły przyjęcia w bottom sheet: kwota, pozycje (zysk tylko właściciel), płatność, typ, dokument */
+export function TxDetail({ t, onClose, isOwner, buyers, mm, setViewDoc }) {
+  const P = t && L.PAY ? L.PAY[t.payment] || L.PAY.gotowka : null;
+  const openDoc = (print) => { const x = t; onClose(); setTimeout(() => { setViewDoc(x); if (print && L.drukuj) setTimeout(() => L.drukuj(x.kind === "FPO" ? "a4" : "a4"), 450); }, 160); };
+  return (
+    <SheetV open={!!t} onClose={onClose} title={t ? `Przyjęcie ${t.no || ""}`.trim() : ""}>
+      {t && (
+        <>
+          <div className="text-hero tnum mt-1 text-fg">{L.pln(L.txTotal(t))}</div>
+          <div className="text-muted text-sm mt-1">{L.supplierName(t)} · {new Date(t.ts).toLocaleString("pl-PL", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })}</div>
+          <div className="mt-5 flex flex-col gap-2">
+            {(t.pos || []).map((p, i) => { const pr = isOwner ? lineProfit(p, buyers, mm || {}) : 0; return (
+              <div key={i} className="rounded-ctl bg-surface2 p-3.5 flex items-center gap-3">
+                <MetalDot g={p.g} size={12} />
+                <div className="flex-1 min-w-0"><div className="font-medium truncate text-fg">{p.n}</div><div className="text-[13px] text-muted tnum">{kgShort(+p.w || 0)} × {(+p.price || 0).toLocaleString("pl-PL", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} zł/kg</div></div>
+                <div className="text-right"><div className="font-semibold tnum text-fg">{L.pln(L.lineVal(p))}</div>{isOwner && pr > 0 && <div className="text-[12px] text-gold tnum">zysk +{zl(pr)}</div>}</div>
+              </div>); })}
+          </div>
+          <div className="mt-5 grid grid-cols-2 gap-2.5">
+            <div className="rounded-ctl bg-surface2 p-3.5"><Label>Płatność</Label><div className="mt-1 font-medium flex items-center gap-2 text-fg">{P && <P.icon {...ICON} size={17} />}{P ? P.label : "—"}</div></div>
+            <div className="rounded-ctl bg-surface2 p-3.5"><Label>Dokument</Label><div className="mt-1 font-medium flex items-center gap-2 text-fg">{t.kind === "KPO" ? <Building2 {...ICON} size={17} /> : <User {...ICON} size={17} />}{t.kind === "KPO" ? "KPO · firma" : "FPO · osoba"}</div>{t.plate ? <div className="text-[13px] text-muted tnum mt-0.5 truncate">{t.plate}</div> : null}</div>
+          </div>
+          <div className="mt-5 flex gap-2.5">
+            <Button variant="secondary" className="flex-1" onClick={() => openDoc(false)}><FileText {...ICON} size={18} /> Dokument</Button>
+            <Button variant="secondary" className="flex-1" onClick={() => openDoc(true)}><Printer {...ICON} size={18} /> Drukuj / PDF</Button>
+          </div>
+        </>
+      )}
+    </SheetV>
   );
 }
 
@@ -73,6 +110,7 @@ function MetalMixToday({ todayTx }) {
 /* ─────────── WŁAŚCICIEL ─────────── */
 export function OwnerHome({ tx, dispatch, materials, mm, buyers, settings, setSettings, setViewDoc, setTab, controls, newReqCount, Sheet }) {
   const [profitOpen, setProfitOpen] = useState(false);
+  const [det, setDet] = useState(null);
   const [cashOpen, setCashOpen] = useState(false);
   const [goalEdit, setGoalEdit] = useState(false);
   const [goalVal, setGoalVal] = useState(settings && settings.monthGoal ? String(settings.monthGoal) : "");
@@ -182,7 +220,8 @@ export function OwnerHome({ tx, dispatch, materials, mm, buyers, settings, setSe
       {/* ostatnie przyjęcia */}
       <SectionTitle action={<button onClick={() => setTab("tx")} className="text-sm text-primary font-medium flex items-center gap-1 border-0 bg-transparent cursor-pointer">Wszystkie <ChevronRight size={16} /></button>}>Ostatnie przyjęcia</SectionTitle>
       {todayTx.length === 0 ? <Card><EmptyState icon={Scale} title="Plac czeka na pierwsze przyjęcie" sub="Każde przyjęcie pojawi się tu od razu, z zyskiem." /></Card> :
-        todayTx.slice(0, 5).map((t, i) => <TxCard key={t.id} t={t} profit={txProfit(t, buyers, mm)} delay={i * 0.04} onClick={() => setViewDoc(t)} />)}
+        todayTx.slice(0, 5).map((t, i) => <TxCard key={t.id} t={t} profit={txProfit(t, buyers, mm)} delay={i * 0.04} highlight={i === 0 && isFresh(t)} onClick={() => setDet(t)} />)}
+      <TxDetail t={det} onClose={() => setDet(null)} isOwner buyers={buyers} mm={mm} setViewDoc={setViewDoc} />
       {/* zysk per odbiorca */}
       <Sheet open={profitOpen} onClose={() => setProfitOpen(false)} title="Zysk dziś per odbiorca">
         <div className="text-[14px] text-muted leading-snug">Ile zarobisz na dzisiejszym towarze, zależnie od tego, komu go sprzedasz.</div>
@@ -226,6 +265,7 @@ export function OwnerHome({ tx, dispatch, materials, mm, buyers, settings, setSe
 
 /* ─────────── PRACOWNIK (bez cen sprzedaży i marż) ─────────── */
 export function WorkerHome({ tx, setViewDoc, openIntake, zadania, setZadania, currentUser, canIntake, setTab }) {
+  const [det, setDet] = useState(null);
   const today = L.fmtDateKey(Date.now());
   const todayTx = tx.filter((t) => L.fmtDateKey(t.ts) === today).sort((a, b) => b.ts - a.ts);
   const moje = (zadania || []).filter((z) => z.status !== "done" && (!z.assignee || z.assignee === (currentUser && currentUser.id))).sort((a, b) => (a.due || "9").localeCompare(b.due || "9")).slice(0, 5);
@@ -252,7 +292,8 @@ export function WorkerHome({ tx, setViewDoc, openIntake, zadania, setZadania, cu
         ))}
       <SectionTitle>Ostatnie przyjęcia</SectionTitle>
       {todayTx.length === 0 ? <Card><EmptyState icon={Scale} title="Jeszcze nikt nie przyjechał" action={canIntake ? "Dodaj pierwsze przyjęcie" : null} onAction={openIntake} /></Card> :
-        todayTx.slice(0, 6).map((t, i) => <TxCard key={t.id} t={t} delay={i * 0.04} onClick={() => setViewDoc(t)} />)}
+        todayTx.slice(0, 6).map((t, i) => <TxCard key={t.id} t={t} delay={i * 0.04} highlight={i === 0 && isFresh(t)} onClick={() => setDet(t)} />)}
+      <TxDetail t={det} onClose={() => setDet(null)} isOwner={false} setViewDoc={setViewDoc} />
     </Screen>
   );
 }

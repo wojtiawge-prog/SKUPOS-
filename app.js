@@ -854,14 +854,14 @@ export default function App() {
             toast && React.createElement(Toast, { msg: toast.msg, onClose: () => setToast(null) }),
             usersOpen && React.createElement(UsersManager, { users: users, setUsers: setUsers, currentUser: currentUser, onClose: () => setUsersOpen(false) }),
             permsOpen && React.createElement(PermsManager, { perms: perms, setPerms: setPerms, onClose: () => setPermsOpen(false) }),
-            React.createElement("div", { key: activeTab, className: "sk-main", style: { animation: "slideFade .34s cubic-bezier(.22,1,.36,1)" } },
+            React.createElement("div", { key: activeTab, className: "sk-main", style: { animation: "slideFade .22s cubic-bezier(.2,.8,.2,1)" } },
                 hasMag && (activeTab === "mag" || activeTab === "wyw") && segBar([["mag", "Stan magazynu"], ["wyw", "Wywozy"]]),
                 (activeTab === "cennik" || activeTab === "konkur") && segBar([["cennik", "M\u00F3j cennik"], ["konkur", "Ceny u konkurencji"]]),
                 isOwner && punkty.length > 0 && React.createElement(PunktSwitch, { punkty, value: punktOk, onChange: setPunktSel }),
                 activeTab === "punkty" && isOwner && React.createElement(PunktyPanel, { punkty, savePunkty, users, setUsers, punktSel: punktOk, setPunktSel }),
                 activeTab === "home" && currentUser?.role === "kierowca" && React.createElement(KierowcaHome, { pickups: pickups, setPickups: setPickups, currentUser: currentUser }),
                 activeTab === "home" && currentUser?.role !== "kierowca" && React.createElement(Pulpit, { buyers, zadania, setZadania, openPalette: () => setPaletteOpen(true), tx, dispatch, mm, materials, stock, company, setCompany, openIntake: () => setIntakeOpen(true), setViewDoc, setTab, controls, setControls, settings, setSettings, reports, generateReport, currentUser, isOwner, can, onLogout: logout, openUsers: () => setUsersOpen(true), openPerms: () => setPermsOpen(true), openClient: () => setMode("client"), newReqCount, notifItems, notifCount: notifItems.length, markNotifsRead, notifOn: settings.notif, onEnableNotif: enableNotif, loadDemo, clearDemo }),
-                activeTab === "tx" && can("transactions") && React.createElement(TxList, { tx, setViewDoc, isOwner, buyers, mm, clientFilter: txClientFilter, setClientFilter: setTxClientFilter }),
+                activeTab === "tx" && can("transactions") && React.createElement(TxList, { tx, setViewDoc, isOwner, buyers, mm, clientFilter: txClientFilter, setClientFilter: setTxClientFilter, company }),
                 activeTab === "cennik" && can("cennikView") && React.createElement(Cennik, { materials, setMaterials, canEdit: can("cennikEdit"), company, showMargin: isOwner }),
                 activeTab === "intel" && can("cennikView") && React.createElement(InteligencjaCen, { materials, setMaterials, stock }),
                 activeTab === "mag" && can("magazyn") && React.createElement(Magazyn, { materials, stock, mm, dispatch, setDispatch, buyers, setBuyers, isOwner, punkt: punktOk }),
@@ -1225,20 +1225,12 @@ function Pulpit({ buyers, zadania, setZadania, openPalette, tx, dispatch, mm, ma
     const _d7 = {}; tx.forEach((x) => { const k = fmtDateKey(x.ts); if (_k7.has(k)) _d7[k] = (_d7[k] || 0) + txTotal(x); });
     const _dv = Object.values(_d7); const avg7 = _dv.length ? _dv.reduce((a, b) => a + b, 0) / _dv.length : 0;
     return (React.createElement("div", { style: { padding: "0 16px" } },
-        React.createElement("header", { style: { paddingTop: 24, display: "flex", justifyContent: "space-between", alignItems: "center" } },
-            React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 11 } },
-                React.createElement("div", { style: { width: 42, height: 42, borderRadius: 12, background: "linear-gradient(135deg,#10B981,#0B8F63)", display: "grid", placeItems: "center", boxShadow: "0 6px 16px -8px rgba(6,95,70,.8)" } },
-                    React.createElement(Recycle, { size: 22, color: "#fff" })),
-                React.createElement("div", null,
-                    React.createElement("div", { style: { fontFamily: "var(--display)", fontSize: 18, fontWeight: 800, letterSpacing: "-.02em", lineHeight: 1 } }, company.name || "SkupOS"),
-                    React.createElement("div", { style: { fontSize: 13, color: "var(--muted)", marginTop: 3 } },
-                        company.bdo ? `BDO ${company.bdo} · ` : "Uzupełnij dane punktu · ",
-                        "dzi\u015B, ",
-                        now().getDate(),
-                        " ",
-                        PL_MON[now().getMonth()]))),
+        React.createElement("header", { style: { paddingTop: 24, display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12 } },
+            React.createElement("div", { style: { minWidth: 0 } },
+                React.createElement("div", { style: { fontSize: 13, color: "var(--muted)" } }, (() => { const s = now().toLocaleDateString("pl-PL", { weekday: "long", day: "numeric", month: "long" }); return s.charAt(0).toUpperCase() + s.slice(1); })()),
+                React.createElement("h1", { style: { margin: 0, fontSize: 26, fontWeight: 600, letterSpacing: "-.02em", lineHeight: 1.2, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } }, (() => { const hh = now().getHours(); const g = hh < 5 ? "Dobrej nocy" : hh < 12 ? "Dzie\u0144 dobry" : hh < 18 ? "Cze\u015B\u0107" : "Dobry wiecz\u00F3r"; const nm = ((currentUser && currentUser.name) || "").trim(); const fn = Object.values(ROLE_LABEL).includes(nm) ? "" : nm.split(/\s+/)[0]; return fn ? `${g}, ${fn}` : g; })())),
             React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 8 } },
-                currentUser && React.createElement("span", { style: { display: "inline-flex", alignItems: "center", gap: 5, background: isOwner ? "rgba(16,185,129,.12)" : "rgba(156,163,175,.12)", color: isOwner ? "var(--copper)" : "var(--muted)", borderRadius: 99, padding: "5px 10px", fontSize: 12.5, fontWeight: 700 } }, ROLE_LABEL[currentUser.role]),
+                currentUser && !isOwner && React.createElement("span", { style: { display: "inline-flex", alignItems: "center", gap: 5, background: isOwner ? "rgba(16,185,129,.12)" : "rgba(156,163,175,.12)", color: isOwner ? "var(--copper)" : "var(--muted)", borderRadius: 99, padding: "5px 10px", fontSize: 12.5, fontWeight: 700 } }, ROLE_LABEL[currentUser.role]),
                 (isOwner || can("requests")) && (React.createElement("button", { onClick: () => setNotifOpen(true), style: { ...iconBtn, position: "relative" } },
                     React.createElement(Bell, { size: 18 }),
                     notifCount > 0 && React.createElement("span", { style: { position: "absolute", top: -3, right: -3, minWidth: 17, height: 17, padding: "0 4px", borderRadius: 99, background: "var(--red)", color: "#fff", fontSize: 11.5, fontWeight: 800, display: "grid", placeItems: "center" } }, notifCount))),
@@ -5559,7 +5551,7 @@ Jeśli nie masz pewności, ustaw pewnosc "niska" i wybierz najbardziej prawdopod
             preview && React.createElement("div", { style: { marginTop: 12, fontSize: 13, background: "rgba(245,158,11,.14)", color: "var(--amber)", borderRadius: 9, padding: "8px 11px", display: "inline-flex", alignItems: "center", gap: 7 } },
                 React.createElement(AlertTriangle, { size: 14 }),
                 " Podgl\u0105d w\u0142a\u015Bciciela \u2014 tak ekran widzi klient")),
-        React.createElement("div", { key: tab, style: { animation: "slideFade .34s cubic-bezier(.22,1,.36,1)", padding: "0 16px" } },
+        React.createElement("div", { key: tab, style: { animation: "slideFade .22s cubic-bezier(.2,.8,.2,1)", padding: "0 16px" } },
             tab === "wagi" && (React.createElement(React.Fragment, null,
                 React.createElement(ClientHero, { mine }),
                 React.createElement("div", { style: { ...sectionTitle, marginTop: 24 } }, "Twoje tablice rejestracyjne"),
@@ -5928,7 +5920,7 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
 .sk-nav button{ transition:color .2s ease, transform .15s ease; }
 .sk-nav button:active{ transform:scale(.92); }
 .sk-root a{ -webkit-tap-highlight-color:transparent; }
-@keyframes slideFade{ from{ opacity:0; transform:translateY(10px) scale(.995);} to{ opacity:1; transform:translateY(0) scale(1);} }
+@keyframes slideFade{ from{ opacity:0; transform:translateY(8px);} to{ opacity:1; transform:translateY(0);} }
 @keyframes popIn{ 0%{ opacity:0; transform:scale(.92);} 60%{ opacity:1; transform:scale(1.015);} 100%{ transform:scale(1);} }
 @keyframes glowPulse{ 0%,100%{ box-shadow:0 0 0 0 rgba(16,185,129,.0);} 50%{ box-shadow:0 0 22px 0 rgba(16,185,129,.28);} }
 @keyframes floatY{ 0%,100%{ transform:translateY(0);} 50%{ transform:translateY(-3px);} }
@@ -5989,4 +5981,4 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
 }
 `;
 /* rejestr pomocników dla nowych komponentów UI (ui/*.jsx) */
-Object.assign(L, { resizeImage, DocOverlay, fnorm, txTotal, lineVal, txMass, supplierName, fmtDateKey, C, calcWynik, plnShort, pln, kg, r2, PAY, ROLE_LABEL, PL_MON, now, todayStr, uid });
+Object.assign(L, { drukuj, resizeImage, DocOverlay, fnorm, txTotal, lineVal, txMass, supplierName, fmtDateKey, C, calcWynik, plnShort, pln, kg, r2, PAY, ROLE_LABEL, PL_MON, now, todayStr, uid });

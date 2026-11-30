@@ -46,18 +46,20 @@ console.log("SkupOS e2e");
 { // FPO: wydruk wg wzoru Dz.U. 2013 poz. 1607 — A4 (2 egz.) i 80 mm
   const { ctx, p, errs } = await fresh();
   await p.getByRole("button", { name: "Nowe przyjęcie" }).click(); await p.waitForTimeout(500);
+  ok("kreator: lista stałych klientów na start", await p.getByText("Najczęściej przyjeżdżają").isVisible().catch(() => false));
+  await p.getByRole("button", { name: /^Nowy klient/ }).click(); await p.waitForTimeout(400);
   await p.getByPlaceholder("Imię").fill("Jan"); await p.getByPlaceholder("Nazwisko").fill("Kowalski");
   await p.getByPlaceholder("Adres zamieszkania (wymagany)").fill("ul. Polna 1, 00-001 Wieś");
   await p.getByPlaceholder("Nr dowodu").fill("ABC123456");
   // kreator: Klient → Metal → Waga → Podsumowanie
   await p.getByRole("button", { name: /Dalej: towar/ }).click(); await p.waitForTimeout(400);
   await p.locator("button").filter({ hasText: /zł\/kg$/ }).first().click(); await p.waitForTimeout(400);
-  await p.locator("input[inputmode=decimal]").first().fill("12.5");
-  await p.getByRole("button", { name: /Dalej: podsumowanie/ }).click(); await p.waitForTimeout(400);
+  await p.locator("input[aria-label='Masa w kg']").fill("12.5");
+  await p.getByRole("button", { name: "Dalej", exact: true }).click(); await p.waitForTimeout(400);
   await p.getByRole("button", { name: "Własne gospodarstwo domowe" }).click();
   await p.getByRole("button", { name: "Rury i rynny" }).click();
   await p.evaluate(() => [...document.querySelectorAll("input[type=checkbox]")].forEach((x) => { if (!x.checked) x.click(); }));
-  await p.locator("button").filter({ hasText: /Zapisz i wystaw|wypłać/ }).last().click(); await p.waitForTimeout(1200);
+  await p.locator("button").filter({ hasText: /Zapisz przyjęcie/ }).last().click(); await p.waitForTimeout(1600);
   const a4 = await p.locator(".fpo-a4 .fpo-egz").count(), w80 = await p.locator(".fpo-80 .fpo-egz").count();
   ok("FPO: po 2 egzemplarze A4 i 80 mm", a4 === 2 && w80 === 2, a4 + "/" + w80);
   const txt = await p.locator(".fpo-a4 .fpo-egz").first().textContent();
@@ -74,20 +76,25 @@ console.log("SkupOS e2e");
   const { ctx, p, errs } = await fresh();
   const n0 = await txCount(p);
   await p.getByRole("button", { name: "Nowe przyjęcie" }).click(); await p.waitForTimeout(500);
+  await p.getByRole("button", { name: /^Nowy klient/ }).click(); await p.waitForTimeout(400);
   await p.getByRole("button", { name: "Firma" }).click();
   await p.getByPlaceholder("np. SK 12345").fill("WZ 4521A"); await p.waitForTimeout(300);
   const staly = await p.getByText("Stały klient").isVisible().catch(() => false);
   ok("rozpoznanie stałego klienta po tablicy", staly);
   if (staly) { await p.getByText("Stały klient").click(); await p.waitForTimeout(300); }
-  await p.getByRole("button", { name: "Krok 3: Waga" }).click(); await p.waitForTimeout(400);
-  const ins = p.locator("input[inputmode=decimal]"); const k = await ins.count();
-  for (let i = 0; i < k; i += 2) await ins.nth(i).fill("150");
   await p.getByRole("button", { name: "Krok 4: Podsumowanie" }).click(); await p.waitForTimeout(400);
+  // każda pozycja: dotknij → duża waga → 150 → Dalej (wraca do podsumowania)
+  const k = await p.locator("button[aria-label^='Zmień wagę']").count();
+  for (let i = 0; i < k; i++) {
+    await p.locator("button[aria-label^='Zmień wagę']").nth(i).click(); await p.waitForTimeout(350);
+    await p.locator("input[aria-label='Masa w kg']").fill("150");
+    await p.getByRole("button", { name: "Dalej", exact: true }).click(); await p.waitForTimeout(350);
+  }
   // dane pokazowe są losowe: stały klient może być osobą fizyczną (FPO) — wtedy wymagane źródło pochodzenia
   const zr = p.getByRole("button", { name: "Własne gospodarstwo domowe" });
   if (await zr.count()) await zr.click();
   await p.evaluate(() => [...document.querySelectorAll("input[type=checkbox]")].forEach((x) => { if (!x.checked) x.click(); }));
-  await p.locator("button").filter({ hasText: /Zapisz i wystaw|wypłać/ }).last().click(); await p.waitForTimeout(1500);
+  await p.locator("button").filter({ hasText: /Zapisz przyjęcie/ }).last().click(); await p.waitForTimeout(1600);
   const n1 = await txCount(p);
   ok("przyjęcie zapisane", n1 === n0 + 1, n1 === n0 ? await p.evaluate(() => (document.body.innerText.match(/(Dodaj co najmniej|Uzupełnij|Wskaż|Przekazujący musi)[^\n]*/) || [""])[0]) : "");
   const log = await p.evaluate(() => JSON.parse(localStorage.getItem("sk_audit_v1") || "[]"));
