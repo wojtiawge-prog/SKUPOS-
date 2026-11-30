@@ -1,0 +1,7 @@
+@tailwind components;
+@tailwind utilities;
+.tnum { font-variant-numeric: tabular-nums; }
+.no-scrollbar::-webkit-scrollbar { display: none; } .no-scrollbar { scrollbar-width: none; }
+.sk-skel { background: linear-gradient(90deg, rgb(var(--c-surface2)) 0%, rgb(var(--c-surface3)) 50%, rgb(var(--c-surface2)) 100%); background-size: 800px 100%; animation: shimmer 1.4s linear infinite; border-radius: 12px; }
+.press { transition: transform 180ms cubic-bezier(.2,.8,.2,1), background-color 180ms, box-shadow 220ms, color 180ms; }
+.press:active { transform: scale(.98); }
