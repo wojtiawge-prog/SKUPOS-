@@ -6,6 +6,7 @@ import { TxList } from "./ui/txlist.jsx";
 import { L } from "./ui/lib.js";
 import { Sheet as SheetV2 } from "./ui/sheet.jsx";
 import { IntakeWizard } from "./ui/intake.jsx";
+import { ClientHero } from "./ui/client.jsx";
 import { Scale, Recycle, Receipt, Banknote, Building2, User, Truck, Warehouse, Factory, Camera, ScanLine, Search, Plus, Coins, TrendingUp, FileText, ChevronRight, ChevronLeft, Check, X, Trash2, ArrowRight, MapPin, Wallet, BadgeCheck, Clock, AlertTriangle, Settings, CreditCard, Printer, Smartphone, Bell, RefreshCw, Sparkles, Calculator, LogOut, Inbox, Send, MessageSquare, ShieldCheck, Megaphone, MoreHorizontal, Users, Download } from "lucide-react";
 /* ─────────── storage ─────────── */
 const mem = new Map();
@@ -891,7 +892,7 @@ export default function App() {
                 " ",
                 currentUser ? ROLE_LABEL[currentUser.role] : "Role"),
             React.createElement(Sheet, { open: switcherOpen, onClose: () => setSwitcherOpen(false), title: "Prze\u0142\u0105cz profil (test)" },
-                React.createElement("div", { style: { fontSize: 14, color: "var(--muted)", lineHeight: 1.5, marginBottom: 14, padding: "10px 12px", background: "rgba(124,111,155,.1)", borderRadius: 10, border: "1px solid rgba(124,111,155,.3)" } }, "\uD83E\uDDEA Narz\u0119dzie testowe \u2014 wskocz w dowoln\u0105 rol\u0119, by sprawdzi\u0107, co widzi. W wersji produkcyjnej to zniknie (ka\u017Cdy loguje si\u0119 w\u0142asnym kontem)."),
+                React.createElement("div", { style: { fontSize: 14, color: "var(--muted)", lineHeight: 1.5, marginBottom: 14, padding: "10px 12px", background: "rgba(124,111,155,.1)", borderRadius: 10, border: "1px solid rgba(124,111,155,.3)" } }, "Narz\u0119dzie testowe \u2014 wskocz w dowoln\u0105 rol\u0119, by sprawdzi\u0107, co widzi. W wersji produkcyjnej to zniknie (ka\u017Cdy loguje si\u0119 w\u0142asnym kontem)."),
                 users.filter((u) => u.role !== "client").map((u) => {
                     const on = u.id === session;
                     return (React.createElement("button", { key: u.id, onClick: () => { setSession(u.id); setMode("operator"); setTab("home"); setSwitcherOpen(false); }, style: { width: "100%", display: "flex", alignItems: "center", gap: 12, padding: "13px 14px", borderRadius: 13, marginBottom: 9, cursor: "pointer", border: on ? "1.5px solid var(--copper)" : "1px solid var(--line2)", background: on ? "rgba(16,185,129,.1)" : "var(--surface)", textAlign: "left" } },
@@ -905,9 +906,9 @@ export default function App() {
                                 u.login)),
                         on && React.createElement(Check, { size: 18, color: "var(--copper)" })));
                 }),
-                React.createElement("button", { onClick: () => { setMode("client"); setSwitcherOpen(false); }, style: { width: "100%", display: "flex", alignItems: "center", gap: 12, padding: "13px 14px", borderRadius: 13, marginTop: 4, cursor: "pointer", border: "1px solid rgba(63,125,138,.35)", background: "rgba(63,125,138,.08)", textAlign: "left" } },
-                    React.createElement("div", { style: { width: 38, height: 38, borderRadius: 10, background: "rgba(63,125,138,.13)", display: "grid", placeItems: "center", flexShrink: 0 } },
-                        React.createElement(Smartphone, { size: 18, color: "#3f7d8a" })),
+                React.createElement("button", { onClick: () => { setMode("client"); setSwitcherOpen(false); }, style: { width: "100%", display: "flex", alignItems: "center", gap: 12, padding: "13px 14px", borderRadius: 13, marginTop: 4, cursor: "pointer", border: "1px solid rgba(156,163,175,.35)", background: "rgba(156,163,175,.08)", textAlign: "left" } },
+                    React.createElement("div", { style: { width: 38, height: 38, borderRadius: 10, background: "rgba(156,163,175,.13)", display: "grid", placeItems: "center", flexShrink: 0 } },
+                        React.createElement(Smartphone, { size: 18, color: "var(--muted)" })),
                     React.createElement("div", { style: { flex: 1, minWidth: 0 } },
                         React.createElement("div", { style: { fontSize: 14, fontWeight: 700 } }, "Panel klienta"),
                         React.createElement("div", { style: { fontSize: 13.5, color: "var(--muted)" } }, "Aplikacja dla klienta skupu (demo)")))),
@@ -1232,7 +1233,7 @@ function Pulpit({ buyers, zadania, setZadania, openPalette, tx, dispatch, mm, ma
                         " ",
                         PL_MON[now().getMonth()]))),
             React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 8 } },
-                currentUser && React.createElement("span", { style: { display: "inline-flex", alignItems: "center", gap: 5, background: isOwner ? "rgba(16,185,129,.12)" : "rgba(63,125,138,.12)", color: isOwner ? "var(--copper)" : "#3f7d8a", borderRadius: 99, padding: "5px 10px", fontSize: 12.5, fontWeight: 700 } }, ROLE_LABEL[currentUser.role]),
+                currentUser && React.createElement("span", { style: { display: "inline-flex", alignItems: "center", gap: 5, background: isOwner ? "rgba(16,185,129,.12)" : "rgba(156,163,175,.12)", color: isOwner ? "var(--copper)" : "var(--muted)", borderRadius: 99, padding: "5px 10px", fontSize: 12.5, fontWeight: 700 } }, ROLE_LABEL[currentUser.role]),
                 (isOwner || can("requests")) && (React.createElement("button", { onClick: () => setNotifOpen(true), style: { ...iconBtn, position: "relative" } },
                     React.createElement(Bell, { size: 18 }),
                     notifCount > 0 && React.createElement("span", { style: { position: "absolute", top: -3, right: -3, minWidth: 17, height: 17, padding: "0 4px", borderRadius: 99, background: "var(--red)", color: "#fff", fontSize: 11.5, fontWeight: 800, display: "grid", placeItems: "center" } }, notifCount))),
@@ -1267,7 +1268,7 @@ function Pulpit({ buyers, zadania, setZadania, openPalette, tx, dispatch, mm, ma
                             "Podsumowanie ",
                             t),
                         React.createElement("div", { style: { fontSize: 13.5, color: "var(--muted)", marginTop: 2 } },
-                            reports.some((r) => r.dayKey === t) ? "Raport zapisany dzisiaj ✓" : settings.reportOn ? `Auto o ${settings.reportHour}` : "Auto wyłączone",
+                            reports.some((r) => r.dayKey === t) ? "Raport zapisany dzisiaj " : settings.reportOn ? `Auto o ${settings.reportHour}` : "Auto wyłączone",
                             " \u00B7 zapisanych: ",
                             reports.length)),
                     React.createElement("button", { onClick: () => setRepOpen(true), style: iconBtn },
@@ -1298,8 +1299,8 @@ function Pulpit({ buyers, zadania, setZadania, openPalette, tx, dispatch, mm, ma
         React.createElement("div", { style: { height: 6 } }),
         React.createElement(Sheet, { open: setOpen, onClose: () => setSetOpen(false), title: "Ustawienia" },
             currentUser && (React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 11, padding: "12px 13px", borderRadius: 12, background: "var(--surface2)", marginBottom: 14 } },
-                React.createElement("div", { style: { width: 40, height: 40, borderRadius: 11, background: isOwner ? "rgba(16,185,129,.14)" : "rgba(63,125,138,.14)", display: "grid", placeItems: "center", flexShrink: 0 } },
-                    React.createElement(User, { size: 19, color: isOwner ? "var(--copper)" : "#3f7d8a" })),
+                React.createElement("div", { style: { width: 40, height: 40, borderRadius: 11, background: isOwner ? "rgba(16,185,129,.14)" : "rgba(156,163,175,.14)", display: "grid", placeItems: "center", flexShrink: 0 } },
+                    React.createElement(User, { size: 19, color: isOwner ? "var(--copper)" : "var(--muted)" })),
                 React.createElement("div", { style: { flex: 1 } },
                     React.createElement("div", { style: { fontWeight: 700, fontSize: 14.5 } }, currentUser.name),
                     React.createElement("div", { style: { fontSize: 13.5, color: "var(--muted)" } },
@@ -1362,7 +1363,7 @@ function Pulpit({ buyers, zadania, setZadania, openPalette, tx, dispatch, mm, ma
                     ". Bez tego AI dzia\u0142a tylko w podgl\u0105dzie; ",
                     React.createElement("b", { style: { color: "var(--text)" } }, "Analiza biznesu"),
                     " w Doradcy dzia\u0142a zawsze."),
-                React.createElement("button", { style: { ...btnGhost, marginTop: 10, color: "#3f7d8a", borderColor: "rgba(63,125,138,.35)", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }, onClick: () => { setSetOpen(false); openClient && openClient(); } },
+                React.createElement("button", { style: { ...btnGhost, marginTop: 10, color: "var(--muted)", borderColor: "rgba(156,163,175,.35)", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }, onClick: () => { setSetOpen(false); openClient && openClient(); } },
                     React.createElement(Smartphone, { size: 17 }),
                     " Otw\u00F3rz panel klienta (demo)"))),
             React.createElement("div", { style: { height: 1, background: "var(--line)", margin: "18px 0" } }),
@@ -1378,7 +1379,7 @@ function Pulpit({ buyers, zadania, setZadania, openPalette, tx, dispatch, mm, ma
                     React.createElement("span", { style: { display: "block", width: 21, height: 21, borderRadius: 99, background: "#fff", transform: settings.reportOn ? "translateX(19px)" : "translateX(0)", transition: "transform .2s" } }))),
             settings.reportOn && (React.createElement(React.Fragment, null,
                 React.createElement("label", { style: label }, "Godzina generowania"),
-                React.createElement("input", { type: "time", value: settings.reportHour, onChange: (e) => setSettings({ ...settings, reportHour: e.target.value }), style: { ...inputStyle, colorScheme: "light" } }))),
+                React.createElement("input", { type: "time", value: settings.reportHour, onChange: (e) => setSettings({ ...settings, reportHour: e.target.value }), style: { ...inputStyle } }))),
             React.createElement("div", { style: { display: "flex", gap: 9, marginTop: 16 } },
                 React.createElement("button", { onClick: () => { setRepOpen(false); openReportPdf(); }, style: { ...btnCopper, flex: 1.3 } },
                     React.createElement(FileText, { size: 18 }),
@@ -1397,7 +1398,7 @@ function Pulpit({ buyers, zadania, setZadania, openPalette, tx, dispatch, mm, ma
             React.createElement("label", { style: label }, "Kategoria"),
             React.createElement("div", { style: { display: "flex", gap: 8, flexWrap: "wrap" } }, ["Metrologia", "BDO", "Bezpieczeństwo", "Podatki", "Inne"].map((k) => (React.createElement("button", { key: k, onClick: () => setEditCtrl({ ...editCtrl, type: k }), style: { padding: "8px 13px", borderRadius: 99, cursor: "pointer", fontSize: 14, fontWeight: 700, border: editCtrl.type === k ? "1.5px solid var(--copper)" : "1px solid var(--line2)", background: editCtrl.type === k ? "rgba(16,185,129,.1)" : "var(--surface)", color: editCtrl.type === k ? "var(--copper)" : "var(--muted)" } }, k)))),
             React.createElement("label", { style: label }, "Termin"),
-            React.createElement("input", { type: "date", style: { ...inputStyle, colorScheme: "light" }, value: editCtrl.date, onChange: (e) => setEditCtrl({ ...editCtrl, date: e.target.value }) }),
+            React.createElement("input", { type: "date", style: { ...inputStyle }, value: editCtrl.date, onChange: (e) => setEditCtrl({ ...editCtrl, date: e.target.value }) }),
             React.createElement("button", { style: { ...btnCopper, marginTop: 16 }, onClick: () => {
                     if (!editCtrl.name.trim())
                         return;
@@ -1417,7 +1418,7 @@ function TxRow({ x, onClick }) {
     const Pi = PAY[x.payment].icon;
     return (React.createElement(Card, { pad: 13, style: { marginBottom: 9, cursor: "pointer" }, onClick: onClick },
         React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 12 } },
-            React.createElement("div", { style: { width: 40, height: 40, borderRadius: 10, background: x.kind === "FPO" ? "rgba(16,185,129,.12)" : "rgba(63,125,138,.12)", display: "grid", placeItems: "center", flexShrink: 0 } }, x.kind === "FPO" ? React.createElement(User, { size: 18, color: "var(--copper)" }) : React.createElement(Building2, { size: 18, color: "#3f7d8a" })),
+            React.createElement("div", { style: { width: 40, height: 40, borderRadius: 10, background: x.kind === "FPO" ? "rgba(16,185,129,.12)" : "rgba(156,163,175,.12)", display: "grid", placeItems: "center", flexShrink: 0 } }, x.kind === "FPO" ? React.createElement(User, { size: 18, color: "var(--copper)" }) : React.createElement(Building2, { size: 18, color: "var(--muted)" })),
             React.createElement("div", { style: { flex: 1, minWidth: 0 } },
                 React.createElement("div", { style: { fontSize: 14.5, fontWeight: 700, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, supplierName(x)),
                 React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 7, marginTop: 2 } },
@@ -1498,7 +1499,7 @@ function KonkurencjaView({ materials }) {
             naszeCeny[g] = mats.reduce((a, m) => a + m.buy, 0) / mats.length;
     });
     const METAL_LBL = { CU: "Miedź", AL: "Aluminium", FE: "Stal", SS: "Nierdz.", PB: "Ołów" };
-    const METAL_KOL = { CU: "#c2703d", AL: "#8aa2ad", FE: "#6b7787", SS: "#3f7d8a", PB: "#566" };
+    const METAL_KOL = { CU: "#c2703d", AL: "#8aa2ad", FE: "#6b7787", SS: "var(--muted)", PB: "#566" };
     const runAnalizaAI = async () => {
         setAiBusy(true);
         setAnalizaAI(null);
@@ -1541,16 +1542,16 @@ function KonkurencjaView({ materials }) {
         return { g, nasza, maxKonk, minKonk, sredniaKonk, status };
     });
     const STATUS_INFO = {
-        najwyzej: { lbl: "Najwyższa cena", kol: "var(--green)", ic: "🏆", opis: "Przyciągasz najwięcej dostawców tego metalu" },
+        najwyzej: { lbl: "Najwyższa cena", kol: "var(--green)", ic: "", opis: "Przyciągasz najwięcej dostawców tego metalu" },
         powyzej: { lbl: "Powyżej średniej", kol: "#84cc16", ic: "▲", opis: "Konkurencyjna cena" },
         rynek: { lbl: "Cena rynkowa", kol: "var(--muted)", ic: "●", opis: "Średnia dla okolicy" },
         ponizej: { lbl: "Poniżej średniej", kol: "var(--amber)", ic: "▼", opis: "Klienci mogą iść do konkurencji" },
-        najnizej: { lbl: "Najniższa cena", kol: "var(--red)", ic: "⚠️", opis: "Tracisz dostawców — rozważ podwyżkę" },
+        najnizej: { lbl: "Najniższa cena", kol: "var(--red)", ic: "", opis: "Tracisz dostawców — rozważ podwyżkę" },
     };
     const fmt = v => v.toFixed(2) + " zł";
     return (React.createElement("div", { style: { marginTop: 14 } },
-        React.createElement(Card, { style: { background: "rgba(63,125,138,.08)", border: "1px solid rgba(63,125,138,.25)", marginBottom: 14 } },
-            React.createElement("div", { style: { fontSize: 14, lineHeight: 1.6, color: "var(--muted)" } }, "\uD83D\uDDFA\uFE0F Dodaj okoliczne skupy i ich ceny (z profili Facebook, Google Maps lub wizyt). Apka poka\u017Ce, gdzie jeste\u015B konkurencyjny, a gdzie tracisz dostawc\u00F3w.")),
+        React.createElement(Card, { style: { background: "rgba(156,163,175,.08)", border: "1px solid rgba(156,163,175,.25)", marginBottom: 14 } },
+            React.createElement("div", { style: { fontSize: 14, lineHeight: 1.6, color: "var(--muted)" } }, "Dodaj okoliczne skupy i ich ceny (z profili Facebook, Google Maps lub wizyt). Apka poka\u017Ce, gdzie jeste\u015B konkurencyjny, a gdzie tracisz dostawc\u00F3w.")),
         (() => {
             const syg = [];
             pozycja.forEach(p => {
@@ -1626,7 +1627,7 @@ function KonkurencjaView({ materials }) {
                 React.createElement("div", { style: { flex: 1 } },
                     React.createElement("div", { style: { fontWeight: 700, fontSize: 14 } }, k.nazwa),
                     React.createElement("div", { style: { fontSize: 13.5, color: "var(--muted)", marginTop: 2, display: "flex", alignItems: "center", gap: 5 } },
-                        "\uD83D\uDCCD ",
+                        "",
                         k.odleglosc,
                         " km od Ciebie"))),
             React.createElement("div", { style: { display: "flex", gap: 8, flexWrap: "wrap", paddingTop: 8, borderTop: "1px solid var(--line)" } }, ["CU", "AL", "FE", "SS", "PB"].map(g => {
@@ -1644,11 +1645,11 @@ function KonkurencjaView({ materials }) {
                         nasza.toFixed(2)))));
             })),
             k.notatka && React.createElement("div", { style: { fontSize: 13.5, color: "var(--muted)", marginTop: 8, fontStyle: "italic" } },
-                "\uD83D\uDCAC ",
+                "",
                 k.notatka)))),
         React.createElement(Card, { style: { marginTop: 6, background: "var(--surface2)" } },
             React.createElement("div", { style: { fontSize: 14, lineHeight: 1.6, color: "var(--muted)" } },
-                React.createElement("b", { style: { color: "var(--text)" } }, "\uD83D\uDCA1 Strategia cenowa:"),
+                React.createElement("b", { style: { color: "var(--text)" } }, "Strategia cenowa:"),
                 React.createElement("br", null),
                 "Nie musisz by\u0107 najta\u0144szy we wszystkim. B\u0105d\u017A ",
                 React.createElement("b", { style: { color: "var(--text)" } }, "najwy\u017Cszy w 1-2 metalach"),
@@ -1812,11 +1813,11 @@ Odpowiedz WYŁĄCZNIE czystym JSON (tablica): [{"metal":"nazwa","kierunek":"w g�
         React.createElement("header", { style: { paddingTop: 24 } },
             React.createElement("h1", { style: { margin: 0, fontFamily: "var(--display)", fontSize: 26, fontWeight: 800, letterSpacing: "-.02em" } }, "Wynik i mar\u017Ce"),
             React.createElement("div", { style: { color: "var(--muted)", fontSize: 14.5, marginTop: 2 } }, "Alarm mar\u017Cy \u00B7 notowania \u00B7 sygna\u0142y sprzeda\u017Cy")),
-        React.createElement("div", { style: { display: "flex", gap: 5, marginTop: 16, overflowX: "auto", paddingBottom: 2 } }, [["alarmy", "🚨 Alarm marży"], ["notowania", "📈 Notowania"], ["predykcje", "🔮 Prognozy AI"], ["sygnaly", "💰 Kiedy sprzedać"]].map(([id, lbl]) => (React.createElement("button", { key: id, onClick: () => setView(id), style: { flexShrink: 0, padding: "8px 13px", borderRadius: 11, fontSize: 14, fontWeight: 700, cursor: "pointer", border: view === id ? "1.5px solid var(--copper)" : "1px solid var(--line2)", background: view === id ? "rgba(16,185,129,.1)" : "var(--surface)", color: view === id ? "var(--copper)" : "var(--muted)" } }, lbl)))),
+        React.createElement("div", { style: { display: "flex", gap: 5, marginTop: 16, overflowX: "auto", paddingBottom: 2 } }, [["alarmy", "Alarm marży"], ["notowania", "Notowania"], ["predykcje", "Prognozy AI"], ["sygnaly", "Kiedy sprzedać"]].map(([id, lbl]) => (React.createElement("button", { key: id, onClick: () => setView(id), style: { flexShrink: 0, padding: "8px 13px", borderRadius: 11, fontSize: 14, fontWeight: 700, cursor: "pointer", border: view === id ? "1.5px solid var(--copper)" : "1px solid var(--line2)", background: view === id ? "rgba(16,185,129,.1)" : "var(--surface)", color: view === id ? "var(--copper)" : "var(--muted)" } }, lbl)))),
         view === "alarmy" && (React.createElement("div", { style: { marginTop: 14 } },
             krytyczne.length === 0 && ostrzezenia.length === 0 ? (React.createElement(Card, { style: { background: "rgba(21,163,74,.08)", border: "1px solid rgba(21,163,74,.3)" } },
                 React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 12 } },
-                    React.createElement("span", { style: { fontSize: 30 } }, "\u2705"),
+                    React.createElement("span", { style: { fontSize: 30 } }, ""),
                     React.createElement("div", null,
                         React.createElement("div", { style: { fontWeight: 700, fontSize: 15 } }, "Wszystkie mar\u017Ce zdrowe"),
                         React.createElement("div", { style: { fontSize: 14, color: "var(--muted)", marginTop: 2 } },
@@ -1825,7 +1826,7 @@ Odpowiedz WYŁĄCZNIE czystym JSON (tablica): [{"metal":"nazwa","kierunek":"w g�
                             "%."))))) : (React.createElement(React.Fragment, null,
                 krytyczne.length > 0 && (React.createElement(Card, { style: { background: "rgba(220,38,38,.1)", border: "1px solid rgba(220,38,38,.35)", marginBottom: 12 } },
                     React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 10, marginBottom: 10 } },
-                        React.createElement("span", { style: { fontSize: 24 } }, "\uD83D\uDEA8"),
+                        React.createElement("span", { style: { fontSize: 24 } }, ""),
                         React.createElement("div", null,
                             React.createElement("div", { style: { fontWeight: 800, fontSize: 15, color: "var(--red)" } },
                                 "KRYTYCZNA MAR\u017BA \u2014 ",
@@ -1846,14 +1847,14 @@ Odpowiedz WYŁĄCZNIE czystym JSON (tablica): [{"metal":"nazwa","kierunek":"w g�
                             fmt(a.marzaKg),
                             "/kg"),
                         React.createElement("div", { style: { fontSize: 13.5, marginTop: 5, color: "var(--amber)" } },
-                            "\uD83D\uDCA1 Sugestia: podnie\u015B sprzeda\u017C do ",
+                            "Sugestia: podnie\u015B sprzeda\u017C do ",
                             (a.buy * (1 + progi.dobry / 100)).toFixed(2),
                             " z\u0142/kg (mar\u017Ca ",
                             progi.dobry,
                             "%)")))))),
                 ostrzezenia.length > 0 && (React.createElement(Card, { style: { background: "rgba(217,119,6,.08)", border: "1px solid rgba(217,119,6,.3)" } },
                     React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 10, marginBottom: 10 } },
-                        React.createElement("span", { style: { fontSize: 22 } }, "\u26A0\uFE0F"),
+                        React.createElement("span", { style: { fontSize: 22 } }, ""),
                         React.createElement("div", null,
                             React.createElement("div", { style: { fontWeight: 700, fontSize: 14.5, color: "var(--amber)" } },
                                 "Niska mar\u017Ca \u2014 ",
@@ -1892,7 +1893,7 @@ Odpowiedz WYŁĄCZNIE czystym JSON (tablica): [{"metal":"nazwa","kierunek":"w g�
                     React.createElement("div", { style: { fontSize: 11, fontWeight: 700, color: POZIOM_KOL[a.poziom], textTransform: "uppercase" } }, POZIOM_LBL[a.poziom])))))),
             React.createElement(Card, { style: { marginTop: 14 } },
                 React.createElement("div", { onClick: () => setProgiOpen(!progiOpen), style: { display: "flex", alignItems: "center", justifyContent: "space-between", cursor: "pointer" } },
-                    React.createElement("div", { style: { fontWeight: 700, fontSize: 14 } }, "\u2699\uFE0F Progi alarmu mar\u017Cy"),
+                    React.createElement("div", { style: { fontWeight: 700, fontSize: 14 } }, "Progi alarmu mar\u017Cy"),
                     React.createElement("span", { style: { fontSize: 13.5, color: "var(--muted)", fontWeight: 600 } }, progiOpen ? "ukryj ▲" : "ustaw ▼")),
                 progiOpen && (React.createElement("div", { style: { marginTop: 14 } },
                     [["min", "Marża krytyczna — alarm czerwony", "var(--red)"], ["ostrzezenie", "Marża niska — ostrzeżenie", "var(--amber)"], ["dobry", "Marża docelowa — cel rentowności", "var(--green)"]].map(([key, opis, kol]) => (React.createElement("div", { key: key, style: { marginBottom: 16 } },
@@ -1905,8 +1906,8 @@ Odpowiedz WYŁĄCZNIE czystym JSON (tablica): [{"metal":"nazwa","kierunek":"w g�
                         React.createElement("b", { style: { color: "var(--text)" } }, "krytyczn\u0105"),
                         " tam, gdzie zaczynasz traci\u0107 po kosztach transportu i ci\u0119cia.")))))),
         view === "notowania" && (React.createElement("div", { style: { marginTop: 14 } },
-            React.createElement(Card, { style: { background: "rgba(63,125,138,.08)", border: "1px solid rgba(63,125,138,.25)", marginBottom: 14 } },
-                React.createElement("div", { style: { fontSize: 14, lineHeight: 1.6, color: "var(--muted)" } }, "\uD83D\uDCCA Wpisuj aktualne ceny metali z gie\u0142dy (LME / lokalna huta). Apka pokazuje trend i podpowiada, czy podnie\u015B\u0107 ceny skupu, by przyci\u0105gn\u0105\u0107 dostawc\u00F3w.")),
+            React.createElement(Card, { style: { background: "rgba(156,163,175,.08)", border: "1px solid rgba(156,163,175,.25)", marginBottom: 14 } },
+                React.createElement("div", { style: { fontSize: 14, lineHeight: 1.6, color: "var(--muted)" } }, "Wpisuj aktualne ceny metali z gie\u0142dy (LME / lokalna huta). Apka pokazuje trend i podpowiada, czy podnie\u015B\u0107 ceny skupu, by przyci\u0105gn\u0105\u0107 dostawc\u00F3w.")),
             Object.entries(notowania).map(([metal, d]) => {
                 const zmiana = d.prev > 0 ? ((d.now - d.prev) / d.prev) * 100 : 0;
                 const up = zmiana >= 0;
@@ -1926,7 +1927,7 @@ Odpowiedz WYŁĄCZNIE czystym JSON (tablica): [{"metal":"nazwa","kierunek":"w g�
                         React.createElement("div", { style: { flex: 1 } },
                             React.createElement("label", { style: { fontSize: 12.5, color: "var(--muted)", marginBottom: 4, display: "block" } }, "Cena teraz (z\u0142/kg)"),
                             React.createElement("input", { type: "number", step: "0.01", value: d.now, onChange: e => { const v = parseFloat(e.target.value) || 0; saveNot({ ...notowania, [metal]: { ...d, prev: d.now, now: v, hist: [...d.hist.slice(-5), v] } }); }, style: { width: "100%", padding: "9px 11px", borderRadius: 9, border: "1px solid var(--line2)", background: "var(--surface2)", color: "var(--text)", fontSize: 15, fontFamily: "var(--mono)", fontWeight: 700, outline: "none", boxSizing: "border-box" } }))),
-                    Math.abs(zmiana) > 2 && (React.createElement("div", { style: { marginTop: 10, padding: "9px 11px", background: up ? "rgba(21,163,74,.08)" : "rgba(220,38,38,.08)", borderRadius: 9, fontSize: 13.5, color: up ? "var(--green)" : "var(--red)", lineHeight: 1.5 } }, up ? `💡 Cena rośnie — rozważ podniesienie skupu, by przyciągnąć dostawców, lub sprzedaj zapas zanim spadnie.` : `⚠️ Cena spada — rozważ szybką sprzedaż zapasu i ostrożność przy skupie po wysokiej cenie.`))));
+                    Math.abs(zmiana) > 2 && (React.createElement("div", { style: { marginTop: 10, padding: "9px 11px", background: up ? "rgba(21,163,74,.08)" : "rgba(220,38,38,.08)", borderRadius: 9, fontSize: 13.5, color: up ? "var(--green)" : "var(--red)", lineHeight: 1.5 } }, up ? `Cena rośnie — rozważ podniesienie skupu, by przyciągnąć dostawców, lub sprzedaj zapas zanim spadnie.` : `Cena spada — rozważ szybką sprzedaż zapasu i ostrożność przy skupie po wysokiej cenie.`))));
             }),
             !dodajMetalOpen ? (React.createElement("button", { onClick: () => setDodajMetalOpen(true), style: { ...btnGhost, marginTop: 4, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 } },
                 React.createElement(Plus, { size: 17 }),
@@ -1940,7 +1941,7 @@ Odpowiedz WYŁĄCZNIE czystym JSON (tablica): [{"metal":"nazwa","kierunek":"w g�
                 React.createElement("button", { onClick: () => setDodajMetalOpen(false), style: { ...btnGhost, marginTop: 12 } }, "Anuluj"))))),
         view === "predykcje" && (React.createElement("div", { style: { marginTop: 14 } },
             React.createElement(Card, { style: { background: "rgba(124,111,155,.08)", border: "1px solid rgba(124,111,155,.25)", marginBottom: 14 } },
-                React.createElement("div", { style: { fontSize: 14, lineHeight: 1.6, color: "var(--muted)" } }, "\uD83D\uDD2E AI analizuje trend Twoich notowa\u0144 i prognozuje kierunek cen + radzi: skupowa\u0107, sprzeda\u0107 zapas czy czeka\u0107. Im wi\u0119cej notowa\u0144 wpiszesz w zak\u0142adce \u201ENotowania\", tym celniejsza prognoza.")),
+                React.createElement("div", { style: { fontSize: 14, lineHeight: 1.6, color: "var(--muted)" } }, "AI analizuje trend Twoich notowa\u0144 i prognozuje kierunek cen + radzi: skupowa\u0107, sprzeda\u0107 zapas czy czeka\u0107. Im wi\u0119cej notowa\u0144 wpiszesz w zak\u0142adce \u201ENotowania\", tym celniejsza prognoza.")),
             React.createElement("button", { onClick: runPredykcje, disabled: predBusy, style: { ...btnCopper, marginBottom: 14, opacity: predBusy ? .7 : 1 } }, predBusy ? React.createElement(React.Fragment, null,
                 React.createElement(RefreshCw, { size: 17, className: "spin" }),
                 " Analizuj\u0119 trend\u2026") : React.createElement(React.Fragment, null,
@@ -1964,14 +1965,14 @@ Odpowiedz WYŁĄCZNIE czystym JSON (tablica): [{"metal":"nazwa","kierunek":"w g�
                             "pewno\u015B\u0107: ",
                             p.pewnosc),
                         React.createElement("span", { style: { fontSize: 12.5, fontWeight: 800, padding: "4px 10px", borderRadius: 99, background: radaKol + "1e", color: radaKol } },
-                            "\u279C ",
+                            "",
                             p.rada)),
                     React.createElement("div", { style: { fontSize: 14, color: "var(--muted)", lineHeight: 1.5 } }, p.uzasadnienie)));
             }),
             predykcje && !predykcje[0]?.error && React.createElement("div", { style: { fontSize: 12.5, color: "var(--faint)", marginTop: 6, lineHeight: 1.5, textAlign: "center" } }, "Prognoza orientacyjna na podstawie trendu notowa\u0144 \u2014 nie jest gwarancj\u0105. Decyzje podejmuj z rozwag\u0105."))),
         view === "sygnaly" && (React.createElement("div", { style: { marginTop: 14 } },
             React.createElement(Card, { style: { background: "rgba(16,185,129,.07)", border: "1px solid rgba(16,185,129,.25)", marginBottom: 14 } },
-                React.createElement("div", { style: { fontSize: 14, lineHeight: 1.6, color: "var(--muted)" } }, "\uD83D\uDCB0 Pokazuje tylko metale, kt\u00F3re masz na stanie. Podpowiada, kiedy sprzeda\u0107 do huty, by nie trzyma\u0107 zamro\u017Conej got\u00F3wki ani nie sprzeda\u0107 w do\u0142ku cenowym.")),
+                React.createElement("div", { style: { fontSize: 14, lineHeight: 1.6, color: "var(--muted)" } }, "Pokazuje tylko metale, kt\u00F3re masz na stanie. Podpowiada, kiedy sprzeda\u0107 do huty, by nie trzyma\u0107 zamro\u017Conej got\u00F3wki ani nie sprzeda\u0107 w do\u0142ku cenowym.")),
             React.createElement("button", { onClick: runSellAI, disabled: sellBusy, style: { ...btnCopper, marginBottom: 14, opacity: sellBusy ? .7 : 1 } }, sellBusy ? React.createElement(React.Fragment, null,
                 React.createElement(RefreshCw, { size: 17, className: "spin" }),
                 " Analizuj\u0119 rynek\u2026") : React.createElement(React.Fragment, null,
@@ -1990,7 +1991,7 @@ Odpowiedz WYŁĄCZNIE czystym JSON (tablica): [{"metal":"nazwa","kierunek":"w g�
                             " ",
                             p.kierunek)),
                     React.createElement("span", { style: { fontSize: 12.5, fontWeight: 800, padding: "4px 11px", borderRadius: 99, background: dkol + "1e", color: dkol } },
-                        "\u279C ",
+                        "",
                         p.decyzja),
                     React.createElement("div", { style: { fontSize: 14, color: "var(--muted)", lineHeight: 1.5, marginTop: 9 } }, p.uzasadnienie)));
             }),
@@ -2016,7 +2017,7 @@ Odpowiedz WYŁĄCZNIE czystym JSON (tablica): [{"metal":"nazwa","kierunek":"w g�
                         React.createElement("span", { style: { color: "var(--muted)" } }, "Warto\u015B\u0107 Twojego zapasu:"),
                         React.createElement("span", { style: { fontFamily: "var(--mono)", fontWeight: 700 } }, fmt(s.zapasMetal))),
                     sygnal === "SPRZEDAJ" && s.zapasMetal > 0 && React.createElement("div", { style: { marginTop: 8, fontSize: 13.5, color: "var(--green)", lineHeight: 1.5 } },
-                        "\uD83D\uDCA1 Cena ro\u015Bnie i masz zapas wart ",
+                        "Cena ro\u015Bnie i masz zapas wart ",
                         fmt(s.zapasMetal),
                         " \u2014 dobry moment na sprzeda\u017C do huty.")));
             })))));
@@ -2234,7 +2235,7 @@ function Cennik({ materials, setMaterials, canEdit = true, company, showMargin =
 }
 /* ─────────── Magazyn ─────────── */
 /* ─────────── Konsolidacja transportu do huty ─────────── */
-function KonsolidacjaTransportu({ materials, stock }) {
+function KonsolidacjaTransportu({ materials, stock, isOwner = true }) {
     const [open, setOpen] = useState(false);
     // Parametry transportu (edytowalne, zapis lokalny)
     const [param, setParam] = useState(() => {
@@ -2298,20 +2299,20 @@ function KonsolidacjaTransportu({ materials, stock }) {
     // Rekomendacja
     const rekomendacja = (() => {
         if (totMass === 0)
-            return { txt: "Brak materiału na stanie.", kol: "var(--muted)", ic: "📦" };
+            return { txt: "Brak materiału na stanie.", kol: "var(--muted)", ic: "" };
         if (wypelnienie < 60)
             return { txt: `Auto wypełnione w ${Math.round(wypelnienie)}%. Poczekaj na więcej materiału — jeden kurs z pełnym ładunkiem jest znacznie tańszy na kg.`, kol: "var(--amber)", ic: "⏳" };
         if (wypelnienie >= 90)
-            return { txt: `Auto prawie pełne (${Math.round(wypelnienie)}%). Dobry moment na wywóz do huty!`, kol: "var(--green)", ic: "🚛" };
-        return { txt: `Auto wypełnione w ${Math.round(wypelnienie)}%. Możesz jechać lub poczekać na dopełnienie.`, kol: "#84cc16", ic: "✅" };
+            return { txt: `Auto prawie pełne (${Math.round(wypelnienie)}%). Dobry moment na wywóz do huty!`, kol: "var(--green)", ic: "" };
+        return { txt: `Auto wypełnione w ${Math.round(wypelnienie)}%. Możesz jechać lub poczekać na dopełnienie.`, kol: "#84cc16", ic: "" };
     })();
     return (React.createElement(React.Fragment, null,
         React.createElement("div", { style: sectionTitle }, "Konsolidacja transportu do huty"),
         (() => {
             const karta = (nazwa, mass, val, fill, cel, ikona) => {
-                const st = fill >= 90 ? { lbl: "Można wywozić", kol: "var(--green)", ic: "🚛", bg: "rgba(21,163,74,.1)", br: "rgba(21,163,74,.3)" }
+                const st = fill >= 90 ? { lbl: "Można wywozić", kol: "var(--green)", ic: "", bg: "rgba(21,163,74,.1)", br: "rgba(21,163,74,.3)" }
                     : fill < 60 ? { lbl: "Poczekaj", kol: "var(--amber)", ic: "⏳", bg: "rgba(217,119,6,.1)", br: "rgba(217,119,6,.3)" }
-                        : { lbl: "Możesz wywozić", kol: "#84cc16", ic: "✅", bg: "rgba(132,204,22,.08)", br: "rgba(132,204,22,.3)" };
+                        : { lbl: "Możesz wywozić", kol: "#84cc16", ic: "", bg: "rgba(132,204,22,.08)", br: "rgba(132,204,22,.3)" };
                 return (React.createElement(Card, { style: { background: st.bg, border: `1px solid ${st.br}`, marginBottom: 10 } },
                     React.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 } },
                         React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 9 } },
@@ -2335,8 +2336,8 @@ function KonsolidacjaTransportu({ materials, stock }) {
                         React.createElement("div", { style: { height: "100%", width: Math.min(100, fill) + "%", background: fill >= 90 ? "linear-gradient(90deg,var(--green),#10b981)" : fill >= 60 ? "#84cc16" : "var(--amber)", borderRadius: 9, transition: "width .4s" } }))));
             };
             return (React.createElement(React.Fragment, null,
-                karta("Stal", stalMass, stalVal, fillStal, celStal, "🔩"),
-                karta("Metale kolorowe", kolorMass, kolorVal, fillKolor, celKolor, "🔶")));
+                karta("Stal", stalMass, stalVal, fillStal, celStal, ""),
+                karta("Metale kolorowe", kolorMass, kolorVal, fillKolor, celKolor, "")));
         })(),
         React.createElement("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 10 } },
             React.createElement(Card, { pad: 13 },
@@ -2350,12 +2351,12 @@ function KonsolidacjaTransportu({ materials, stock }) {
                 React.createElement("div", { style: { fontFamily: "var(--mono)", fontWeight: 800, fontSize: 18, marginTop: 4 } },
                     kosztNaKg.toFixed(3),
                     " z\u0142"),
-                React.createElement("div", { style: { fontSize: 12, color: "var(--faint)", marginTop: 2 } },
+                isOwner && React.createElement("div", { style: { fontSize: 12, color: "var(--faint)", marginTop: 2 } },
                     kosztProcent.toFixed(1),
                     "% warto\u015Bci \u0142adunku"))),
         totMass > 0 && wypelnienie < 90 && oszczednoscNaKg > 0.001 && (React.createElement(Card, { style: { background: "rgba(21,163,74,.07)", border: "1px solid rgba(21,163,74,.25)", marginBottom: 10 } },
             React.createElement("div", { style: { fontSize: 14.5, lineHeight: 1.6 } },
-                React.createElement("b", { style: { color: "var(--green)" } }, "\uD83D\uDCB0 Oszcz\u0119dno\u015B\u0107 z dope\u0142nienia \u0142adunku:"),
+                React.createElement("b", { style: { color: "var(--green)" } }, "Oszcz\u0119dno\u015B\u0107 z dope\u0142nienia \u0142adunku:"),
                 React.createElement("br", null),
                 React.createElement("span", { style: { color: "var(--muted)" } },
                     "Dowie\u017A jeszcze ",
@@ -2370,18 +2371,18 @@ function KonsolidacjaTransportu({ materials, stock }) {
                         " z\u0142"),
                     " na transporcie.")))),
         React.createElement(Card, { style: { marginBottom: 10 } },
-            React.createElement("div", { style: { fontWeight: 700, fontSize: 15, marginBottom: 10 } }, "\uD83D\uDCE6 Tw\u00F3j stan do wywozu"),
+            React.createElement("div", { style: { fontWeight: 700, fontSize: 15, marginBottom: 10 } }, "Tw\u00F3j stan do wywozu"),
             [
                 ["Masa łącznie", kg(totMass)],
                 ["Wartość (ceny sprzedaży)", fmt(totValue)],
                 ["Potrzebnych kursów", kursy + (kursy === 1 ? " kurs" : " kursy")],
                 ["Łączny koszt transportu", fmt0(kosztKursu * kursy)],
                 ["Zysk po transporcie", fmt0(totValue - kosztKursu * kursy)],
-            ].map(([l, v], i, arr) => (React.createElement("div", { key: l, style: { display: "flex", justifyContent: "space-between", padding: "8px 0", borderBottom: i < arr.length - 1 ? "1px solid var(--line)" : "none", fontSize: 14.5 } },
+            ].filter(([l]) => isOwner || !/sprzeda|Zysk/.test(l)).map(([l, v], i, arr) => (React.createElement("div", { key: l, style: { display: "flex", justifyContent: "space-between", padding: "8px 0", borderBottom: i < arr.length - 1 ? "1px solid var(--line)" : "none", fontSize: 14.5 } },
                 React.createElement("span", { style: { color: "var(--muted)" } }, l),
                 React.createElement("span", { style: { fontFamily: "var(--mono)", fontWeight: 700, color: i === arr.length - 1 ? "var(--green)" : "var(--text)" } }, v))))),
         React.createElement("button", { onClick: () => setOpen(!open), style: { width: "100%", padding: "11px", borderRadius: 12, border: "1px solid var(--line2)", background: "var(--surface)", color: "var(--muted)", fontWeight: 600, fontSize: 14.5, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 } },
-            "\u2699\uFE0F ",
+            "",
             open ? "Ukryj" : "Ustaw",
             " parametry transportu"),
         open && (React.createElement(Card, { style: { marginTop: 10 } },
@@ -2448,7 +2449,7 @@ function Magazyn({ materials, stock, mm, dispatch, setDispatch, buyers = [], set
                 React.createElement("div", { style: { fontFamily: "var(--mono)", fontWeight: 700, fontSize: 21, marginTop: 4 } }, plnShort(totCost))),
             isOwner && React.createElement(Card, { pad: 14 },
                 React.createElement("div", { style: { fontSize: 13.5, color: "var(--muted)" } }, "Potencjalny przych\u00F3d"),
-                React.createElement("div", { style: { fontFamily: "var(--mono)", fontWeight: 700, fontSize: 21, marginTop: 4, color: "#3f7d8a" } }, plnShort(totSell)))),
+                React.createElement("div", { style: { fontFamily: "var(--mono)", fontWeight: 700, fontSize: 21, marginTop: 4, color: "var(--muted)" } }, plnShort(totSell)))),
         isOwner && React.createElement(Card, { style: { marginTop: 11, background: "linear-gradient(135deg,rgba(21,163,74,.1),rgba(21,163,74,.02))", border: "1px solid rgba(21,163,74,.25)" } },
             React.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center" } },
                 React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 9 } },
@@ -2456,7 +2457,7 @@ function Magazyn({ materials, stock, mm, dispatch, setDispatch, buyers = [], set
                         React.createElement(TrendingUp, { size: 18, color: "var(--green)" })),
                     React.createElement("span", { style: { fontFamily: "var(--display)", fontWeight: 700, fontSize: 15 } }, "Potencjalny zysk")),
                 React.createElement("span", { style: { fontFamily: "var(--mono)", fontWeight: 700, fontSize: 22, color: "var(--green)" } }, plnShort(profit)))),
-        React.createElement(KonsolidacjaTransportu, { materials: materials, stock: stock }),
+        React.createElement(KonsolidacjaTransportu, { materials: materials, stock: stock, isOwner: isOwner }),
         React.createElement("div", { style: sectionTitle }, "Stany wg materia\u0142u"),
         rows.map((m) => (React.createElement(Card, { key: m.id, pad: 13, style: { marginBottom: 9 } },
             React.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 } },
@@ -2475,22 +2476,22 @@ function Magazyn({ materials, stock, mm, dispatch, setDispatch, buyers = [], set
         recentDisp.length > 0 && (React.createElement(React.Fragment, null,
             React.createElement("div", { style: sectionTitle }, "Ostatnie wydania"),
             React.createElement(Card, { pad: 6 }, recentDisp.map((d, i) => (React.createElement("div", { key: d.id, style: { display: "flex", alignItems: "center", gap: 11, padding: "11px 10px", borderBottom: i < recentDisp.length - 1 ? "1px solid var(--line)" : "none" } },
-                React.createElement("div", { style: { width: 32, height: 32, borderRadius: 9, background: "rgba(63,125,138,.12)", display: "grid", placeItems: "center", flexShrink: 0 } },
-                    React.createElement(Truck, { size: 16, color: "#3f7d8a" })),
+                React.createElement("div", { style: { width: 32, height: 32, borderRadius: 9, background: "rgba(156,163,175,.12)", display: "grid", placeItems: "center", flexShrink: 0 } },
+                    React.createElement(Truck, { size: 16, color: "var(--muted)" })),
                 React.createElement("div", { style: { flex: 1, minWidth: 0 } },
                     React.createElement("div", { style: { fontSize: 15, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, mm[d.matId] ? mm[d.matId].n : d.matId),
                     React.createElement("div", { style: { fontSize: 13, color: "var(--muted)" } },
                         d.contractor,
                         " \u00B7 ",
                         d.dateKey)),
-                React.createElement("span", { style: { fontFamily: "var(--mono)", fontWeight: 700, fontSize: 15, color: "#3f7d8a", whiteSpace: "nowrap" } },
+                React.createElement("span", { style: { fontFamily: "var(--mono)", fontWeight: 700, fontSize: 15, color: "var(--muted)", whiteSpace: "nowrap" } },
                     "\u2212",
                     kg(d.w)),
                 React.createElement("button", { onClick: () => setDispatch(dispatch.filter((x) => x.id !== d.id)), style: { ...iconBtn, width: 44, height: 44, border: "none", background: "transparent", boxShadow: "none", color: "var(--faint)" }, title: "Usuń", "aria-label": "Usuń" },
                     React.createElement(X, { size: 15 })))))))),
         React.createElement(Sheet, { open: wyd, onClose: () => setWyd(false), title: "Wydanie do kontrahenta" },
             React.createElement("label", { style: label }, "Surowiec"),
-            React.createElement("select", { value: wMat, onChange: (e) => setWMat(e.target.value), style: { ...inputStyle, colorScheme: "light" } }, materials.map((m) => React.createElement("option", { key: m.id, value: m.id },
+            React.createElement("select", { value: wMat, onChange: (e) => setWMat(e.target.value), style: { ...inputStyle } }, materials.map((m) => React.createElement("option", { key: m.id, value: m.id },
                 m.n,
                 " (",
                 C[m.g].code,
@@ -2522,7 +2523,7 @@ function CloudRelogin() {
 /* ─────────── Punkty skupu ─────────── */
 function PunktSwitch({ punkty, value, onChange }) {
     return React.createElement("div", { style: { padding: "12px 16px 0", display: "flex", gap: 7, overflowX: "auto", WebkitOverflowScrolling: "touch" } },
-        [["", "Wszystkie punkty"], ...punkty.map((p) => [p.id, p.nazwa])].map(([id, n]) => React.createElement("button", { key: id || "all", onClick: () => onChange(id), style: { flex: "0 0 auto", padding: "8px 14px", borderRadius: 99, cursor: "pointer", fontSize: 13.5, fontWeight: 700, whiteSpace: "nowrap", border: value === id ? "2px solid var(--copper)" : "1px solid var(--line2)", background: value === id ? "rgba(16,185,129,.14)" : "var(--surface)", color: "var(--text)" } }, id ? "\uD83D\uDCCD " + n : n)));
+        [["", "Wszystkie punkty"], ...punkty.map((p) => [p.id, p.nazwa])].map(([id, n]) => React.createElement("button", { key: id || "all", onClick: () => onChange(id), style: { flex: "0 0 auto", padding: "8px 14px", borderRadius: 99, cursor: "pointer", fontSize: 13.5, fontWeight: 700, whiteSpace: "nowrap", border: value === id ? "2px solid var(--copper)" : "1px solid var(--line2)", background: value === id ? "rgba(16,185,129,.14)" : "var(--surface)", color: "var(--text)" } }, id ? "" + n : n)));
 }
 function PunktyPanel({ punkty, savePunkty, users, setUsers, punktSel, setPunktSel }) {
     const [nazwa, setNazwa] = useState("");
@@ -2718,12 +2719,12 @@ function Intake({ materials, mm, company, onClose, commitIntake, tx }) {
                 warnOpen && ostrzezenia.map((w, i) => (React.createElement("div", { key: i, style: { fontSize: 13.5, color: "rgba(255,255,255,.85)", lineHeight: 1.5, paddingLeft: 24, marginTop: i ? 6 : 8 } },
                     "\u2022 ",
                     w))))),
-            React.createElement("div", { style: { display: "flex", background: "var(--surface)", border: "1px solid var(--line)", borderRadius: 13, padding: 4 } }, [["FPO", "Osoba fizyczna", User], ["KPO", "Firma", Building2]].map(([k, l, Ic]) => (React.createElement("button", { key: k, onClick: () => setKind(k), style: { flex: 1, padding: "11px", borderRadius: 10, cursor: "pointer", fontSize: 15, fontWeight: 700, border: "none", background: kind === k ? (k === "FPO" ? "rgba(16,185,129,.13)" : "rgba(63,125,138,.13)") : "transparent", color: kind === k ? (k === "FPO" ? "var(--copper)" : "#3f7d8a") : "var(--muted)", display: "flex", alignItems: "center", justifyContent: "center", gap: 7 } },
+            React.createElement("div", { style: { display: "flex", background: "var(--surface)", border: "1px solid var(--line)", borderRadius: 13, padding: 4 } }, [["FPO", "Osoba fizyczna", User], ["KPO", "Firma", Building2]].map(([k, l, Ic]) => (React.createElement("button", { key: k, onClick: () => setKind(k), style: { flex: 1, padding: "11px", borderRadius: 10, cursor: "pointer", fontSize: 15, fontWeight: 700, border: "none", background: kind === k ? (k === "FPO" ? "rgba(16,185,129,.13)" : "rgba(156,163,175,.13)") : "transparent", color: kind === k ? (k === "FPO" ? "var(--copper)" : "var(--muted)") : "var(--muted)", display: "flex", alignItems: "center", justifyContent: "center", gap: 7 } },
                 React.createElement(Ic, { size: 16 }),
                 l)))),
             React.createElement(Card, { style: { marginTop: 12, display: "flex", alignItems: "center", gap: 11 }, pad: 12 },
-                React.createElement("div", { style: { width: 36, height: 36, borderRadius: 9, background: "rgba(63,125,138,.12)", display: "grid", placeItems: "center", flexShrink: 0 } },
-                    React.createElement(Truck, { size: 18, color: "#3f7d8a" })),
+                React.createElement("div", { style: { width: 36, height: 36, borderRadius: 9, background: "rgba(156,163,175,.12)", display: "grid", placeItems: "center", flexShrink: 0 } },
+                    React.createElement(Truck, { size: 18, color: "var(--muted)" })),
                 React.createElement("div", { style: { flex: 1 } },
                     React.createElement("div", { style: { fontSize: 13, color: "var(--muted)", fontWeight: 600 } }, "Nr rejestracyjny pojazdu"),
                     React.createElement("input", { value: plate, onChange: (e) => setPlate(e.target.value.toUpperCase()), placeholder: "np. SK 12345", style: { width: "100%", border: "none", outline: "none", background: "transparent", fontFamily: "var(--code)", fontWeight: 700, fontSize: 18, letterSpacing: ".06em", color: "var(--text)", padding: 0, marginTop: 2 } })),
@@ -2759,7 +2760,7 @@ function Intake({ materials, mm, company, onClose, commitIntake, tx }) {
                         React.createElement(Camera, { size: 16 }),
                         " Zr\u00F3b zdj\u0119cie dowodu"))))) : (React.createElement(Card, { style: { marginTop: 14 } },
                 React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 8, marginBottom: 4 } },
-                    React.createElement(Building2, { size: 16, color: "#3f7d8a" }),
+                    React.createElement(Building2, { size: 16, color: "var(--muted)" }),
                     React.createElement("span", { style: { fontFamily: "var(--display)", fontWeight: 700, fontSize: 14.5 } }, "Dane firmy (KPO z BDO)")),
                 React.createElement("input", { style: { ...inputStyle, marginTop: 8 }, placeholder: "Nazwa firmy", value: firma.nazwa, onChange: (e) => setFirma({ ...firma, nazwa: e.target.value }) }),
                 React.createElement("input", { style: { ...inputStyle, marginTop: 10 }, placeholder: "NIP", value: firma.nip, onChange: (e) => setFirma({ ...firma, nip: e.target.value }) }))),
@@ -3196,8 +3197,8 @@ function UsersManager({ users, setUsers, currentUser, onClose }) {
                 const self = u.id === currentUser.id;
                 return (React.createElement(Card, { key: u.id, pad: 13, style: { marginBottom: 9 } },
                     React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 12 } },
-                        React.createElement("div", { style: { width: 40, height: 40, borderRadius: 11, background: u.role === "owner" ? "rgba(16,185,129,.13)" : u.role === "client" ? "rgba(63,125,138,.13)" : "rgba(43,52,64,.1)", display: "grid", placeItems: "center", flexShrink: 0 } },
-                            React.createElement(Ic, { size: 19, color: u.role === "client" ? "#3f7d8a" : "var(--copper)" })),
+                        React.createElement("div", { style: { width: 40, height: 40, borderRadius: 11, background: u.role === "owner" ? "rgba(16,185,129,.13)" : u.role === "client" ? "rgba(156,163,175,.13)" : "rgba(43,52,64,.1)", display: "grid", placeItems: "center", flexShrink: 0 } },
+                            React.createElement(Ic, { size: 19, color: u.role === "client" ? "var(--muted)" : "var(--copper)" })),
                         React.createElement("div", { style: { flex: 1, minWidth: 0 } },
                             React.createElement("div", { style: { fontSize: 14.5, fontWeight: 700 } },
                                 u.name,
@@ -3433,10 +3434,10 @@ function Zadania({ zadania, setZadania, users, currentUser, isOwner }) {
                 z.note && React.createElement("div", { style: { fontSize: 13.5, color: "var(--muted)", marginTop: 2, lineHeight: 1.45 } }, z.note),
                 React.createElement("div", { style: { display: "flex", gap: 8, alignItems: "center", marginTop: 7, flexWrap: "wrap" } },
                     React.createElement("span", { style: { fontSize: 12.5, color: "var(--muted)", fontWeight: 600 } },
-                        "\uD83D\uDC64 ",
+                        "",
                         z.assignee ? userName(z.assignee) : "Nieprzypisane"),
                     z.due && React.createElement("span", { style: { fontSize: 12.5, color: termKol(z.due, z.status), fontWeight: 600 } },
-                        "\uD83D\uDCC5 ",
+                        "",
                         z.status === "done" ? z.due : termTxt(z.due)),
                     z.status !== "done" && React.createElement("span", { style: { fontSize: 11.5, fontWeight: 800, color: PRIO[z.prio][1], background: PRIO[z.prio][1] + "22", padding: "2px 8px", borderRadius: 99 } }, PRIO[z.prio][0]))))));
     return (React.createElement("div", { style: { padding: "0 16px" } },
@@ -3573,14 +3574,14 @@ function NadzorcaAI({ tx, materials }) {
             React.createElement("div", { style: { fontSize: 12.5, fontWeight: 800, color: "var(--copper)", textTransform: "uppercase", letterSpacing: ".06em", marginBottom: 8 } }, "Raport nadzorczy AI"),
             React.createElement("div", { style: { fontSize: 15, color: "var(--text)", lineHeight: 1.6, whiteSpace: "pre-wrap" } }, aiOut)),
         alerts.length === 0 ? (React.createElement(Card, { style: { textAlign: "center", padding: 40, marginTop: 16, color: "var(--muted)" } },
-            React.createElement("div", { style: { fontSize: 40, marginBottom: 8 } }, "\u2713"),
+            React.createElement("div", { style: { fontSize: 40, marginBottom: 8 } }, ""),
             React.createElement("div", { style: { fontSize: 15, fontWeight: 700, color: "var(--text)" } }, "Brak sygna\u0142\u00F3w"),
             React.createElement("div", { style: { fontSize: 14.5, marginTop: 3 } }, "Nie wykryto nieprawid\u0142owo\u015Bci. Za\u0142aduj dane pokazowe, by zobaczy\u0107 dzia\u0142anie."))) : (React.createElement(React.Fragment, null,
             red.length > 0 && (React.createElement(React.Fragment, null,
-                React.createElement("div", { style: { ...sectionTitle, marginTop: 22 } }, "\uD83D\uDD34 Pilne"),
+                React.createElement("div", { style: { ...sectionTitle, marginTop: 22 } }, "Pilne"),
                 red.map(AlertCard))),
             amber.length > 0 && (React.createElement(React.Fragment, null,
-                React.createElement("div", { style: { ...sectionTitle, marginTop: 18 } }, "\uD83D\uDFE1 Do sprawdzenia"),
+                React.createElement("div", { style: { ...sectionTitle, marginTop: 18 } }, "Do sprawdzenia"),
                 amber.map(AlertCard)))))));
 }
 /* ─────────── #3 Social i auto-ceny (panel + generator AI) ─────────── */
@@ -4257,7 +4258,7 @@ function Marketing({ requests, materials, campaigns, setCampaigns, tx, company }
             React.createElement("label", { style: label }, "Kana\u0142"),
             React.createElement("select", { value: edit.channel || "facebook", onChange: e => setEdit({ ...edit, channel: e.target.value }), style: { ...inputStyle, fontWeight: 600 } }, [["facebook", "Facebook/Marketplace"], ["olx", "OLX"], ["google", "Google My Business"], ["ulotki", "Ulotki"], ["sms", "SMS/WhatsApp"], ["instagram", "Instagram"], ["inne", "Inne"]].map(([v, l]) => React.createElement("option", { key: v, value: v }, l))),
             React.createElement("label", { style: label }, "Data"),
-            React.createElement("input", { type: "date", style: { ...inputStyle, colorScheme: "light" }, value: edit.date, onChange: (e) => setEdit({ ...edit, date: e.target.value }) }),
+            React.createElement("input", { type: "date", style: { ...inputStyle }, value: edit.date, onChange: (e) => setEdit({ ...edit, date: e.target.value }) }),
             React.createElement("label", { style: label }, "Bud\u017Cet (z\u0142)"),
             React.createElement("input", { type: "number", style: { ...inputStyle, fontFamily: "var(--mono)", fontWeight: 700 }, value: edit.budget || "", onChange: e => setEdit({ ...edit, budget: e.target.value }), placeholder: "0" }),
             React.createElement("label", { style: label }, "ROI (%)"),
@@ -4363,7 +4364,7 @@ function KalkulatorZysku({ materials, stock, tx, kupMonth, kupTot, month }) {
                 React.createElement("div", { style: { fontFamily: "var(--mono)", fontWeight: 800, fontSize: 17, marginTop: 4, color: "var(--red)" } }, fmt(kupReal)))),
         React.createElement("div", { style: { ...sectionTitle, display: "flex", justifyContent: "space-between", alignItems: "center" } },
             React.createElement("span", null, "Materia\u0142y \u2014 mar\u017Ca i sprzeda\u017C"),
-            React.createElement("button", { onClick: () => setVatMode(!vatMode), style: { padding: "5px 10px", borderRadius: 8, fontSize: 12.5, fontWeight: 700, cursor: "pointer", border: vatMode ? "1.5px solid var(--copper)" : "1px solid var(--line2)", background: vatMode ? "rgba(16,185,129,.1)" : "var(--surface2)", color: vatMode ? "var(--copper)" : "var(--muted)", textTransform: "none", letterSpacing: 0 } }, vatMode ? "VAT ✓" : "VAT")),
+            React.createElement("button", { onClick: () => setVatMode(!vatMode), style: { padding: "5px 10px", borderRadius: 8, fontSize: 12.5, fontWeight: 700, cursor: "pointer", border: vatMode ? "1.5px solid var(--copper)" : "1px solid var(--line2)", background: vatMode ? "rgba(16,185,129,.1)" : "var(--surface2)", color: vatMode ? "var(--copper)" : "var(--muted)", textTransform: "none", letterSpacing: 0 } }, vatMode ? "VAT " : "VAT")),
         calc.map(r => (React.createElement(Card, { key: r.id, pad: 13, style: { marginBottom: 9 } },
             React.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 } },
                 React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 8 } },
@@ -4398,7 +4399,7 @@ function KalkulatorZysku({ materials, stock, tx, kupMonth, kupTot, month }) {
                 React.createElement("input", { type: "number", value: extraCost, onChange: e => { setExtraCost(e.target.value); save(rows, e.target.value); }, placeholder: "0", style: { flex: 1, padding: "12px 14px", borderRadius: 11, border: "1px solid var(--line2)", background: "var(--surface2)", color: "var(--red)", fontSize: 18, fontFamily: "var(--mono)", fontWeight: 800, outline: "none", boxSizing: "border-box" } }),
                 React.createElement("span", { style: { fontSize: 14, color: "var(--muted)", fontWeight: 600 } }, "z\u0142"))),
         React.createElement(Card, { style: { marginTop: 14, background: "var(--surface2)" } },
-            React.createElement("div", { style: { fontWeight: 700, fontSize: 15, marginBottom: 12 } }, "\uD83D\uDCCA Kalkulacja ko\u0144cowa"),
+            React.createElement("div", { style: { fontWeight: 700, fontSize: 15, marginBottom: 12 } }, "Kalkulacja ko\u0144cowa"),
             [
                 ["Przychód ze sprzedaży", fmt(totRevenue), "var(--green)"],
                 ["− Koszt zakupu złomu", "−" + fmt(totCost), "var(--copper)"],
@@ -4501,7 +4502,7 @@ function RentownoscMaterialow({ tx, materials, stock, month }) {
         best && best.zyskObrot > 0 && (React.createElement(Card, { style: { background: "rgba(21,163,74,.07)", border: "1px solid rgba(21,163,74,.25)", marginBottom: 10 } },
             React.createElement("div", { style: { fontSize: 14.5, lineHeight: 1.6 } },
                 React.createElement("b", { style: { color: "var(--green)" } },
-                    "\uD83C\uDFC6 Tw\u00F3j ko\u0144 poci\u0105gowy: ",
+                    "Tw\u00F3j ko\u0144 poci\u0105gowy: ",
                     best.n),
                 React.createElement("br", null),
                 React.createElement("span", { style: { color: "var(--muted)" } },
@@ -4523,7 +4524,7 @@ function RentownoscMaterialow({ tx, materials, stock, month }) {
                     fmt0(najslabszaRotacja.kapital),
                     " przy s\u0142abym obrocie. Rozwa\u017C obni\u017Ck\u0119 ceny sprzeda\u017Cy, by szybciej go up\u0142ynni\u0107 i odzyska\u0107 got\u00F3wk\u0119.")))),
         React.createElement("div", { style: sectionTitle }, "Ranking materia\u0142\u00F3w"),
-        React.createElement("div", { style: { display: "flex", gap: 6, overflowX: "auto", paddingBottom: 6, marginBottom: 4 } }, [["zysk", "💰 Zysk"], ["marza", "📊 Marża"], ["miejsce", "📦 Zł/m³ placu"], ["kapital", "🔒 Kapitał"]].map(([id, lbl]) => (React.createElement("button", { key: id, onClick: () => setSortBy(id), style: { flexShrink: 0, padding: "7px 12px", borderRadius: 10, fontSize: 13.5, fontWeight: 700, cursor: "pointer", border: sortBy === id ? "1.5px solid var(--copper)" : "1px solid var(--line2)", background: sortBy === id ? "rgba(16,185,129,.1)" : "var(--surface2)", color: sortBy === id ? "var(--copper)" : "var(--muted)" } }, lbl)))),
+        React.createElement("div", { style: { display: "flex", gap: 6, overflowX: "auto", paddingBottom: 6, marginBottom: 4 } }, [["zysk", "Zysk"], ["marza", "Marża"], ["miejsce", "Zł/m³ placu"], ["kapital", "Kapitał"]].map(([id, lbl]) => (React.createElement("button", { key: id, onClick: () => setSortBy(id), style: { flexShrink: 0, padding: "7px 12px", borderRadius: 10, fontSize: 13.5, fontWeight: 700, cursor: "pointer", border: sortBy === id ? "1.5px solid var(--copper)" : "1px solid var(--line2)", background: sortBy === id ? "rgba(16,185,129,.1)" : "var(--surface2)", color: sortBy === id ? "var(--copper)" : "var(--muted)" } }, lbl)))),
         sorted.map((m, i) => {
             const val = SORT_VAL(m);
             const pct = maxVal > 0 ? Math.max(2, (val / maxVal) * 100) : 0;
@@ -4551,18 +4552,18 @@ function RentownoscMaterialow({ tx, materials, stock, month }) {
                         fmt0(m.kapital)))));
         }),
         React.createElement(Card, { style: { marginTop: 6, background: "var(--surface2)" } },
-            React.createElement("div", { style: { fontWeight: 700, fontSize: 14.5, marginBottom: 8 } }, "\uD83C\uDFAF Jak czyta\u0107 rentowno\u015B\u0107"),
+            React.createElement("div", { style: { fontWeight: 700, fontSize: 14.5, marginBottom: 8 } }, "Jak czyta\u0107 rentowno\u015B\u0107"),
             React.createElement("div", { style: { fontSize: 13.5, color: "var(--muted)", lineHeight: 1.7 } },
-                React.createElement("b", { style: { color: "var(--text)" } }, "\uD83D\uDCB0 Zysk z obrotu"),
+                React.createElement("b", { style: { color: "var(--text)" } }, "Zysk z obrotu"),
                 " \u2014 ile realnie zarobi\u0142e\u015B na materiale w tym miesi\u0105cu.",
                 React.createElement("br", null),
-                React.createElement("b", { style: { color: "var(--text)" } }, "\uD83D\uDCCA Mar\u017Ca"),
+                React.createElement("b", { style: { color: "var(--text)" } }, "Mar\u017Ca"),
                 " \u2014 procentowy zarobek na kg (wysoki = op\u0142acalny na jednostk\u0119).",
                 React.createElement("br", null),
-                React.createElement("b", { style: { color: "var(--text)" } }, "\uD83D\uDCE6 Z\u0142/m\u00B3 placu"),
+                React.createElement("b", { style: { color: "var(--text)" } }, "Z\u0142/m\u00B3 placu"),
                 " \u2014 ile zysku daje materia\u0142 na zajmowane miejsce. Stal jest ci\u0119\u017Cka ale zajmuje du\u017Co \u2014 mied\u017A odwrotnie.",
                 React.createElement("br", null),
-                React.createElement("b", { style: { color: "var(--text)" } }, "\uD83D\uDD12 Kapita\u0142"),
+                React.createElement("b", { style: { color: "var(--text)" } }, "Kapita\u0142"),
                 " \u2014 ile got\u00F3wki masz zamro\u017Cone w zapasie. Wysoki kapita\u0142 + niski obr\u00F3t = pieni\u0105dze stoj\u0105.")),
         React.createElement("div", { style: { fontSize: 12.5, color: "var(--faint)", marginTop: 10, lineHeight: 1.5, textAlign: "center" } }, "Miejsce na placu szacowane z g\u0119sto\u015Bci nasypowej. Zysk liczony z transakcji miesi\u0105ca.")));
 }
@@ -4667,11 +4668,11 @@ function HistoriaZyskow({ tx, materials, kupTot, month, dispatch }) {
                     "bie\u017C\u0105cy (z transakcji)"))),
         najlepszy && najgorszy && (React.createElement("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 10 } },
             React.createElement(Card, { pad: 13, style: { background: "rgba(21,163,74,.06)", border: "1px solid rgba(21,163,74,.2)" } },
-                React.createElement("div", { style: { fontSize: 12.5, color: "var(--muted)" } }, "\uD83C\uDFC6 Najlepszy miesi\u0105c"),
+                React.createElement("div", { style: { fontSize: 12.5, color: "var(--muted)" } }, "Najlepszy miesi\u0105c"),
                 React.createElement("div", { style: { fontWeight: 700, fontSize: 14, marginTop: 3 } }, mcFull(najlepszy.mk)),
                 React.createElement("div", { style: { fontFamily: "var(--mono)", fontWeight: 800, fontSize: 16, color: "var(--green)", marginTop: 2 } }, fmt0(najlepszy.zysk))),
             React.createElement(Card, { pad: 13, style: { background: "rgba(217,119,6,.06)", border: "1px solid rgba(217,119,6,.2)" } },
-                React.createElement("div", { style: { fontSize: 12.5, color: "var(--muted)" } }, "\uD83D\uDCC9 Najs\u0142abszy miesi\u0105c"),
+                React.createElement("div", { style: { fontSize: 12.5, color: "var(--muted)" } }, "Najs\u0142abszy miesi\u0105c"),
                 React.createElement("div", { style: { fontWeight: 700, fontSize: 14, marginTop: 3 } }, mcFull(najgorszy.mk)),
                 React.createElement("div", { style: { fontFamily: "var(--mono)", fontWeight: 800, fontSize: 16, color: "var(--amber)", marginTop: 2 } }, fmt0(najgorszy.zysk))))),
         React.createElement("div", { style: { ...sectionTitle, display: "flex", justifyContent: "space-between", alignItems: "center" } },
@@ -4680,7 +4681,7 @@ function HistoriaZyskow({ tx, materials, kupTot, month, dispatch }) {
         edytuj && (React.createElement(Card, { style: { marginBottom: 10, background: "var(--surface2)" } },
             React.createElement("div", { style: { fontSize: 14, color: "var(--muted)", marginBottom: 10, lineHeight: 1.5 } }, "Uzupe\u0142nij miniony miesi\u0105c (bie\u017C\u0105cy liczy si\u0119 automatycznie z transakcji):"),
             React.createElement("label", { style: { fontSize: 13, color: "var(--muted)", fontWeight: 600, display: "block", marginBottom: 5 } }, "Miesi\u0105c"),
-            React.createElement("input", { type: "month", value: edMonth, onChange: e => setEdMonth(e.target.value), style: { ...inputStyle, colorScheme: "light", fontFamily: "var(--mono)", fontWeight: 700, marginBottom: 10 } }),
+            React.createElement("input", { type: "month", value: edMonth, onChange: e => setEdMonth(e.target.value), style: { ...inputStyle, fontFamily: "var(--mono)", fontWeight: 700, marginBottom: 10 } }),
             React.createElement("div", { style: { display: "flex", gap: 8 } },
                 React.createElement("div", { style: { flex: 1 } },
                     React.createElement("label", { style: { fontSize: 12, color: "var(--muted)", marginBottom: 4, display: "block" } }, "Przych\u00F3d"),
@@ -4709,22 +4710,22 @@ function HistoriaZyskow({ tx, materials, kupTot, month, dispatch }) {
                 React.createElement("div", { style: { fontSize: 11.5, color: "var(--faint)" } }, "zysk netto")),
             !d.biez && (React.createElement("button", { onClick: () => { const h = { ...hist }; delete h[d.mk]; save(h); }, style: { width: 28, height: 28, borderRadius: 8, border: "none", background: "transparent", color: "var(--faint)", cursor: "pointer", fontSize: 15, flexShrink: 0 } }, "\u00D7")))))),
         React.createElement("div", { style: sectionTitle }, "Sezonowo\u015B\u0107 bran\u017Cy z\u0142omowej"),
-        React.createElement(Card, { style: { background: "rgba(63,125,138,.06)", border: "1px solid rgba(63,125,138,.2)" } },
+        React.createElement(Card, { style: { background: "rgba(156,163,175,.06)", border: "1px solid rgba(156,163,175,.2)" } },
             React.createElement("div", { style: { fontSize: 14, lineHeight: 1.7, color: "var(--muted)" } },
-                React.createElement("b", { style: { color: "var(--text)" } }, "\uD83D\uDCC8 Wiosna (mar\u2013maj):"),
+                React.createElement("b", { style: { color: "var(--text)" } }, "Wiosna (mar\u2013maj):"),
                 " szczyt \u2014 porz\u0105dki, remonty, demonta\u017Ce. Najwi\u0119cej dostaw.",
                 React.createElement("br", null),
-                React.createElement("b", { style: { color: "var(--text)" } }, "\u2600\uFE0F Lato (cze\u2013sie):"),
+                React.createElement("b", { style: { color: "var(--text)" } }, "Lato (cze\u2013sie):"),
                 " stabilnie wysoko, du\u017Co prac budowlanych.",
                 React.createElement("br", null),
-                React.createElement("b", { style: { color: "var(--text)" } }, "\uD83C\uDF42 Jesie\u0144 (wrz\u2013lis):"),
+                React.createElement("b", { style: { color: "var(--text)" } }, "Jesie\u0144 (wrz\u2013lis):"),
                 " drugi szczyt \u2014 porz\u0105dki przed zim\u0105.",
                 React.createElement("br", null),
-                React.createElement("b", { style: { color: "var(--text)" } }, "\u2744\uFE0F Zima (gru\u2013lut):"),
+                React.createElement("b", { style: { color: "var(--text)" } }, "Zima (gru\u2013lut):"),
                 " spadek \u2014 mr\u00F3z ogranicza zbi\u00F3rk\u0119. Czas na remonty sprz\u0119tu i planowanie.",
                 React.createElement("br", null),
                 React.createElement("br", null),
-                React.createElement("span", { style: { color: "var(--text)" } }, "\uD83D\uDCA1 Wykorzystaj martwy sezon zimowy na inwestycje (jednorazowa amortyzacja!) i kampanie marketingowe przed wiosennym szczytem."))),
+                React.createElement("span", { style: { color: "var(--text)" } }, "Wykorzystaj martwy sezon zimowy na inwestycje (jednorazowa amortyzacja!) i kampanie marketingowe przed wiosennym szczytem."))),
         React.createElement("div", { style: { fontSize: 12.5, color: "var(--faint)", marginTop: 10, lineHeight: 1.5, textAlign: "center" } }, "Bie\u017C\u0105cy miesi\u0105c liczony z transakcji. Minione uzupe\u0142nij r\u0119cznie \u2014 dane zapisuj\u0105 si\u0119 lokalnie.")));
 }
 /* ─────────── Eksport PCC-4 (deklaracja zbiorcza) ─────────── */
@@ -4808,7 +4809,7 @@ function PCC4Export({ tx, company, month, setMonth }) {
     return (React.createElement("div", { style: { marginTop: 14 } },
         React.createElement("div", { style: { display: "flex", gap: 8, alignItems: "center", marginBottom: 14 } },
             React.createElement("label", { style: { fontSize: 14, color: "var(--muted)", fontWeight: 600 } }, "Miesi\u0105c:"),
-            React.createElement("input", { type: "month", value: month, onChange: e => setMonth(e.target.value), style: { ...inputStyle, flex: 1, colorScheme: "light", fontFamily: "var(--mono)", fontWeight: 700 } })),
+            React.createElement("input", { type: "month", value: month, onChange: e => setMonth(e.target.value), style: { ...inputStyle, flex: 1, fontFamily: "var(--mono)", fontWeight: 700 } })),
         React.createElement("div", { style: { background: "linear-gradient(135deg,rgba(16,185,129,.12),rgba(16,185,129,.02))", border: "1px solid rgba(16,185,129,.3)", borderRadius: 18, padding: "18px 16px", marginBottom: 14 } },
             React.createElement("div", { style: { fontSize: 14, color: "var(--muted)", fontWeight: 600 } },
                 "PCC do zap\u0142aty za ",
@@ -4824,7 +4825,7 @@ function PCC4Export({ tx, company, month, setMonth }) {
                 React.createElement("span", { style: { fontFamily: "var(--mono)", fontWeight: 700, fontSize: 14, color: "var(--text)" } }, termin))),
         React.createElement(Card, { style: { background: moznaPCC4.ok ? "rgba(21,163,74,.08)" : "rgba(217,119,6,.08)", border: `1px solid ${moznaPCC4.ok ? "rgba(21,163,74,.3)" : "rgba(217,119,6,.3)"}` } },
             React.createElement("div", { style: { display: "flex", alignItems: "flex-start", gap: 10 } },
-                React.createElement("span", { style: { fontSize: 22 } }, moznaPCC4.ok ? "✅" : "⚠️"),
+                React.createElement("span", { style: { fontSize: 22 } }, moznaPCC4.ok ? "" : ""),
                 React.createElement("div", null,
                     React.createElement("div", { style: { fontWeight: 700, fontSize: 14, color: moznaPCC4.ok ? "var(--green)" : "var(--amber)" } }, moznaPCC4.ok ? "Możesz złożyć PCC-4 zbiorczo" : "PCC-4 niedostępne w tym miesiącu"),
                     React.createElement("div", { style: { fontSize: 14, color: "var(--muted)", marginTop: 3, lineHeight: 1.5 } }, moznaPCC4.powod)))),
@@ -4832,7 +4833,7 @@ function PCC4Export({ tx, company, month, setMonth }) {
             React.createElement("button", { onClick: () => downloadText("PCC-4_" + month + ".txt", buildPCC4()), disabled: !podlegajace.length, style: { ...btnCopper, opacity: podlegajace.length ? 1 : .5, cursor: podlegajace.length ? "pointer" : "not-allowed", fontSize: 15 } },
                 React.createElement(FileText, { size: 16 }),
                 " Eksport TXT"),
-            React.createElement("button", { onClick: () => downloadText("PCC-4_" + month + ".csv", buildCSV()), disabled: !podlegajace.length, style: { ...btnGhost, opacity: podlegajace.length ? 1 : .5, cursor: podlegajace.length ? "pointer" : "not-allowed", borderColor: "var(--copper)", color: "var(--copper)" } }, "\uD83D\uDCCA Eksport CSV")),
+            React.createElement("button", { onClick: () => downloadText("PCC-4_" + month + ".csv", buildCSV()), disabled: !podlegajace.length, style: { ...btnGhost, opacity: podlegajace.length ? 1 : .5, cursor: podlegajace.length ? "pointer" : "not-allowed", borderColor: "var(--copper)", color: "var(--copper)" } }, "Eksport CSV")),
         React.createElement("div", { style: sectionTitle },
             "Czynno\u015Bci podlegaj\u0105ce PCC (",
             podlegajace.length,
@@ -4880,7 +4881,7 @@ function PCC4Export({ tx, company, month, setMonth }) {
                     React.createElement("div", { style: { fontSize: 12.5, color: "var(--faint)" } }, x.no)),
                 React.createElement("span", { style: { fontFamily: "var(--mono)", fontSize: 14.5, color: "var(--muted)" } }, fmt(txTotal(x))))))))),
         React.createElement(Card, { style: { marginTop: 14, background: "var(--surface2)" } },
-            React.createElement("div", { style: { fontWeight: 700, fontSize: 14.5, marginBottom: 8 } }, "\uD83D\uDCCB Zasady PCC-4 dla skupu"),
+            React.createElement("div", { style: { fontWeight: 700, fontSize: 14.5, marginBottom: 8 } }, "Zasady PCC-4 dla skupu"),
             React.createElement("div", { style: { fontSize: 13.5, color: "var(--muted)", lineHeight: 1.6 } },
                 "\u2022 PCC ",
                 React.createElement("b", { style: { color: "var(--text)" } }, "2%"),
@@ -4916,9 +4917,9 @@ function Ksiegowosc({ tx, materials, stock, company, dispatch }) {
     const [activeTab, setActiveTab] = useState("rozliczenie");
     const [grupa, setGrupa] = useState("finanse");
     const GROUPS = [
-        ["finanse", "💰 Finanse", [["rozliczenie", "Rozliczenie"], ["zysk", "Kalkulator zysku"], ["rentownosc", "Rentowność"], ["historia", "Historia"]]],
-        ["podatki", "🧾 Podatki", [["pcc4", "PCC-4"], ["kup", "Koszty KUP"]]],
-        ["wiecej", "💡 Więcej", [["optym", "Optymalizacja"], ["checklist", "Obowiązki"]]],
+        ["finanse", "Finanse", [["rozliczenie", "Rozliczenie"], ["zysk", "Kalkulator zysku"], ["rentownosc", "Rentowność"], ["historia", "Historia"]]],
+        ["podatki", "Podatki", [["pcc4", "PCC-4"], ["kup", "Koszty KUP"]]],
+        ["wiecej", "Więcej", [["optym", "Optymalizacja"], ["checklist", "Obowiązki"]]],
     ];
     const [kupItems, setKupItems] = useState(() => { try {
         const s = localStorage.getItem("sk_kup_v1");
@@ -5019,7 +5020,7 @@ function Ksiegowosc({ tx, materials, stock, company, dispatch }) {
         activeTab === "rozliczenie" && (React.createElement("div", { style: { marginTop: 14 } },
             React.createElement("div", { style: { display: "flex", gap: 8, alignItems: "center", marginBottom: 12 } },
                 React.createElement("label", { style: { fontSize: 14, color: "var(--muted)", fontWeight: 600 } }, "Miesi\u0105c:"),
-                React.createElement("input", { type: "month", value: month, onChange: (e) => setMonth(e.target.value), style: { ...inputStyle, flex: 1, colorScheme: "light", fontFamily: "var(--mono)", fontWeight: 700 } })),
+                React.createElement("input", { type: "month", value: month, onChange: (e) => setMonth(e.target.value), style: { ...inputStyle, flex: 1, fontFamily: "var(--mono)", fontWeight: 700 } })),
             React.createElement("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 12 } }, [["Wydano na skup", pln(tot), null], ["Sprzeda\u017C do huty (szac.)", pln(W.sprzedaz), null], ["Mar\u017Ca na sprzedanym", pln(W.marza), W.marza >= 0 ? "var(--green)" : "var(--red)"], ["Zysk po kosztach KUP", pln(dochod), dochod >= 0 ? "var(--green)" : "var(--red)"]].map(([l, v, col]) => (React.createElement(Card, { key: l, pad: 13 },
                 React.createElement("div", { style: { fontSize: 13, color: "var(--muted)" } }, l),
                 React.createElement("div", { style: { fontFamily: "var(--mono)", fontWeight: 800, fontSize: 19, marginTop: 4, color: col || "var(--text)" } }, v))))),
@@ -5051,7 +5052,7 @@ function Ksiegowosc({ tx, materials, stock, company, dispatch }) {
         activeTab === "checklist" && (React.createElement("div", { style: { marginTop: 14 } },
             React.createElement("div", { style: { display: "flex", gap: 8, alignItems: "center", marginBottom: 12 } },
                 React.createElement("label", { style: { fontSize: 14, color: "var(--muted)", fontWeight: 600 } }, "Miesi\u0105c:"),
-                React.createElement("input", { type: "month", value: month, onChange: (e) => setMonth(e.target.value), style: { ...inputStyle, flex: 1, colorScheme: "light", fontFamily: "var(--mono)", fontWeight: 700 } })),
+                React.createElement("input", { type: "month", value: month, onChange: (e) => setMonth(e.target.value), style: { ...inputStyle, flex: 1, fontFamily: "var(--mono)", fontWeight: 700 } })),
             React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 10, marginBottom: 12 } },
                 React.createElement("div", { style: { flex: 1, height: 6, background: "var(--surface2)", borderRadius: 9, overflow: "hidden" } },
                     React.createElement("div", { style: { height: "100%", width: (Object.values(checked).filter(Boolean).length / CHECKLIST.length * 100) + "%", background: "linear-gradient(90deg,var(--green),#10b981)", borderRadius: 9 } })),
@@ -5060,12 +5061,12 @@ function Ksiegowosc({ tx, materials, stock, company, dispatch }) {
                     "/",
                     CHECKLIST.length)),
             CHECKLIST.map((item, i) => (React.createElement("button", { key: item.id, onClick: () => toggleCheck(item.id), style: { width: "100%", display: "flex", alignItems: "flex-start", gap: 12, background: checked[item.id] ? "rgba(21,163,74,.05)" : "var(--surface)", border: `1px solid ${checked[item.id] ? "rgba(21,163,74,.3)" : "var(--line)"}`, borderRadius: 12, padding: "13px 14px", marginBottom: 8, cursor: "pointer", color: "var(--text)", textAlign: "left" } },
-                React.createElement("span", { style: { width: 22, height: 22, borderRadius: 7, flexShrink: 0, marginTop: 1, border: checked[item.id] ? "none" : "2px solid var(--copper)", background: checked[item.id] ? "var(--green)" : "transparent", display: "grid", placeItems: "center", color: "#04130a", fontSize: 14.5, fontWeight: 800 } }, checked[item.id] ? "✓" : ""),
+                React.createElement("span", { style: { width: 22, height: 22, borderRadius: 7, flexShrink: 0, marginTop: 1, border: checked[item.id] ? "none" : "2px solid var(--copper)", background: checked[item.id] ? "var(--green)" : "transparent", display: "grid", placeItems: "center", color: "#04130a", fontSize: 14.5, fontWeight: 800 } }, checked[item.id] ? "" : ""),
                 React.createElement("div", { style: { flex: 1 } },
                     React.createElement("div", { style: { fontSize: 15, fontWeight: 700, textDecoration: checked[item.id] ? "line-through" : "none", opacity: checked[item.id] ? .6 : 1 } }, item.label),
                     React.createElement("div", { style: { fontSize: 13.5, color: "var(--muted)", marginTop: 3, lineHeight: 1.45 } }, item.help))))),
             React.createElement("div", { style: { marginTop: 10, padding: "12px 14px", background: "rgba(16,185,129,.07)", borderRadius: 13, border: "1px solid rgba(16,185,129,.2)" } },
-                React.createElement("div", { style: { fontWeight: 700, fontSize: 14.5, marginBottom: 6 } }, "\uD83D\uDCCB Co musi by\u0107 rozliczone ka\u017Cdego miesi\u0105ca"),
+                React.createElement("div", { style: { fontWeight: 700, fontSize: 14.5, marginBottom: 6 } }, "Co musi by\u0107 rozliczone ka\u017Cdego miesi\u0105ca"),
                 [["1-7", "PCC-4 złożony za poprzedni miesiąc"], ["do 15", "ZUS społeczny zapłacony"], ["do 20", "ZUS zdrowotny + zaliczka PIT"], ["do 25", "JPK_V7 wysłany + VAT zapłacony"], ["cały miesiąc", "KPiR uzupełniana na bieżąco, FPO/KPO skompletowane"]].map(([k, v]) => (React.createElement("div", { key: k, style: { display: "flex", gap: 10, padding: "6px 0", borderTop: "1px solid var(--line)" } },
                     React.createElement("span", { style: { fontWeight: 800, fontSize: 12.5, color: "var(--copper)", minWidth: 70, flexShrink: 0 } },
                         "Do ",
@@ -5081,7 +5082,7 @@ function Ksiegowosc({ tx, materials, stock, company, dispatch }) {
                         "\u0141\u0105cznie: ",
                         pln(kupTot))),
                 React.createElement("div", { style: { display: "flex", gap: 8, alignItems: "center" } },
-                    React.createElement("input", { type: "month", value: month, onChange: (e) => setMonth(e.target.value), style: { ...inputStyle, width: 130, colorScheme: "light", fontFamily: "var(--mono)", fontWeight: 700, padding: "8px 10px" } }),
+                    React.createElement("input", { type: "month", value: month, onChange: (e) => setMonth(e.target.value), style: { ...inputStyle, width: 130, fontFamily: "var(--mono)", fontWeight: 700, padding: "8px 10px" } }),
                     React.createElement("button", { onClick: () => { setKupEdit({ id: null, cat: KUP_CATS[0], date: todayStr(), netto: "", vat: "0", desc: "" }); setKupOpen(true); }, style: { ...btnCopper, width: "auto", padding: "9px 14px", fontSize: 14.5 } }, "+ Dodaj"))),
             kupMonth.length === 0 ? React.createElement(Card, null,
                 React.createElement("div", { style: { color: "var(--muted)", fontSize: 15, textAlign: "center", padding: "10px 0" } }, "Brak koszt\u00F3w w tym miesi\u0105cu. Dodaj \u2191")) :
@@ -5096,8 +5097,8 @@ function Ksiegowosc({ tx, materials, stock, company, dispatch }) {
                             "\u2212",
                             pln(parseFloat(k.netto) || 0)))))),
             React.createElement("div", { style: { marginTop: 14, padding: "12px 14px", background: "rgba(16,185,129,.07)", borderRadius: 13, border: "1px solid rgba(16,185,129,.2)" } },
-                React.createElement("div", { style: { fontWeight: 700, fontSize: 14.5, marginBottom: 8 } }, "\uD83D\uDCCB Co mo\u017Cna wliczy\u0107 w KUP (koszty uzysk. przychodu)"),
-                [["✅", "Zakup złomu/metali", "Cena zakupu surowca — główny koszt"], ["✅", "Paliwo / transport", "Rachunki za paliwo, autostrady (50-100% zal. od pojazdu)"], ["✅", "Najem placu / hali", "Czynsz za teren skupu, magazyn"], ["✅", "ZUS społeczny własny", "Składki ZUS (nie zdrowotna od 2022)"], ["✅", "Leasing samochodu", "Raty leasingu: 100% dla N1, ograniczone dla osobowego"], ["✅", "Waga / sprzęt", "Amortyzacja lub jednorazowa (do 50 tys. EUR/rok)"], ["✅", "PCC zapłacone", "2% PCC od FPO = koszt podatkowy! Wiele skupów nie wie"], ["✅", "Księgowość / SkupOS", "Opłaty za programy i usługi ksiegowe = 100% KUP"], ["✅", "Telefon / internet", "Część służbowa (50-100%)"], ["❌", "Kary i mandaty", "Nigdy nie są kosztem"], ["❌", "Wydatki prywatne", "Zakupy niezwiązane z działalnością"],].map(([ic, k, v]) => (React.createElement("div", { key: k, style: { display: "flex", gap: 10, padding: "6px 0", borderTop: "1px solid var(--line)" } },
+                React.createElement("div", { style: { fontWeight: 700, fontSize: 14.5, marginBottom: 8 } }, "Co mo\u017Cna wliczy\u0107 w KUP (koszty uzysk. przychodu)"),
+                [["", "Zakup złomu/metali", "Cena zakupu surowca — główny koszt"], ["", "Paliwo / transport", "Rachunki za paliwo, autostrady (50-100% zal. od pojazdu)"], ["", "Najem placu / hali", "Czynsz za teren skupu, magazyn"], ["", "ZUS społeczny własny", "Składki ZUS (nie zdrowotna od 2022)"], ["", "Leasing samochodu", "Raty leasingu: 100% dla N1, ograniczone dla osobowego"], ["", "Waga / sprzęt", "Amortyzacja lub jednorazowa (do 50 tys. EUR/rok)"], ["", "PCC zapłacone", "2% PCC od FPO = koszt podatkowy! Wiele skupów nie wie"], ["", "Księgowość / SkupOS", "Opłaty za programy i usługi ksiegowe = 100% KUP"], ["", "Telefon / internet", "Część służbowa (50-100%)"], ["", "Kary i mandaty", "Nigdy nie są kosztem"], ["", "Wydatki prywatne", "Zakupy niezwiązane z działalnością"],].map(([ic, k, v]) => (React.createElement("div", { key: k, style: { display: "flex", gap: 10, padding: "6px 0", borderTop: "1px solid var(--line)" } },
                     React.createElement("span", { style: { fontSize: 14, flexShrink: 0, width: 20 } }, ic),
                     React.createElement("div", null,
                         React.createElement("div", { style: { fontWeight: 700, fontSize: 14 } }, k),
@@ -5106,7 +5107,7 @@ function Ksiegowosc({ tx, materials, stock, company, dispatch }) {
                 React.createElement("label", { style: label }, "Kategoria"),
                 React.createElement("select", { value: kupEdit.cat, onChange: e => setKupEdit({ ...kupEdit, cat: e.target.value }), style: { ...inputStyle, fontWeight: 600 } }, KUP_CATS.map(c => React.createElement("option", { key: c, value: c }, c))),
                 React.createElement("label", { style: label }, "Data"),
-                React.createElement("input", { type: "date", style: { ...inputStyle, colorScheme: "light" }, value: kupEdit.date, onChange: e => setKupEdit({ ...kupEdit, date: e.target.value }) }),
+                React.createElement("input", { type: "date", style: { ...inputStyle }, value: kupEdit.date, onChange: e => setKupEdit({ ...kupEdit, date: e.target.value }) }),
                 React.createElement("label", { style: label }, "Kwota netto (z\u0142)"),
                 React.createElement("input", { type: "number", step: "0.01", style: { ...inputStyle, fontFamily: "var(--mono)", fontWeight: 700, fontSize: 20 }, value: kupEdit.netto, onChange: e => setKupEdit({ ...kupEdit, netto: e.target.value }), placeholder: "0.00" }),
                 React.createElement("label", { style: label }, "VAT (%)"),
@@ -5142,7 +5143,7 @@ function Ksiegowosc({ tx, materials, stock, company, dispatch }) {
                     "Potencja\u0142 oszcz\u0119dno\u015Bci: ",
                     o.sav)))),
             React.createElement(Card, { style: { marginTop: 6, background: "rgba(21,163,74,.07)", border: "1px solid rgba(21,163,74,.25)" } },
-                React.createElement("div", { style: { fontWeight: 700, fontSize: 14, marginBottom: 8 } }, "\uD83D\uDCB8 Ile mo\u017Cna zaoszcz\u0119dzi\u0107 realnie?"),
+                React.createElement("div", { style: { fontWeight: 700, fontSize: 14, marginBottom: 8 } }, "Ile mo\u017Cna zaoszcz\u0119dzi\u0107 realnie?"),
                 [["PCC-4 (oszczędność czasu)", "~5-10 h/miesiąc mniej administracji"], ["Samochód N1 vs osobowy", "2 000-6 000 zł/rok więcej w KUP"], ["Jednorazowa amortyzacja sprzętu", "15-30% ceny sprzętu od razu jako koszt"], ["ZUS preferencyjny (nowy przedsięb.)", "~30 000-40 000 zł przez 2,5 roku"], ["Podatek liniowy vs skala (>120k)", "Do 40 000 zł/rok przy dużych dochodach"], ["Estoński CIT (spółka)", "Nawet 30-50% niższe podatki przy reinwestowaniu"],].map(([k, v]) => (React.createElement("div", { key: k, style: { display: "flex", gap: 10, padding: "8px 0", borderTop: "1px solid var(--line)" } },
                     React.createElement("div", { style: { flex: 1 } },
                         React.createElement("div", { style: { fontWeight: 700, fontSize: 14 } }, k),
@@ -5160,33 +5161,33 @@ function KierowcaHome({ pickups, setPickups, currentUser }) {
     const nawiguj = (addr) => { if (addr)
         window.open("https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(addr), "_blank"); };
     const Karta = (p) => (React.createElement(Card, { key: p.id, style: { marginBottom: 12, padding: 0, overflow: "hidden" } },
-        p.priority === "high" && React.createElement("div", { style: { background: "var(--red)", color: "#fff", fontSize: 12.5, fontWeight: 800, padding: "5px 15px", letterSpacing: ".05em" } }, "\uD83D\uDEA8 PILNY ODBI\u00D3R"),
+        p.priority === "high" && React.createElement("div", { style: { background: "var(--red)", color: "#fff", fontSize: 12.5, fontWeight: 800, padding: "5px 15px", letterSpacing: ".05em" } }, "PILNY ODBI\u00D3R"),
         React.createElement("div", { style: { padding: 15 } },
             React.createElement("div", { style: { fontWeight: 800, fontSize: 17 } }, p.contractor || "Odbiór"),
             p.address && React.createElement("div", { style: { fontSize: 14, color: "var(--muted)", marginTop: 4, lineHeight: 1.4 } },
-                "\uD83D\uDCCD ",
+                "",
                 p.address),
             React.createElement("div", { style: { display: "flex", gap: 16, marginTop: 11, flexWrap: "wrap" } },
                 p.material && React.createElement("span", { style: { fontSize: 15, fontWeight: 600 } },
-                    "\uD83D\uDD29 ",
+                    "",
                     p.material),
                 p.qtyKg && React.createElement("span", { style: { fontSize: 15, fontWeight: 600 } },
-                    "\u2696\uFE0F ~",
+                    "~",
                     p.qtyKg,
                     " kg")),
             p.note && React.createElement("div", { style: { fontSize: 14, color: "var(--muted)", marginTop: 9, padding: "9px 11px", background: "var(--surface2)", borderRadius: 9, lineHeight: 1.45 } },
-                "\uD83D\uDCDD ",
+                "",
                 p.note),
             React.createElement("div", { style: { display: "flex", gap: 9, marginTop: 14 } },
-                p.address && React.createElement("button", { onClick: () => nawiguj(p.address), style: { flex: 1, padding: "14px", borderRadius: 12, border: "none", background: "var(--copper)", color: "#fff", fontWeight: 800, fontSize: 14.5, cursor: "pointer" } }, "\uD83E\uDDED Nawiguj"),
-                p.phone && React.createElement("a", { href: "tel:" + p.phone, style: { flex: 1, padding: "14px", borderRadius: 12, background: "var(--surface2)", color: "var(--text)", fontWeight: 800, fontSize: 14.5, textDecoration: "none", textAlign: "center" } }, "\uD83D\uDCDE Zadzwo\u0144")),
-            React.createElement("button", { onClick: () => oznacz(p), style: { width: "100%", marginTop: 9, padding: "14px", borderRadius: 12, border: "1.5px solid var(--green)", background: "rgba(21,163,74,.12)", color: "var(--green)", fontWeight: 800, fontSize: 14.5, cursor: "pointer" } }, "\u2713 Odebrane"))));
+                p.address && React.createElement("button", { onClick: () => nawiguj(p.address), style: { flex: 1, padding: "14px", borderRadius: 12, border: "none", background: "var(--copper)", color: "#fff", fontWeight: 800, fontSize: 14.5, cursor: "pointer" } }, "Nawiguj"),
+                p.phone && React.createElement("a", { href: "tel:" + p.phone, style: { flex: 1, padding: "14px", borderRadius: 12, background: "var(--surface2)", color: "var(--text)", fontWeight: 800, fontSize: 14.5, textDecoration: "none", textAlign: "center" } }, "Zadzwo\u0144")),
+            React.createElement("button", { onClick: () => oznacz(p), style: { width: "100%", marginTop: 9, padding: "14px", borderRadius: 12, border: "1.5px solid var(--green)", background: "rgba(21,163,74,.12)", color: "var(--green)", fontWeight: 800, fontSize: 14.5, cursor: "pointer" } }, "Odebrane"))));
     return (React.createElement("div", { style: { padding: "0 16px 40px" } },
         React.createElement("header", { style: { paddingTop: 26 } },
             React.createElement("div", { style: { fontSize: 14.5, color: "var(--muted)" } },
                 "Cze\u015B\u0107, ",
                 (currentUser && currentUser.name ? currentUser.name.split(" ")[0] : "Kierowco"),
-                " \uD83D\uDC4B"),
+                " "),
             React.createElement("h1", { style: { margin: "3px 0 0", fontFamily: "var(--display)", fontSize: 27, fontWeight: 800, letterSpacing: "-.02em" } }, "Twoje odbiory")),
         React.createElement("div", { style: { display: "flex", gap: 10, marginTop: 18 } },
             React.createElement(Card, { pad: 15, style: { flex: 1, textAlign: "center" } },
@@ -5196,18 +5197,18 @@ function KierowcaHome({ pickups, setPickups, currentUser }) {
                 React.createElement("div", { style: { fontFamily: "var(--mono)", fontWeight: 800, fontSize: 28, color: "var(--green)" } }, zrobioneDzis.length),
                 React.createElement("div", { style: { fontSize: 13.5, color: "var(--muted)", marginTop: 2 } }, "odebrane dzi\u015B"))),
         dzis.length > 0 && (React.createElement(React.Fragment, null,
-            React.createElement("div", { style: { ...sectionTitle, marginTop: 22 } }, "\uD83D\uDCC5 Na dzi\u015B"),
+            React.createElement("div", { style: { ...sectionTitle, marginTop: 22 } }, "Na dzi\u015B"),
             dzis.map(Karta))),
         pozniej.length > 0 && (React.createElement(React.Fragment, null,
             React.createElement("div", { style: { ...sectionTitle, marginTop: 18 } }, "Kolejne odbiory"),
             pozniej.map(Karta))),
         aktywne.length === 0 && (React.createElement(Card, { style: { textAlign: "center", padding: 44, marginTop: 18, color: "var(--muted)" } },
-            React.createElement("div", { style: { fontSize: 42, marginBottom: 10 } }, "\u2705"),
+            React.createElement("div", { style: { fontSize: 42, marginBottom: 10 } }, ""),
             React.createElement("div", { style: { fontSize: 16, fontWeight: 700, color: "var(--text)" } }, "Brak odbior\u00F3w"),
             React.createElement("div", { style: { fontSize: 15, marginTop: 4 } }, "Nie masz teraz nic do odebrania. Odpocznij!"))),
         zrobioneDzis.length > 0 && (React.createElement(React.Fragment, null,
             React.createElement("div", { style: { ...sectionTitle, marginTop: 22 } },
-                "\u2713 Odebrane dzi\u015B (",
+                "Odebrane dzi\u015B (",
                 zrobioneDzis.length,
                 ")"),
             zrobioneDzis.map((p) => (React.createElement(Card, { key: p.id, pad: 13, style: { marginBottom: 9, opacity: 0.65 } },
@@ -5347,7 +5348,7 @@ function Wywozy({ pickups, setPickups }) {
                                         "Termin ",
                                         p.due),
                                     React.createElement("span", { style: { fontFamily: "var(--mono)", fontWeight: 700, color: col(d) } }, d < 0 ? `${-d} dni po` : d === 0 ? "dziś" : `za ${d} dni`))
-                                : React.createElement("div", { style: { fontSize: 13.5, marginTop: 6, color: "var(--green)", fontWeight: 600 } }, "Zrealizowano \u2713")))));
+                                : React.createElement("div", { style: { fontSize: 13.5, marginTop: 6, color: "var(--green)", fontWeight: 600 } }, "Zrealizowano ")))));
             }),
         React.createElement(Sheet, { open: open, onClose: () => setOpen(false), title: edit && edit.id ? "Zlecenie wywozu" : "Nowe zlecenie" }, edit && (React.createElement(React.Fragment, null,
             React.createElement("label", { style: label }, "Kontrahent / klient"),
@@ -5386,7 +5387,7 @@ function Wywozy({ pickups, setPickups }) {
                     "."),
                 React.createElement("button", { onClick: () => { setEdit({ ...edit, due: suggested, manual: true }); setNeedDate(false); }, style: { marginTop: 9, padding: "8px 13px", borderRadius: 9, border: "1px solid var(--copper)", background: "rgba(16,185,129,.12)", color: "var(--copper)", fontSize: 14, fontWeight: 700, cursor: "pointer" } }, "U\u017Cyj tego terminu")),
             React.createElement("label", { style: label }, "Termin odbioru"),
-            React.createElement("input", { type: "date", style: { ...inputStyle, colorScheme: "light", borderColor: needDate ? "var(--red)" : undefined }, value: edit.due || "", onChange: (e) => { setEdit({ ...edit, due: e.target.value, manual: true }); setNeedDate(false); } }),
+            React.createElement("input", { type: "date", style: { ...inputStyle, borderColor: needDate ? "var(--red)" : undefined }, value: edit.due || "", onChange: (e) => { setEdit({ ...edit, due: e.target.value, manual: true }); setNeedDate(false); } }),
             needDate && React.createElement("div", { style: { color: "var(--red)", fontSize: 13.5, fontWeight: 600, marginTop: 6 } }, "Wybierz termin odbioru lub kliknij \u201EU\u017Cyj tego terminu\"."),
             React.createElement("label", { style: label }, "Notatka"),
             React.createElement("textarea", { rows: 2, style: { ...inputStyle, resize: "vertical", lineHeight: 1.4 }, value: edit.note, onChange: (e) => setEdit({ ...edit, note: e.target.value }), placeholder: "Szczeg\u00F3\u0142y, dojazd, kontener\u2026" }),
@@ -5394,8 +5395,8 @@ function Wywozy({ pickups, setPickups }) {
             edit.id && React.createElement("button", { style: { ...btnGhost, marginTop: 10, color: "var(--red)", borderColor: "rgba(220,38,38,.3)" }, onClick: () => { setPickups(pickups.filter((p) => p.id !== edit.id)); setOpen(false); } }, "Usu\u0144 zlecenie"))))));
 }
 /* ─────────── Podaplikacja KLIENTA ─────────── */
-const TEAL = "#3f7d8a";
-const btnTeal = { width: "100%", padding: "14px", borderRadius: 13, border: "none", cursor: "pointer", background: TEAL, color: "#fff", fontWeight: 700, fontSize: 15, fontFamily: "var(--body)", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 };
+const TEAL = "var(--copper)"; // portal klienta: ten sam akcent co aplikacja (kolory pieniędzy)
+const btnTeal = { width: "100%", minHeight: 50, padding: "14px", borderRadius: 12, border: "none", cursor: "pointer", background: TEAL, color: "var(--onAccent)", fontWeight: 700, fontSize: 15, fontFamily: "var(--body)", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 };
 const cnorm = (s) => fnorm(String(s || "")).replace(/\s+/g, "");
 function ClientApp({ materials, tx, clientProfile, setClientProfile, onExit, account, onLogout, preview, requests, setRequests, notifSeen, setNotifSeen, notifOn, onEnableNotif }) {
     const [tab, setTab] = useState("wagi");
@@ -5572,46 +5573,47 @@ Jeśli nie masz pewności, ustaw pewnosc "niska" i wybierz najbardziej prawdopod
     const NAVC = [["wagi", "Wagi", Scale], ["cennik", "Cennik", Coins], ["wycena", "Wycena", Calculator], ["alerty", "Alerty", Bell], ["zgloszenia", "Zgłoszenia", Inbox]];
     return (React.createElement("div", { className: "sk-root", style: { minHeight: "100vh", maxWidth: 480, margin: "0 auto", position: "relative", paddingBottom: 120 } },
         cToast && React.createElement(Toast, { msg: cToast.msg, onClose: () => setCToast(null) }),
-        React.createElement("div", { style: { background: `linear-gradient(135deg, ${TEAL}, #2f5f6b)`, padding: "calc(16px + env(safe-area-inset-top)) 16px 18px", color: "#fff" } },
+        React.createElement("div", { style: { background: "var(--sidebg)", padding: "calc(16px + env(safe-area-inset-top)) 16px 18px", color: "var(--text)", boxShadow: "0 1px 0 var(--line)" } },
             React.createElement("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between" } },
                 React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 10 } },
-                    React.createElement("div", { style: { width: 38, height: 38, borderRadius: 11, background: "rgba(255,255,255,.16)", display: "grid", placeItems: "center" } },
+                    React.createElement("div", { style: { width: 38, height: 38, borderRadius: 11, background: "var(--copper)", color: "var(--onAccent)", display: "grid", placeItems: "center" } },
                         React.createElement(Smartphone, { size: 20 })),
                     React.createElement("div", null,
                         React.createElement("div", { style: { fontFamily: "var(--display)", fontWeight: 800, fontSize: 18 } }, "Panel klienta"),
                         React.createElement("div", { style: { fontSize: 13, opacity: .8 } }, account ? account.name : "Twoje ważenia i ceny skupu"))),
                 React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 8 } },
-                    React.createElement("button", { onClick: () => setNotifOpen(true), style: { position: "relative", background: "rgba(255,255,255,.16)", border: "none", color: "#fff", cursor: "pointer", borderRadius: 10, padding: "8px 10px", display: "flex", alignItems: "center" } },
+                    React.createElement("button", { onClick: () => setNotifOpen(true), style: { position: "relative", background: "var(--surface2)", border: "none", color: "var(--text)", cursor: "pointer", borderRadius: 10, padding: "8px 10px", display: "flex", alignItems: "center" } },
                         React.createElement(Bell, { size: 17 }),
                         myNotifs.length > 0 && React.createElement("span", { style: { position: "absolute", top: -4, right: -4, minWidth: 17, height: 17, padding: "0 4px", borderRadius: 99, background: "var(--red)", color: "#fff", fontSize: 11.5, fontWeight: 800, display: "grid", placeItems: "center" } }, myNotifs.length)),
                     preview
-                        ? React.createElement("button", { onClick: onExit, style: { background: "rgba(255,255,255,.16)", border: "none", color: "#fff", cursor: "pointer", borderRadius: 10, padding: "8px 12px", fontSize: 14, fontWeight: 700, display: "flex", alignItems: "center", gap: 6 } },
+                        ? React.createElement("button", { onClick: onExit, style: { background: "var(--surface2)", border: "none", color: "var(--text)", cursor: "pointer", borderRadius: 10, padding: "8px 12px", fontSize: 14, fontWeight: 700, display: "flex", alignItems: "center", gap: 6 } },
                             React.createElement(ChevronLeft, { size: 15 }),
                             " Skup")
-                        : React.createElement("button", { onClick: onLogout, style: { background: "rgba(255,255,255,.16)", border: "none", color: "#fff", cursor: "pointer", borderRadius: 10, padding: "8px 12px", fontSize: 14, fontWeight: 700, display: "flex", alignItems: "center", gap: 6 } },
+                        : React.createElement("button", { onClick: onLogout, style: { background: "var(--surface2)", border: "none", color: "var(--text)", cursor: "pointer", borderRadius: 10, padding: "8px 12px", fontSize: 14, fontWeight: 700, display: "flex", alignItems: "center", gap: 6 } },
                             React.createElement(LogOut, { size: 15 }),
                             " Wyloguj"))),
-            preview && React.createElement("div", { style: { marginTop: 12, fontSize: 13, background: "rgba(255,255,255,.14)", borderRadius: 9, padding: "8px 11px", display: "inline-flex", alignItems: "center", gap: 7 } },
+            preview && React.createElement("div", { style: { marginTop: 12, fontSize: 13, background: "rgba(245,158,11,.14)", color: "var(--amber)", borderRadius: 9, padding: "8px 11px", display: "inline-flex", alignItems: "center", gap: 7 } },
                 React.createElement(AlertTriangle, { size: 14 }),
                 " Podgl\u0105d w\u0142a\u015Bciciela \u2014 tak ekran widzi klient")),
         React.createElement("div", { key: tab, style: { animation: "slideFade .34s cubic-bezier(.22,1,.36,1)", padding: "0 16px" } },
             tab === "wagi" && (React.createElement(React.Fragment, null,
-                React.createElement("div", { style: { ...sectionTitle, marginTop: 18 } }, "Twoje tablice rejestracyjne"),
+                React.createElement(ClientHero, { mine }),
+                React.createElement("div", { style: { ...sectionTitle, marginTop: 24 } }, "Twoje tablice rejestracyjne"),
                 React.createElement(Card, null,
                     React.createElement("div", { style: { display: "flex", gap: 8 } },
                         React.createElement("input", { value: plateInput, onChange: (e) => setPlateInput(e.target.value.toUpperCase()), placeholder: "np. SK 12345", style: { ...inputStyle, fontFamily: "var(--mono)", fontWeight: 700, letterSpacing: ".05em" } }),
                         React.createElement("button", { onClick: addPlate, style: { ...btnTeal, width: "auto", padding: "0 18px" } },
                             React.createElement(Plus, { size: 18 }))),
-                    plates.length > 0 ? (React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 8, marginTop: 12 } }, plates.map((p) => (React.createElement("span", { key: p, style: { display: "inline-flex", alignItems: "center", gap: 7, background: "rgba(63,125,138,.1)", border: "1px solid rgba(63,125,138,.3)", color: TEAL, borderRadius: 99, padding: "7px 8px 7px 13px", fontFamily: "var(--mono)", fontWeight: 700, fontSize: 14.5 } },
+                    plates.length > 0 ? (React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 8, marginTop: 12 } }, plates.map((p) => (React.createElement("span", { key: p, style: { display: "inline-flex", alignItems: "center", gap: 7, background: "rgba(156,163,175,.1)", border: "1px solid rgba(156,163,175,.3)", color: TEAL, borderRadius: 99, padding: "7px 8px 7px 13px", fontFamily: "var(--mono)", fontWeight: 700, fontSize: 14.5 } },
                         p,
-                        React.createElement("button", { onClick: () => removePlate(p), style: { border: "none", background: "rgba(63,125,138,.18)", cursor: "pointer", borderRadius: 99, width: 20, height: 20, display: "grid", placeItems: "center", color: TEAL } },
+                        React.createElement("button", { onClick: () => removePlate(p), style: { border: "none", background: "rgba(156,163,175,.18)", cursor: "pointer", borderRadius: 99, width: 20, height: 20, display: "grid", placeItems: "center", color: TEAL } },
                             React.createElement(X, { size: 12 }))))))) : React.createElement("div", { style: { fontSize: 14, color: "var(--muted)", marginTop: 10 } },
                         "Dodaj tablic\u0119 u\u017Cyt\u0105 przy wa\u017Ceniu \u2014 system poka\u017Ce Twoje wagi (w demie: ",
                         React.createElement("b", null, "SK 12345"),
                         ").")),
                 latest && (React.createElement(React.Fragment, null,
                     React.createElement("div", { style: sectionTitle }, "Ostatnie wa\u017Cenie"),
-                    React.createElement(Card, { style: { border: `1.5px solid ${TEAL}`, background: "linear-gradient(135deg,rgba(63,125,138,.08),rgba(63,125,138,.01))" } },
+                    React.createElement(Card, { style: { border: `1.5px solid ${TEAL}`, background: "linear-gradient(135deg,rgba(156,163,175,.08),rgba(156,163,175,.01))" } },
                         React.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 } },
                             React.createElement("span", { style: { display: "inline-flex", alignItems: "center", gap: 7, fontSize: 13.5, fontWeight: 700, color: isToday ? "var(--green)" : "var(--muted)" } },
                                 isToday && React.createElement("span", { style: { width: 8, height: 8, borderRadius: 99, background: "var(--green)", boxShadow: "0 0 0 0 rgba(21,163,74,.5)", animation: "pulse 1.6s infinite" } }),
@@ -5670,14 +5672,14 @@ Jeśli nie masz pewności, ustaw pewnosc "niska" i wybierz najbardziej prawdopod
                 React.createElement("div", { style: { ...sectionTitle, marginTop: 18 } }, "Kalkulator wyceny"),
                 React.createElement(Card, null,
                     React.createElement("label", { style: label }, "Materia\u0142"),
-                    React.createElement("select", { value: cMat, onChange: (e) => setCMat(e.target.value), style: { ...inputStyle, colorScheme: "light" } }, materials.map((m) => React.createElement("option", { key: m.id, value: m.id },
+                    React.createElement("select", { value: cMat, onChange: (e) => setCMat(e.target.value), style: { ...inputStyle } }, materials.map((m) => React.createElement("option", { key: m.id, value: m.id },
                         m.n,
                         " (",
                         C[m.g].code,
                         ")"))),
                     React.createElement("label", { style: label }, "Masa (kg)"),
                     React.createElement("input", { type: "number", inputMode: "decimal", value: cW, onChange: (e) => setCW(e.target.value), placeholder: "0", style: { ...inputStyle, fontFamily: "var(--mono)", fontWeight: 700, fontSize: 18 } }),
-                    React.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 14, padding: "14px 16px", borderRadius: 13, background: "rgba(63,125,138,.08)" } },
+                    React.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 14, padding: "14px 16px", borderRadius: 13, background: "rgba(156,163,175,.08)" } },
                         React.createElement("span", { style: { fontSize: 14.5, color: "var(--muted)", fontWeight: 600 } }, "Szacowana wyp\u0142ata"),
                         React.createElement("span", { style: { fontFamily: "var(--mono)", fontWeight: 800, fontSize: 24, color: TEAL } }, pln(cEst))),
                     cm && React.createElement("div", { style: { fontSize: 13, color: "var(--faint)", marginTop: 8 } },
@@ -5731,11 +5733,11 @@ Jeśli nie masz pewności, ustaw pewnosc "niska" i wybierz najbardziej prawdopod
                                 plnShort(ai.lo),
                                 "\u2013",
                                 plnShort(ai.hi))),
-                        ai.uwaga && React.createElement("div", { style: { fontSize: 13.5, color: "var(--muted)", marginTop: 10, padding: "8px 10px", background: "rgba(63,125,138,.06)", borderRadius: 9, lineHeight: 1.45 } },
-                            "\uD83D\uDCA1 ",
+                        ai.uwaga && React.createElement("div", { style: { fontSize: 13.5, color: "var(--muted)", marginTop: 10, padding: "8px 10px", background: "rgba(156,163,175,.06)", borderRadius: 9, lineHeight: 1.45 } },
+                            "",
                             ai.uwaga),
                         React.createElement("div", { style: { fontSize: 12.5, color: "var(--faint)", marginTop: 10, lineHeight: 1.5 } },
-                            "\u2696\uFE0F Wagi nie da si\u0119 dok\u0142adnie oceni\u0107 ze zdj\u0119cia \u2014 to zgrubny szacunek. ",
+                            "Wagi nie da si\u0119 dok\u0142adnie oceni\u0107 ze zdj\u0119cia \u2014 to zgrubny szacunek. ",
                             React.createElement("b", { style: { color: "var(--muted)" } }, "Ostateczna cena po zwa\u017Ceniu w punkcie.")))),
                     React.createElement("label", { style: { ...label, marginTop: 14 } }, "Wiadomo\u015B\u0107 do skupu (opcjonalnie)"),
                     React.createElement("textarea", { value: note, onChange: (e) => setNote(e.target.value), rows: 2, placeholder: "np. Mam ok. 5 kg miedzi, kiedy mog\u0119 przyjecha\u0107?", style: { ...inputStyle, resize: "vertical", lineHeight: 1.4 } }),
@@ -5767,7 +5769,7 @@ Jeśli nie masz pewności, ustaw pewnosc "niska" i wybierz najbardziej prawdopod
                                 "\u201E",
                                 r.note,
                                 "\""))),
-                    r.reply && (React.createElement("div", { style: { marginTop: 11, padding: "11px 13px", borderRadius: 11, background: "rgba(63,125,138,.08)", border: "1px solid rgba(63,125,138,.25)" } },
+                    r.reply && (React.createElement("div", { style: { marginTop: 11, padding: "11px 13px", borderRadius: 11, background: "rgba(156,163,175,.08)", border: "1px solid rgba(156,163,175,.25)" } },
                         React.createElement("div", { style: { fontSize: 12.5, fontWeight: 700, color: TEAL, marginBottom: 3 } }, "Odpowied\u017A skupu"),
                         r.reply.price != null && React.createElement("div", { style: { fontFamily: "var(--mono)", fontWeight: 800, fontSize: 19, color: TEAL } }, pln(r.reply.price)),
                         r.reply.message && React.createElement("div", { style: { fontSize: 14.5, marginTop: 2 } }, r.reply.message))))))))),
@@ -5800,13 +5802,13 @@ function ClientAlerty({ materials, snapshot, rises, notifOn, onEnableNotif, clie
     return (React.createElement("div", { style: { marginTop: 18 } },
         React.createElement(Card, { style: { background: notifOn ? "rgba(21,163,74,.08)" : "rgba(245,181,61,.1)", border: notifOn ? "1px solid rgba(21,163,74,.3)" : "1px solid rgba(245,181,61,.35)" } },
             React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 12 } },
-                React.createElement("span", { style: { fontSize: 28 } }, notifOn ? "🔔" : "🔕"),
+                React.createElement("span", { style: { fontSize: 28 } }, notifOn ? "" : ""),
                 React.createElement("div", { style: { flex: 1 } },
                     React.createElement("div", { style: { fontWeight: 700, fontSize: 14 } }, notifOn ? "Powiadomienia włączone" : "Włącz powiadomienia"),
                     React.createElement("div", { style: { fontSize: 13.5, color: "var(--muted)", marginTop: 2, lineHeight: 1.45 } }, notifOn ? "Dostajesz alerty o wzrostach cen i promocjach na ekran blokady." : "Bądź pierwszy, gdy ceny wzrosną — zgarnij najlepszą stawkę.")),
                 !notifOn && React.createElement("button", { onClick: onEnableNotif, style: { ...btnCopper, width: "auto", padding: "10px 16px", fontSize: 14.5 } }, "W\u0142\u0105cz"))),
         React.createElement("div", { style: sectionTitle }, "Co chcesz dostawa\u0107"),
-        React.createElement(Card, { pad: 4 }, [["wzrosty", "📈 Wzrosty cen", "Gdy skup podnosi cenę materiału"], ["promocje", "🔥 Promocje", "Specjalne oferty i bonusy"]].map(([k, l, d], i) => (React.createElement("div", { key: k, style: { display: "flex", alignItems: "center", gap: 12, padding: "12px 12px", borderBottom: i === 0 ? "1px solid var(--line)" : "none" } },
+        React.createElement(Card, { pad: 4 }, [["wzrosty", "Wzrosty cen", "Gdy skup podnosi cenę materiału"], ["promocje", "Promocje", "Specjalne oferty i bonusy"]].map(([k, l, d], i) => (React.createElement("div", { key: k, style: { display: "flex", alignItems: "center", gap: 12, padding: "12px 12px", borderBottom: i === 0 ? "1px solid var(--line)" : "none" } },
             React.createElement("div", { style: { flex: 1 } },
                 React.createElement("div", { style: { fontWeight: 700, fontSize: 15 } }, l),
                 React.createElement("div", { style: { fontSize: 13, color: "var(--muted)", marginTop: 2 } }, d)),
@@ -5839,7 +5841,7 @@ function ClientAlerty({ materials, snapshot, rises, notifOn, onEnableNotif, clie
             React.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "flex-start" } },
                 React.createElement("div", { style: { flex: 1 } }, a.typ === "wzrost" ? (React.createElement(React.Fragment, null,
                     React.createElement("div", { style: { fontWeight: 700, fontSize: 15 } },
-                        "\uD83D\uDCC8 Wzrost ceny \u2014 ",
+                        "Wzrost ceny \u2014 ",
                         a.material),
                     React.createElement("div", { style: { fontSize: 14, color: "var(--green)", marginTop: 3 } },
                         "+",
@@ -5847,7 +5849,7 @@ function ClientAlerty({ materials, snapshot, rises, notifOn, onEnableNotif, clie
                         " z\u0142/kg \u2192 teraz ",
                         a.cena.toFixed(2),
                         " z\u0142/kg"))) : (React.createElement(React.Fragment, null,
-                    React.createElement("div", { style: { fontWeight: 700, fontSize: 15 } }, a.tytul || "🔥 Wiadomość od skupu"),
+                    React.createElement("div", { style: { fontWeight: 700, fontSize: 15 } }, a.tytul || "Wiadomość od skupu"),
                     React.createElement("div", { style: { fontSize: 14, color: "var(--muted)", marginTop: 3, lineHeight: 1.5 } }, a.tresc)))),
                 React.createElement("span", { style: { fontSize: 12.5, color: "var(--faint)", flexShrink: 0, marginLeft: 8 } }, fmtCzas(a.ts)))))),
         React.createElement("div", { style: { fontSize: 12.5, color: "var(--faint)", marginTop: 10, lineHeight: 1.5, textAlign: "center" } }, "Powiadomienia dzia\u0142aj\u0105 na zainstalowanej apce (ekran g\u0142\u00F3wny / PWA).")));

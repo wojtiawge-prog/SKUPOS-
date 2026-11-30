@@ -133,7 +133,7 @@ export function IntakeWizard({ materials, mm, company, onClose, commitIntake, tx
             {STEPS.map((s, i) => (
               <button key={s} onClick={() => go(i)} className="border-0 bg-transparent cursor-pointer p-0 text-left" aria-label={`Krok ${i + 1}: ${s}`}>
                 <div className="h-1.5 rounded-full overflow-hidden" style={{ background: "var(--surface3)" }}><motion.div className="h-full bg-primary" initial={false} animate={{ width: i <= step ? "100%" : stepDone[i] ? "100%" : "0%", opacity: i <= step ? 1 : 0.45 }} transition={{ type: "spring", stiffness: 300, damping: 30 }} /></div>
-                <div className="mt-1.5 text-[11.5px] font-medium truncate" style={{ color: i === step ? "var(--text)" : "var(--muted)" }}>{i + 1}. {s}</div>
+                <div className="mt-1.5 text-[11.5px] font-medium truncate" style={{ color: i === step ? "var(--text)" : "var(--muted)" }}>{s}</div>
               </button>
             ))}
           </div>
@@ -320,7 +320,7 @@ export function IntakeWizard({ materials, mm, company, onClose, commitIntake, tx
         {/* stopka: kwota + akcja */}
         <div className="px-4 pt-3" style={{ background: "var(--surface)", boxShadow: "0 -1px 0 var(--line)", paddingBottom: "max(14px, env(safe-area-inset-bottom))" }}>
           <AnimatePresence>{err && <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="flex gap-2 items-center mb-2.5 px-3 py-2.5 rounded-ctl text-[14px] font-medium" style={{ background: "rgba(239,68,68,.12)", color: "var(--red)" }}><AlertTriangle size={16} className="shrink-0" />{err}</motion.div>}</AnimatePresence>
-          <div className="flex items-center justify-between mb-2.5"><span className="text-[14px] font-medium" style={{ color: "var(--muted)" }}>Do wypłaty</span><span className="text-[24px] font-semibold tnum tracking-tight" style={{ color: "var(--text)" }}>{pln(total)}</span></div>
+          {step < 3 && <div className="flex items-center justify-between mb-2.5"><span className="text-[14px] font-medium" style={{ color: "var(--muted)" }}>Do wypłaty</span><span className="text-[24px] font-semibold tnum tracking-tight" style={{ color: "var(--text)" }}>{pln(total)}</span></div>}
           {step < 3 ? (
             <button onClick={() => go(step + 1)} className="press w-full h-14 rounded-card bg-primary text-onprimary border-0 cursor-pointer font-semibold text-[16px] flex items-center justify-center gap-2 shadow-glowGreen">{nextLabel} <ChevronRight size={19} /></button>
           ) : (
