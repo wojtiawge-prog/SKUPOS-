@@ -104,7 +104,7 @@ export function OwnerHome({ tx, dispatch, materials, mm, buyers, settings, setSe
       {/* 3 KPI */}
       <div className="mt-3 grid grid-cols-2 lg:grid-cols-3 gap-3">
         <KpiCard label="Tonaż dziś" value={T.kg} format={kgShort} trend={T.n ? pctChange(T.kg, avg("kg")) : null} trendLabel="vs średnia" spark={week.map((k) => byDay[k].kg)} icon={Scale} onClick={() => setTab("tx")} />
-        <KpiCard label={cashNow != null ? "Gotówka w kasie" : "Wypłacono gotówką"} value={cashNow != null ? cashNow : T.cash} format={zlShort} tone={cashNow != null && cashNow < 5000 ? "warn" : undefined} icon={Wallet} onClick={() => { setCashVal(cashStart != null ? String(cashStart) : ""); setCashOpen(true); }} trend={null} spark={cashNow == null ? week.map((k) => byDay[k].cash) : null} sparkColor="rgb(var(--c-muted))" />
+        <KpiCard label={cashNow != null ? "Gotówka w kasie" : "Gotówka dziś"} value={cashNow != null ? cashNow : T.cash} format={zlShort} tone={cashNow != null && cashNow < 5000 ? "warn" : undefined} icon={Wallet} onClick={() => { setCashVal(cashStart != null ? String(cashStart) : ""); setCashOpen(true); }} trend={null} spark={cashNow == null ? week.map((k) => byDay[k].cash) : null} sparkColor="rgb(var(--c-muted))" />
         <div className="col-span-2 lg:col-span-1">
           <Card className="flex flex-col gap-2 h-full">
             <div className="flex items-center justify-between"><Label>Zysk 7 dni</Label><TrendingUp {...ICON} size={18} className="text-muted" /></div>

@@ -438,19 +438,19 @@ async function przygotujKlienta(prof) {
 }
 
 /* ════════════════ UI ════════════════ */
-const BG = "#111418", SURF = "#1a1f28", SURF2 = "#1f2636", LINE = "#252d3a", LINE2 = "#2a3347";
-const TEXT = "#e8ecf0", MUTED = "#7a8797", FAINT = "#4a5568", COPPER = "#c8743f", RED = "#dc2626", GREEN = "#15a34a";
+const BG = "#0A0F0D", SURF = "#121A16", SURF2 = "#18221D", LINE = "#1E2A24", LINE2 = "#26342D";
+const TEXT = "#F5F7F6", MUTED = "#9CA3AF", FAINT = "#76808C", COPPER = "#10B981", RED = "#EF4444", GREEN = "#10B981";
 const h = React.createElement;
-const FONT = "'Plus Jakarta Sans',system-ui,-apple-system,sans-serif";
-const inp = { width: "100%", padding: "13px 14px", borderRadius: 12, border: `1px solid ${LINE2}`, background: SURF2, color: TEXT, fontSize: 15, outline: "none", boxSizing: "border-box", fontFamily: "'Plus Jakarta Sans',system-ui,sans-serif" };
+const FONT = "'Inter',system-ui,-apple-system,sans-serif";
+const inp = { width: "100%", padding: "13px 14px", borderRadius: 12, border: `1px solid ${LINE2}`, background: SURF2, color: TEXT, fontSize: 15, outline: "none", boxSizing: "border-box", fontFamily: "'Inter',system-ui,sans-serif" };
 const lbl = { fontSize: 12.5, color: MUTED, fontWeight: 600, display: "block", marginBottom: 7, marginTop: 16 };
-const btn = { width: "100%", padding: "15px", borderRadius: 14, border: "none", cursor: "pointer", background: `linear-gradient(135deg,${COPPER},#a85829)`, color: "#fff", fontWeight: 800, fontSize: 15.5, fontFamily: "'Plus Jakarta Sans',system-ui,sans-serif" };
-const btnGhost = { width: "100%", padding: "14px", borderRadius: 14, cursor: "pointer", background: "transparent", border: `1px solid ${LINE2}`, color: MUTED, fontWeight: 600, fontSize: 14, marginTop: 12, fontFamily: "'Plus Jakarta Sans',system-ui,sans-serif" };
+const btn = { width: "100%", padding: "15px", borderRadius: 14, border: "none", cursor: "pointer", background: COPPER, color: "#04140D", fontWeight: 600, fontSize: 15.5, fontFamily: "'Inter',system-ui,sans-serif" };
+const btnGhost = { width: "100%", padding: "14px", borderRadius: 14, cursor: "pointer", background: "transparent", border: `1px solid ${LINE2}`, color: MUTED, fontWeight: 600, fontSize: 14, marginTop: 12, fontFamily: "'Inter',system-ui,sans-serif" };
 function Shell({ children }) {
-    return React.createElement("div", { style: { background: BG, minHeight: "100vh", color: TEXT, fontFamily: "'Plus Jakarta Sans',system-ui,-apple-system,sans-serif", maxWidth: 440, margin: "0 auto", padding: "0 18px 40px" } }, children);
+    return React.createElement("div", { style: { background: BG, minHeight: "100vh", color: TEXT, fontFamily: "'Inter',system-ui,-apple-system,sans-serif", maxWidth: 440, margin: "0 auto", padding: "0 18px 40px" } }, children);
 }
 function Logo() {
-    return React.createElement("img", { src: "icon-192.png", alt: "SkupOS", width: 72, height: 72, style: { display: "block", margin: "0 auto", borderRadius: 20, boxShadow: "0 12px 30px rgba(200,116,63,.4)" } });
+    return React.createElement("img", { src: (typeof location !== "undefined" && /\/klient\//.test(location.pathname) ? "../" : "") + "icon-192.png", alt: "SkupOS", width: 72, height: 72, style: { display: "block", margin: "0 auto", borderRadius: 20, boxShadow: "0 12px 30px rgba(16,185,129,.35)" } });
 }
 function AuthScreen({ onDone, onSetup, onPending }) {
     const [tryb, setTryb] = useState("login");
@@ -678,14 +678,14 @@ function InviteButton({ firmaId }) {
     };
     if (!open) return null;
     let light = true; try { light = (localStorage.getItem("sk_theme") || "light") === "light"; } catch (e) { }
-    const P = light ? { bg: "#ffffff", s2: "#f4f2ee", line: "#e6e2db", text: "#16191d", mut: "#5f6670" } : { bg: SURF, s2: SURF2, line: LINE2, text: TEXT, mut: MUTED };
+    const P = light ? { bg: "#ffffff", s2: "#EAF0EC", line: "#DDE6E0", text: "#0B1410", mut: "#4B5563" } : { bg: SURF, s2: SURF2, line: LINE2, text: TEXT, mut: MUTED };
     const desk = typeof matchMedia === "function" && matchMedia("(min-width: 760px)").matches;
     const tabBtn = (k, l) => h("button", { onClick: () => setTab(k), style: { flex: 1, minHeight: 42, borderRadius: 10, border: "none", cursor: "pointer", fontFamily: FONT, fontWeight: 800, fontSize: 14, background: tab === k ? P.bg : "transparent", color: tab === k ? COPPER : P.mut, boxShadow: tab === k ? "0 1px 3px rgba(0,0,0,.12)" : "none" } }, l);
     const gBtn = Object.assign({}, btn, { fontFamily: FONT, minHeight: 50, padding: "0 16px", borderRadius: 12, fontSize: 15 });
     return h("div", { onClick: () => setOpen(false), style: { position: "fixed", inset: 0, zIndex: 120, background: "rgba(10,13,17,.55)", backdropFilter: "blur(4px)", WebkitBackdropFilter: "blur(4px)", display: "flex", alignItems: desk ? "center" : "flex-end", justifyContent: "center", padding: desk ? 24 : 0, fontFamily: FONT } },
         h("div", { onClick: (e) => e.stopPropagation(), style: { background: P.bg, color: P.text, width: "100%", maxWidth: 460, maxHeight: "90vh", overflowY: "auto", borderRadius: desk ? 20 : "22px 22px 0 0", padding: "20px 20px calc(20px + env(safe-area-inset-bottom))", border: "1px solid " + P.line, boxShadow: "0 24px 60px -20px rgba(0,0,0,.45)" } },
             h("div", { style: { display: "flex", alignItems: "center", gap: 12, marginBottom: 16 } },
-                h("div", { style: { width: 40, height: 40, borderRadius: 12, display: "grid", placeItems: "center", background: "rgba(200,116,63,.14)", color: COPPER, fontSize: 20, fontWeight: 800 } }, "+"),
+                h("div", { style: { width: 40, height: 40, borderRadius: 12, display: "grid", placeItems: "center", background: "rgba(16,185,129,.14)", color: COPPER, fontSize: 20, fontWeight: 800 } }, "+"),
                 h("div", { style: { flex: 1 } },
                     h("div", { style: { fontSize: 18, fontWeight: 800, letterSpacing: "-.01em" } }, "Zaproś do skupu"),
                     h("div", { style: { fontSize: 13, color: P.mut } }, tab === "pracownik" ? "Konto dla pracownika z wybraną rolą" : "Dostęp do Twojego cennika dla dostawcy")),
@@ -693,7 +693,7 @@ function InviteButton({ firmaId }) {
             h("div", { style: { display: "flex", gap: 4, padding: 4, borderRadius: 13, background: P.s2, marginBottom: 16 } }, tabBtn("pracownik", "Pracownik"), tabBtn("klient", "Klient")),
             tab === "pracownik" ? h(React.Fragment, null,
                 h("div", { style: { fontSize: 13, fontWeight: 700, color: P.mut, marginBottom: 8 } }, "Rola"),
-                h("div", { style: { display: "grid", gridTemplateColumns: "minmax(0,1fr) minmax(0,1fr)", gap: 8, marginBottom: 14 } }, ROLE_ZAPR.map(([k, l, d]) => h("button", { key: k, onClick: () => { setRola(k); setKod(""); }, style: { textAlign: "left", padding: "10px 12px", minHeight: 58, borderRadius: 12, cursor: "pointer", fontFamily: FONT, border: rola === k ? "2px solid " + COPPER : "1px solid " + P.line, background: rola === k ? "rgba(200,116,63,.10)" : P.s2, color: P.text } },
+                h("div", { style: { display: "grid", gridTemplateColumns: "minmax(0,1fr) minmax(0,1fr)", gap: 8, marginBottom: 14 } }, ROLE_ZAPR.map(([k, l, d]) => h("button", { key: k, onClick: () => { setRola(k); setKod(""); }, style: { textAlign: "left", padding: "10px 12px", minHeight: 58, borderRadius: 12, cursor: "pointer", fontFamily: FONT, border: rola === k ? "2px solid " + COPPER : "1px solid " + P.line, background: rola === k ? "rgba(16,185,129,.10)" : P.s2, color: P.text } },
                     h("div", { style: { fontWeight: 800, fontSize: 14, color: rola === k ? COPPER : P.text } }, l),
                     h("div", { style: { fontSize: 12.5, color: P.mut, marginTop: 2 } }, d)))),
                 kod ? h(React.Fragment, null,

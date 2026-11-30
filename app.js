@@ -887,7 +887,7 @@ export default function App() {
                     React.createElement(MobileNav, { items: mItems, canIn, onIntake: () => setIntakeOpen(true) }),
                     React.createElement(CommandPalette, { open: paletteOpen, onClose: () => setPaletteOpen(false), sections: NAV.filter((n) => !MERGED.includes(n.id) || n.id === "wyw"), tx: can("transactions") ? tx : [], materials: can("cennikView") ? materials : [], showMoney: true, onSection: (id) => setTab(id), onTx: (t) => setViewDoc(t), onClient: (name) => { setTxClientFilter(name); setTab(can("transactions") ? "tx" : "home"); }, onMaterial: () => setTab("cennik") }));
             })(),
-            (typeof window !== "undefined" && window.APP_MODE === "local") && React.createElement("button", { onClick: () => setSwitcherOpen(true), className: "sk-switcher", style: { position: "fixed", bottom: 104, left: 12, zIndex: 46, display: "flex", alignItems: "center", gap: 7, padding: "9px 13px", borderRadius: 99, border: "1px solid rgba(124,111,155,.5)", background: "rgba(124,111,155,.18)", backdropFilter: "blur(8px)", color: "#9b8fc0", fontSize: 13.5, fontWeight: 800, cursor: "pointer" } },
+            (typeof window !== "undefined" && window.APP_MODE === "local") && React.createElement("button", { onClick: () => setSwitcherOpen(true), className: "sk-switcher hidden lg:flex", style: { position: "fixed", bottom: 24, right: 24, zIndex: 46, alignItems: "center", gap: 7, padding: "9px 13px", borderRadius: 99, border: "none", background: "var(--surface2)", boxShadow: "var(--sh-lift)", color: "var(--muted)", fontSize: 13, fontWeight: 600, cursor: "pointer" } },
                 React.createElement(RefreshCw, { size: 14 }),
                 " ",
                 currentUser ? ROLE_LABEL[currentUser.role] : "Role"),
@@ -913,7 +913,7 @@ export default function App() {
                         React.createElement("div", { style: { fontSize: 14, fontWeight: 700 } }, "Panel klienta"),
                         React.createElement("div", { style: { fontSize: 13.5, color: "var(--muted)" } }, "Aplikacja dla klienta skupu (demo)")))),
             backHint && (React.createElement("div", { style: { position: "fixed", bottom: 90, left: "50%", transform: "translateX(-50%)", zIndex: 100, background: "rgba(20,24,30,.96)", color: "#fff", padding: "11px 18px", borderRadius: 99, fontSize: 14.5, fontWeight: 600, border: "1px solid var(--line2)", boxShadow: "0 8px 24px rgba(0,0,0,.45)" } }, "Naci\u015Bnij wstecz ponownie, aby wyj\u015B\u0107")),
-            moreOpen && React.createElement(KategoriePanel, { nav: moreTabs, activeTab: activeTab, onPick: setTab, onClose: () => setMoreOpen(false), isOwner, theme, setTheme, big, setBig, onLogout: logout }),
+            moreOpen && React.createElement(KategoriePanel, { nav: moreTabs, activeTab: activeTab, onPick: setTab, onClose: () => setMoreOpen(false), isOwner, theme, setTheme, big, setBig, onLogout: logout, onSwitch: (typeof window !== "undefined" && window.APP_MODE === "local") ? () => setSwitcherOpen(true) : null }),
             intakeOpen && React.createElement(IntakeWizard, { materials, mm, company, tx, onClose: () => setIntakeOpen(false), commitIntake }),
             viewDoc && React.createElement(DocOverlay, { tx: viewDoc, company: company, onClose: () => setViewDoc(null), onDelete: (id) => { setTx((p) => p.filter((t) => t.id !== id)); setViewDoc(null); } }))));
 }
@@ -924,7 +924,7 @@ const CAT_COLORS = {
     ksieg: "#818cf8", ai: "#facc15", req: "#34d399", nadzorca: "#f87171", social: "#60a5fa", konkur: "#2dd4bf",
 };
 const CAT_DESC = { tx: "Lista kwitów FPO i KPO", intel: "Marże, ceny, opłacalność", ksieg: "BDO, KPO, eksport dla księgowej", zadania: "Co do zrobienia w zespole", req: "Prośby klientów o wycenę i odbiór", kopia: "Excel, kopia danych, historia zmian", nadzorca: "Anomalie i rzeczy do sprawdzenia", ai: "Zapytaj o ceny, marże, strategię", mag: "Stan i wartość towaru", cennik: "Ceny skupu", wyw: "Odbiory i transport", mkt: "Kampanie i klienci", social: "Posty i media", konkur: "Ceny konkurencji" };
-function KategoriePanel({ nav, activeTab, onPick, onClose, isOwner, theme, setTheme, big, setBig, onLogout }) {
+function KategoriePanel({ nav, activeTab, onPick, onClose, isOwner, theme, setTheme, big, setBig, onLogout, onSwitch }) {
     useEffect(() => { const k = (e) => { if (e.key === "Escape") onClose(); }; window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, [onClose]);
     return (React.createElement("div", { onClick: onClose, className: "sk-kat-ov", style: { position: "fixed", inset: 0, zIndex: 90, background: "rgba(8,11,15,.62)", backdropFilter: "blur(10px)", WebkitBackdropFilter: "blur(10px)", display: "flex", alignItems: "flex-end", justifyContent: "center", animation: "fade .22s ease" } },
         React.createElement("div", { onClick: (e) => e.stopPropagation(), className: "sk-kat", style: { width: "100%", maxWidth: 480, maxHeight: "88vh", overflowY: "auto", overscrollBehavior: "contain", background: "var(--surface)", borderRadius: "28px 28px 0 0", border: "1px solid var(--line)", borderBottom: "none", padding: "10px 18px calc(26px + env(safe-area-inset-bottom))", boxShadow: "0 -22px 64px -22px rgba(0,0,0,.65)", animation: "sheetUp .44s cubic-bezier(.22,1,.36,1)" } },
@@ -948,6 +948,7 @@ function KategoriePanel({ nav, activeTab, onPick, onClose, isOwner, theme, setTh
                     React.createElement(ChevronRight, { size: 16, color: "var(--faint)" })));
             })),
             isOwner && typeof window !== "undefined" && window.__cloudInvite && React.createElement("button", { onClick: () => { onClose(); window.__cloudInvite(); }, style: { marginTop: 18, width: "100%", minHeight: 52, borderRadius: 14, cursor: "pointer", fontSize: 15, fontWeight: 800, border: "1.5px solid var(--copper)", background: "var(--copperSoft)", color: "var(--copper)", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 } }, React.createElement(Users, { size: 18 }), "Zaproś pracownika lub klienta"),
+            onSwitch && React.createElement("button", { onClick: () => { onClose(); onSwitch(); }, style: { marginTop: 18, width: "100%", minHeight: 52, borderRadius: 14, cursor: "pointer", fontSize: 15, fontWeight: 600, border: "none", background: "var(--surface2)", color: "var(--text)", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 } }, React.createElement(RefreshCw, { size: 17 }), "Przełącz profil (tryb testowy)"),
             onLogout && React.createElement("button", { onClick: () => { onClose(); onLogout(); }, style: { marginTop: 18, width: "100%", minHeight: 52, borderRadius: 14, cursor: "pointer", fontSize: 15, fontWeight: 800, border: "1px solid rgba(220,38,38,.35)", background: "transparent", color: "var(--red)", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 } }, React.createElement(LogOut, { size: 17 }), " Wyloguj"),
             setTheme && (React.createElement("div", { style: { marginTop: 22, paddingTop: 16, borderTop: "1px solid var(--line)", display: "grid", gap: 10 } },
                 React.createElement("div", { style: { fontSize: 13.5, fontWeight: 700, color: "var(--muted)", letterSpacing: ".06em", textTransform: "uppercase" } }, "Wygl\u0105d"),
@@ -3744,17 +3745,17 @@ function DorAnaliza({ tx, materials, akcent }) {
 }
 function dorSpecjalisci() {
     return [
-        { id: "analiza", glyf: "📊", ikona: "❖", rola: "Analiza biznesu", tagline: "Twoje liczby na żywo", akcent: "#d8a24a", powitanie: "", quick: [] },
-        { id: "prezes", glyf: "👔", ikona: "★", rola: "Prezes (CEO)", tagline: "Strategia · wzrost · pełny obraz", akcent: "#d4a23c",
+        { id: "analiza", glyf: "❖", ikona: "❖", rola: "Analiza biznesu", tagline: "Twoje liczby na żywo", akcent: "#D4A537", powitanie: "", quick: [] },
+        { id: "prezes", glyf: "★", ikona: "★", rola: "Prezes (CEO)", tagline: "Strategia · wzrost · pełny obraz", akcent: "#D4A537",
             powitanie: "Liczby nie mają ego. Ty masz — i to ono najczęściej kosztuje skup najwięcej. Pokaż, co masz, a powiem Ci, gdzie Twoje „ja wiem lepiej” zjada marżę i co zmienić najpierw.",
             quick: ["Co zrobić NAJPIERW, żeby zwiększyć zysk?", "Gdzie tracę pieniądze w tym skupie?", "Plan rozwoju skupu na najbliższy kwartał", "Jak podnieść marżę nie tracąc dostawców"] },
-        { id: "mkt", glyf: "📈", ikona: "◆", rola: "Marketing i wzrost", tagline: "Strategia · kampanie · marka skupu", akcent: "#7c6ff0",
+        { id: "mkt", glyf: "◆", ikona: "◆", rola: "Marketing i wzrost", tagline: "Strategia · kampanie · marka skupu", akcent: "#10B981",
             powitanie: "Zbudujmy Ci przewagę na rynku. Zwiększę rozpoznawalność skupu i przyciągnę więcej dostawców — od kampanii lokalnych po markę, którą klienci zapamiętają.",
             quick: ["Plan marketingowy na najbliższy miesiąc", "Jak wykorzystać martwy sezon zimowy", "Tani sposób na lokalny rozgłos", "Jak zbudować markę mojego skupu"] },
-        { id: "sales", glyf: "🎯", ikona: "▲", rola: "Pozyskiwanie klientów", tagline: "Nowi dostawcy · B2B · lojalność", akcent: "#d4814a",
+        { id: "sales", glyf: "▲", ikona: "▲", rola: "Pozyskiwanie klientów", tagline: "Nowi dostawcy · B2B · lojalność", akcent: "#10B981",
             powitanie: "Zdobądźmy Ci dostawców i zatrzymajmy obecnych. Pokażę, jak wejść w B2B (warsztaty, firmy, demontaże), jak odbić klientów konkurencji i jak zbudować lojalność.",
             quick: ["Jak pozyskać klientów B2B (warsztaty, firmy)", "Jak odbić klientów konkurencji", "Program lojalnościowy dla stałych dostawców", "Skrypt pierwszej rozmowy z klientem"] },
-        { id: "ksieg", glyf: "🧮", ikona: "●", rola: "Księgowość i podatki", tagline: "PCC · VAT · ZUS · koszty", akcent: "#2bb39a",
+        { id: "ksieg", glyf: "●", ikona: "●", rola: "Księgowość i podatki", tagline: "PCC · VAT · ZUS · koszty", akcent: "#10B981",
             powitanie: "Uporządkujmy Ci podatki i legalnie obniżmy obciążenia. Wyjaśnię PCC, VAT, ZUS i koszty uzyskania przychodu. Przy decyzjach wiążących zawsze potwierdź z księgowym.",
             quick: ["Jak legalnie obniżyć podatki", "PCC-4 — kiedy i jak rozliczać", "Czy opłaca mi się być VAT-owcem", "Jakie koszty mogę odliczyć (KUP)"] },
     ];
