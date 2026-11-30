@@ -1266,7 +1266,7 @@ function Pulpit({ tx, dispatch, mm, materials, stock, company, setCompany, openI
                 React.createElement("div", null,
                     React.createElement("div", { style: { fontSize: 13, color: "rgba(255,255,255,.82)" } }, "Warto\u015B\u0107 magazynu"),
                     React.createElement("div", { style: { fontFamily: "var(--mono)", fontWeight: 700, fontSize: 18, color: "#FFE6CF" } }, React.createElement(CountUp, { value: magValue }))))),
-        React.createElement(PriceTicker, { materials, stock }),
+        isOwner && React.createElement(PriceTicker, { materials, stock }), // ceny huty i marże — tylko właściciel
         isOwner && (() => {
             const mk = new Date().toISOString().slice(0, 7);
             const W = calcWynik(tx, dispatch, materials, (k) => k.slice(0, 7) === mk);
