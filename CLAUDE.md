@@ -1,0 +1,85 @@
+# CLAUDE.md — SkupOS (czytaj na starcie każdej sesji)
+
+Ten plik to pamięć projektu. Claude Code czyta go automatycznie. Aktualizuj go, gdy zapada ważna decyzja.
+Szczegółowy plan etapów i komendy: `ROADMAP.md`. Ten plik: kontekst, zasady, architektura.
+
+## 1. Kim jest właściciel i jak z nim pracować
+- **Wojciech (Wojtek)**, 23 l., Polak w Oosterhout (NL), pracuje na zmiany 2+2+2+4 w fabryce (Mauser). SkupOS buduje sam, sprawdza aplikację w przerwach i po pracy.
+- Pisze **zawsze po polsku**. Chce **bezwzględnej szczerości**, tonu partnera biznesowego i przyjaciela. Nie dopytuj o motywy, odpowiadaj wprost.
+- **Pracuj autonomicznie**: wszystko, przy czym on nie jest potrzebny (kod, testy, analizy, poprawki), rób sam, najlepiej gdy śpi albo pracuje. Rano ma dostać gotowe efekty i krótki raport. Sam proponuj taki tryb, jeśli on na to nie wpadnie.
+- Rano / po sesji: krótki raport „co zrobione / co dalej / jedna decyzja dla niego”. Bez recapu kroków.
+- Zmiany oszczędzające mu czas przy testach (np. proste hasła kont testowych) wprowadzaj od razu, bez pytania.
+
+## 2. Produkt i biznes
+- **SkupOS** = system dla skupów złomu w Polsce (PWA, multi-tenant). Rynek: tylko Polska na start (~600–1000 realnych skupów). Europa to etap 999.
+- Właściciel prowadził kiedyś skup z partnerką (Karolina, kasa) — zna procesy od podszewki.
+- **Pilotaż: od 22.12.2026 w 3 skupach** (jeden duży, 4 lokalizacje na Pomorzu). 2 tygodnie testu, potem płacą. Do tego 4 testerów (m.in. Karolina).
+- Cennik: 3 pakiety, główny ~600 zł/mies. (rozważa >1000 zł dla dużych skupów) + opłata wdrożeniowa. Prezentacja ma pokazywać, ile czasu i pieniędzy aplikacja oszczędza.
+- Forma firmy: skłania się do sp. z o.o., decyzja po rozmowie z księgowym.
+- Sprzedaż: wizyty, polecenia, inbound, telefony badawcze. **Telemarketing z ofertą w PL wymaga zgody (art. 398 PKE)**.
+- Cel właściciela: SkupOS na poziomie dużej firmy, lider rynku. Inwestor może dołączyć po okresie próbnym.
+
+## 3. Twarde zasady (nie łam ich)
+- **Pracownik NIGDY nie widzi cen sprzedaży (huta/odbiorca) ani marż.** Tylko właściciel. Dotyczy każdego ekranu, eksportu i wydruku.
+- **Zysk liczony per odbiorca**: skup sprzedaje do kilku odbiorców po różnych cenach, jedna cena sprzedaży przekłamuje wynik.
+- **Nic nie idzie do klientów (produkcja) bez komendy „wdrażamy”.** Wersja testowa / podgląd — OK.
+- **Sekrety nigdy w repo ani w czacie.** Klucz `service_role` nigdy w kodzie. Klucz AI tylko w Supabase → Edge Functions → Secrets.
+- **Nie dotykaj projektu Supabase „SkupOS Tata”.** SkupOS ma własną bazę SKUPOS-prod.
+- Migracje z `DROP` / kasowaniem danych tylko po „potwierdzam”.
+- Konta testowe: e-maile `@skupos.invalid` w SKUPOS-prod wolno tworzyć i trzeba je usunąć przed pilotażem. Hasło testowe `12345` (na prośbę właściciela) — tylko konta testowe, nigdy prawdziwe konto `wojtiawge@gmail.com`.
+- Każda zmiana: `npm run build` → `npm test` → commit (z paczką `skupos.bundle.js`) → podbicie `CACHE` w `sw.js` → krótkie sprawozdanie.
+
+## 4. Architektura
+- `app.js` — cała aplikacja (React 18, `React.createElement`, bez JSX, style inline + blok `CSS` na końcu pliku). ~6000 linii. Komponenty: `Pulpit` (Dziś), `Intake` (przyjęcie, FPO/KPO), `Transakcje`, `Cennik`, `Magazyn`, `Ksiegowosc` (PCC-4, BDO), `InteligencjaCen` (Wynik), `DoradcaBiznesowy` (AI), `ClientApp` (portal klienta), `KategoriePanel` (menu „Szef”), `DocOverlay` + `FpoWydruk` (dokumenty).
+- `cloud.js` — CloudGate: logowanie Supabase Auth, rejestracja firmy, synchronizacja, AI przez funkcję serwerową. Owija `App`.
+- `datalayer.js` — mapowanie danych na tabele (`window.SKUPOS_DB = "tables"`).
+- `config.js` — adres i publiczny klucz SKUPOS-prod; **tryby**: domyślnie `local` (podgląd z danymi pokazowymi, bez logowania), `?tryb=chmura` (logowanie, prawdziwa baza), `?tryb=podglad`. Zmiana trybu czyści dane `sk_*` (oprócz motywu).
+- `entry.js` → esbuild → `skupos.bundle.js` (commitowany; CI sprawdza, że jest aktualny).
+- `klient/` — portal klienta (ten sam kod, osobny manifest i ikona). Adres w `window.KLIENT_URL`.
+- `sw.js` — network-first, cache tylko offline. **Podbij `CACHE` przy każdym wdrożeniu.**
+- `supabase/` — migracje 0001–0005 (RLS per firma, role, numeracja FPO/KPO, zakaz kasowania przyjęć, ceny prywatne), funkcja `agent-ai`, testy RLS.
+- `legal/` — szkice regulaminu, polityki prywatności, umowy powierzenia (do prawnika).
+- `v2/` — podgląd nowego wyglądu (React + Tailwind + framer-motion, dane pokazowe Złom-Met Kościerzyna): https://wojtiawge-prog.github.io/SKUPOS-/v2/
+- Hosting: GitHub Pages z `main` → https://wojtiawge-prog.github.io/SKUPOS-/ . Repo jest **publiczne** (do zmiany: prywatne + Cloudflare Pages + domena skupos.pl).
+- Baza: Supabase **SKUPOS-prod**, `irwoybtcwclmdqihkkdg`, Frankfurt.
+
+### Role
+`owner` (Właściciel), `operator` (Kierownik), `pracownik`, `kierowca`, `controller`, `marketing`, `accountant`, `client`. Uprawnienia: `PERM_KEYS` / `DEFAULT_PERMS` w `app.js`, w bazie pilnuje RLS.
+
+### Pieniądze i podatki (sprawdzone audytem — nie psuj)
+- Zaokrąglanie: `r2()` z `Number.EPSILON`; wartość pozycji `lineVal(p)` zaokrąglana per pozycja; `txTotal` = suma zaokrąglonych pozycji.
+- PCC: liczone **per transakcja** (`pccOf(tx)`), próg wg `pccProg(ts)` (3000 zł od 2026-11-03, wcześniej 1000), podstawa i podatek do pełnych złotych.
+- VAT: 23% od sprzedaży − 23% od kosztu × udział firm (bez odwrotnego obciążenia od 1.11.2019).
+- Marża zawsze na bazie sprzedanego towaru (`calcWynik`): sprzedaż − koszt sprzedanego (średnia cena skupu); „kupione, a niesprzedane” osobno.
+- FPO zgodne z Dz.U. 2013 poz. 1607: wydruk A4 (2 egzemplarze) i 80 mm. Przyjęcie od osoby fizycznej wymaga źródła pochodzenia i oświadczeń.
+
+### Doradca AI
+- Prompty: `DOR_STYL`, `DOR_ROLE` (prezes, marketing, sprzedaż, księgowa), `dorPrompt()`, `askDoradca()`.
+- Klucz: proxy `sk_ai_proxy` albo klucz właściciela `sk_ai_key`; model `sk_ai_model` (domyślnie claude-sonnet-5-5). Pamięć `sk_dor_mem_v1`, wątki `sk_dor_watki_v1`, wiedza firmy `sk_dor_wiedza_v1`. Tag `[ZAPAMIĘTAJ: …]` zapisuje fakt.
+- Prezes nie przedstawia się „Jestem Twoim Prezesem” — zamiast tego lekka szpilka w ego właściciela.
+
+## 5. Komendy właściciela
+`1` sprawozdanie · `111`–`999` etapy (opis w `ROADMAP.md`) · `wdrażamy` podgląd → produkcja · `stop` zakończ krok, zapisz stan, czekaj.
+
+## 6. Wygląd (decyzja 30.11.2026)
+Właściciel zatwierdził pełny brief redesignu:
+- Premium, „za grube pieniądze”, nawyk codziennego otwierania przez **„moment pieniądza”** — w 1 sekundę najważniejsza liczba. Spokojnie, nie kasyno.
+- „Samo mięso”: 1 liczba hero + maks. 3 KPI na ekran, opisy 3–5 słów, skróty („2,4 t”, „18,2 tys. zł”), cyfry tabular-nums, szczegóły po kliknięciu (bottom sheet), zero powtórzeń, listy jako karty, trend strzałka + %.
+- **Kolory pieniędzy**: domyślnie ciemny; tło #0A0F0D, karty #121A16 / #18221D; primary szmaragd #10B981 (hover #0EA371); **złoto #D4A537 tylko na zysk netto**; czerwień #EF4444 tylko straty/błędy; bursztyn #F59E0B ostrzeżenia; tekst #F5F7F6 / #9CA3AF. Metale: miedź #B87333, mosiądz #C9A227, aluminium #A8B2BD, stal #5B6770, ołów #6E7B8B, nierdzewka #D6DCE1. Maks. 2 akcenty na ekranie, kontrast WCAG AA (słońce na placu).
+- Inter, hero 40–56 px semibold, KPI 24 px, tekst 14–16 px. Ikony lucide 20 px, stroke 1.5, bez emoji.
+- Nawigacja: desktop sidebar zwijany 240 ↔ 72 px, płynny „pill” aktywnej pozycji, tooltipy, badge; Ctrl+K; mobile dolny pasek 4 sekcje + centralny „+ Przyjęcie”; menu zależne od roli.
+- Ruch: przejścia fade + 8 px, 180–250 ms; count-up liczb hero; po zapisie przyjęcia checkmark + wibracja + karta wpada na listę; skeletony; press scale 0.98; `prefers-reduced-motion`.
+- Właściciel: pulpit = „Dzisiejszy zysk” (złoto) + tonaż + gotówka w kasie + 7 dni. Pracownik: wielki „Nowe przyjęcie” + ostatnie przyjęcia + zadania. Klient: saldo, dostawy, dokumenty.
+- Przyjęcie jako kreator krokami (Klient → Metal → Waga → Podsumowanie), duża klawiatura, przyciski ≥ 48 px, jedna ręka, rękawice.
+- Zakazy: wygląd Excela, długie formularze na jednym ekranie, ściany tekstu, > 3 KPI, neony, konfetti.
+
+## 7. Otwarte sprawy przed 22.12
+- Repo prywatne + Cloudflare Pages + domena; tryb chmury jako domyślny (`wdrażamy`).
+- Usunąć konta testowe; niespójność enumów ról; Cloudflare Worker / `agent-ai` jako proxy Doradcy.
+- Resend SMTP, Sentry, kopie zapasowe (PITR), środowisko testowe.
+- 2FA na Google, GitHub, Supabase.
+
+## 8. Testy i jakość
+- `npm test` = `tests/datalayer.test.mjs` + `tests/e2e.mjs` (Playwright, 17 sprawdzeń: menu, wszystkie ekrany Szefa bez błędów JS, brak poziomego przewijania na 390 px, FPO A4/80 mm, stały klient po tablicy, zapis przyjęcia + dziennik, CSV, kopia bez sesji, role).
+- GitHub Actions uruchamia testy na każdym pushu do `main`.
+- Po zmianach UI: zrzuty ekranów telefon (390 px) i laptop (1440 px), tryb ciemny i jasny, każda rola.
