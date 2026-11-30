@@ -122,3 +122,23 @@ export function EmptyState({ icon: Icon, title, sub, action, onAction }) {
 export const Screen = ({ children, className }) => (
   <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.22, ease: [0.2, 0.8, 0.2, 1] }} className={className}>{children}</motion.div>
 );
+
+/* Zakładki segmentowe z płynnym „pill” (zastępują stary SegBar) */
+let segN = 0;
+export function SegTabs({ items, active, onPick, className }) {
+  const idRef = useRef("seg" + ++segN);
+  if (!items || items.length < 2) return null;
+  return (
+    <div className={cn("mx-4 mt-3.5 flex gap-1 p-1 rounded-ctl bg-surface overflow-x-auto no-scrollbar", className)} role="tablist">
+      {items.map(([id, label]) => {
+        const on = active === id;
+        return (
+          <button key={id} role="tab" aria-selected={on} onClick={() => { buzz(5); onPick(id); }} className={cn("relative flex-1 min-w-max h-10 px-3 rounded-[10px] border-0 bg-transparent cursor-pointer text-[14px] font-semibold whitespace-nowrap", on ? "text-fg" : "text-muted hover:text-fg")}>
+            {on && <motion.span layoutId={idRef.current} className="absolute inset-0 rounded-[10px] bg-surface3 shadow-card" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
+            <span className="relative">{label}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
