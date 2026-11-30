@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo, useRef } from "react";
 import { createPortal } from "react-dom";
 import { MotionConfig } from "framer-motion";
 import { Sidebar, MobileNav, CommandPalette } from "./ui/shell.jsx";
-import { OwnerHome, WorkerHome } from "./ui/home.jsx";
+import { OwnerHome, WorkerHome, priceIssue } from "./ui/home.jsx";
 import { TxList } from "./ui/txlist.jsx";
 import { L } from "./ui/lib.js";
 import { Sheet as SheetV2 } from "./ui/sheet.jsx";
@@ -157,6 +157,8 @@ const calcWynik = (tx, dispatch, materials, keyOk) => {
     koszt = r2(koszt); sprzedaz = r2(sprzedaz);
     return { skup: r2(skup), masa, sprzedaz, koszt, marza: r2(sprzedaz - koszt), naMagazyn: r2(skup - koszt), sprzMasa, n: txs.length };
 };
+/* średni RZECZYWISTY koszt zakupu kg (ważony wagą ze wszystkich przyjęć); brak przyjęć → cena z cennika */
+const avgCostMap = (tx, materials) => { const a = {}; (tx || []).forEach((t) => (t.pos || []).forEach((p) => { const x = a[p.matId] || (a[p.matId] = { w: 0, v: 0 }); x.w += +p.w || 0; x.v += lineVal(p); })); const out = {}; (materials || []).forEach((m) => { const x = a[m.id]; out[m.id] = x && x.w > 0 ? x.v / x.w : (+m.buy || 0); }); return out; };
 const supplierName = (tx) => tx.kind === "FPO" ? `${tx.osoba.imie} ${tx.osoba.nazwisko}` : tx.firma.nazwa;
 const PAY = { gotowka: { label: "Gotówka", icon: Banknote }, przelew: { label: "Przelew", icon: CreditCard }, blik: { label: "BLIK", icon: Wallet } };
 /* ─────────── DANE POKAZOWE (tryb demo do sprzedaży) ─────────── */
@@ -863,8 +865,8 @@ export default function App() {
                 activeTab === "home" && currentUser?.role !== "kierowca" && React.createElement(Pulpit, { buyers, zadania, setZadania, openPalette: () => setPaletteOpen(true), tx, dispatch, mm, materials, stock, company, setCompany, openIntake: () => setIntakeOpen(true), setViewDoc, setTab, controls, setControls, settings, setSettings, reports, generateReport, currentUser, isOwner, can, onLogout: logout, openUsers: () => setUsersOpen(true), openPerms: () => setPermsOpen(true), openClient: () => setMode("client"), newReqCount, notifItems, notifCount: notifItems.length, markNotifsRead, notifOn: settings.notif, onEnableNotif: enableNotif, loadDemo, clearDemo }),
                 activeTab === "tx" && can("transactions") && React.createElement(TxList, { tx, setViewDoc, isOwner, buyers, mm, clientFilter: txClientFilter, setClientFilter: setTxClientFilter, company }),
                 activeTab === "cennik" && can("cennikView") && React.createElement(Cennik, { materials, setMaterials, canEdit: can("cennikEdit"), company, showMargin: isOwner }),
-                activeTab === "intel" && can("cennikView") && React.createElement(InteligencjaCen, { materials, setMaterials, stock }),
-                activeTab === "mag" && can("magazyn") && React.createElement(Magazyn, { materials, stock, mm, dispatch, setDispatch, buyers, setBuyers, isOwner, punkt: punktOk }),
+                activeTab === "intel" && isOwner && React.createElement(InteligencjaCen, { materials, setMaterials, stock }),
+                activeTab === "mag" && can("magazyn") && React.createElement(Magazyn, { materials, stock, mm, dispatch, setDispatch, buyers, setBuyers, isOwner, punkt: punktOk, tx }),
                 activeTab === "mkt" && can("marketing") && React.createElement(Marketing, { requests, materials, campaigns, setCampaigns, tx, company }),
                 activeTab === "wyw" && can("pickups") && React.createElement(Wywozy, { pickups, setPickups }),
                 activeTab === "ksieg" && can("accounting") && React.createElement(Ksiegowosc, { tx, dispatch, materials, stock, company }),
@@ -974,7 +976,7 @@ function KopiaDziennik({ tx, materials, stock, dispatch }) {
     const [msg, setMsg] = useState("");
     const [filter, setFilter] = useState("");
     const [restore, setRestore] = useState(null);
-    const today = new Date().toISOString().slice(0, 10);
+    const today = todayStr();
     const log = (() => { try { return JSON.parse(localStorage.getItem("sk_audit_v1") || "[]"); } catch (e) { return []; } })();
     const shown = log.filter((e) => !filter || (e.a + " " + e.d + " " + e.who).toLowerCase().includes(filter.toLowerCase())).slice(0, 300);
     const matN = (id) => ((materials || []).find((m) => m.id === id) || {}).n || id;
@@ -1227,7 +1229,7 @@ function Pulpit({ buyers, zadania, setZadania, openPalette, tx, dispatch, mm, ma
     return (React.createElement("div", { style: { padding: "0 16px" } },
         React.createElement("header", { style: { paddingTop: 24, display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12 } },
             React.createElement("div", { style: { minWidth: 0 } },
-                React.createElement("div", { style: { fontSize: 13, color: "var(--muted)" } }, (() => { const s = now().toLocaleDateString("pl-PL", { weekday: "long", day: "numeric", month: "long" }); return s.charAt(0).toUpperCase() + s.slice(1); })()),
+                React.createElement("div", { style: { fontSize: 13, color: "var(--muted)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } }, company && company.name ? React.createElement("b", { style: { color: "var(--text)", fontWeight: 600 } }, company.name) : null, company && company.name ? " \u00B7 " : "", (() => { const s = now().toLocaleDateString("pl-PL", { weekday: "long", day: "numeric", month: "long" }); return company && company.name ? s : s.charAt(0).toUpperCase() + s.slice(1); })()),
                 React.createElement("h1", { style: { margin: 0, fontSize: 26, fontWeight: 600, letterSpacing: "-.02em", lineHeight: 1.2, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } }, (() => { const hh = now().getHours(); const g = hh < 5 ? "Dobrej nocy" : hh < 12 ? "Dzie\u0144 dobry" : hh < 18 ? "Cze\u015B\u0107" : "Dobry wiecz\u00F3r"; const nm = ((currentUser && currentUser.name) || "").trim(); const fn = Object.values(ROLE_LABEL).includes(nm) ? "" : nm.split(/\s+/)[0]; return fn ? `${g}, ${fn}` : g; })())),
             React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 8 } },
                 currentUser && !isOwner && React.createElement("span", { style: { display: "inline-flex", alignItems: "center", gap: 5, background: isOwner ? "rgba(16,185,129,.12)" : "rgba(156,163,175,.12)", color: isOwner ? "var(--copper)" : "var(--muted)", borderRadius: 99, padding: "5px 10px", fontSize: 12.5, fontWeight: 700 } }, ROLE_LABEL[currentUser.role]),
@@ -2020,6 +2022,39 @@ Odpowiedz WYŁĄCZNIE czystym JSON (tablica): [{"metal":"nazwa","kierunek":"w g�
             })))));
 }
 /* ─────────── Generator grafiki cennika (Canvas → PNG) ─────────── */
+// Format 1080×1350 (4:5 — Facebook/Instagram, druk A4 bez przycinania). Cały cennik zawsze na jednej grafice:
+// przy wielu pozycjach dwie kolumny i mniejszy wiersz. Każda grupa ma ikonę metalu i własny kolor ceny.
+const POSTER_ACCENT = { FE: ["#9FB3C8", "#3E5468"], CU: ["#E8935A", "#A3541F"], AL: ["#D2DAE2", "#5E6B78"], PB: ["#9AAAC0", "#4B5B70"], ZN: ["#B4C2CF", "#56677A"], SS: ["#E9EEF2", "#5A646E"], KAB: ["#F0C043", "#9A7410"], AKU: ["#8FD19E", "#2F7A43"], EL: ["#B7A4E6", "#5F4B9A"] };
+function drawMetalIcon(ctx, g, cx, cy, s, col) {
+    ctx.save(); ctx.translate(cx, cy); ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = Math.max(2, s * 0.09); ctx.lineCap = "round"; ctx.lineJoin = "round";
+    const u = s / 2;
+    ctx.beginPath();
+    if (g === "FE") { // dwuteownik
+        ctx.rect(-u * .8, -u * .75, u * 1.6, u * .28); ctx.rect(-u * .8, u * .47, u * 1.6, u * .28); ctx.rect(-u * .14, -u * .5, u * .28, u); ctx.fill();
+    } else if (g === "CU") { // rura z przekrojem
+        ctx.ellipse(u * .45, 0, u * .32, u * .62, 0, 0, Math.PI * 2); ctx.moveTo(u * .45, -u * .62); ctx.lineTo(-u * .55, -u * .62); ctx.ellipse(-u * .55, 0, u * .32, u * .62, 0, -Math.PI / 2, Math.PI / 2, true); ctx.lineTo(u * .45, u * .62); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(u * .45, 0, u * .14, u * .3, 0, 0, Math.PI * 2); ctx.stroke();
+    } else if (g === "AL") { // puszka
+        ctx.ellipse(0, -u * .62, u * .5, u * .16, 0, 0, Math.PI * 2); ctx.moveTo(-u * .5, -u * .62); ctx.lineTo(-u * .5, u * .62); ctx.ellipse(0, u * .62, u * .5, u * .16, 0, Math.PI, 0, true); ctx.lineTo(u * .5, -u * .62); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-u * .5, -u * .15); ctx.lineTo(u * .5, -u * .15); ctx.stroke();
+    } else if (g === "KAB") { // kabel z wtyczką
+        ctx.moveTo(-u * .85, u * .55); ctx.bezierCurveTo(-u * .2, u * .9, -u * .5, -u * .3, u * .15, -u * .1); ctx.stroke();
+        ctx.beginPath(); ctx.rect(u * .1, -u * .45, u * .45, u * .6); ctx.fill(); ctx.beginPath(); ctx.moveTo(u * .55, -u * .32); ctx.lineTo(u * .85, -u * .32); ctx.moveTo(u * .55, 0); ctx.lineTo(u * .85, 0); ctx.stroke();
+    } else if (g === "PB") { // sztabka
+        ctx.moveTo(-u * .55, -u * .35); ctx.lineTo(u * .55, -u * .35); ctx.lineTo(u * .85, u * .4); ctx.lineTo(-u * .85, u * .4); ctx.closePath(); ctx.fill();
+    } else if (g === "AKU") { // akumulator
+        ctx.rect(-u * .8, -u * .45, u * 1.6, u); ctx.stroke(); ctx.beginPath(); ctx.rect(-u * .55, -u * .68, u * .3, u * .2); ctx.rect(u * .25, -u * .68, u * .3, u * .2); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(-u * .5, 0); ctx.lineTo(-u * .2, 0); ctx.moveTo(-u * .35, -u * .15); ctx.lineTo(-u * .35, u * .15); ctx.moveTo(u * .2, 0); ctx.lineTo(u * .5, 0); ctx.stroke();
+    } else if (g === "SS") { // nakrętka (sześciokąt)
+        for (let i = 0; i < 6; i++) { const t = Math.PI / 3 * i + Math.PI / 6; ctx[i ? "lineTo" : "moveTo"](Math.cos(t) * u * .82, Math.sin(t) * u * .82); } ctx.closePath(); ctx.stroke(); ctx.beginPath(); ctx.arc(0, 0, u * .32, 0, Math.PI * 2); ctx.stroke();
+    } else if (g === "ZN") { // blacha falista
+        ctx.moveTo(-u * .85, -u * .2); for (let i = 0; i <= 4; i++) ctx.quadraticCurveTo(-u * .85 + (i + .5) * u * .425, i % 2 ? u * .25 : -u * .65, -u * .85 + (i + 1) * u * .425, -u * .2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-u * .85, u * .35); ctx.lineTo(u * .85, u * .35); ctx.stroke();
+    } else { // urządzenie (płytka)
+        ctx.rect(-u * .6, -u * .6, u * 1.2, u * 1.2); ctx.stroke(); ctx.beginPath(); ctx.rect(-u * .25, -u * .25, u * .5, u * .5); ctx.fill();
+    }
+    ctx.restore();
+}
 function CennikGrafika({ materials, company, onClose }) {
     const canvasRef = React.useRef(null);
     const [motyw, setMotyw] = React.useState("dark");
@@ -2030,101 +2065,82 @@ function CennikGrafika({ materials, company, onClose }) {
         const mats = (materials || []).filter((m) => m.buy > 0);
         const byG = {};
         mats.forEach((m) => { (byG[m.g] = byG[m.g] || []).push(m); });
-        const groups = Object.keys(byG);
-        const W = 1080, pad = 72, headerH = 360, rowH = 70, ghH = 60, footerH = 250;
-        let bodyH = 0;
-        groups.forEach((g) => { bodyH += ghH + byG[g].length * rowH + 18; });
-        const H = Math.max(900, headerH + bodyH + footerH);
-        canvas.width = W;
-        canvas.height = H;
-        const ctx = canvas.getContext("2d");
+        const groups = Object.keys(C).filter((g) => byG[g]);
+        const W = 1080, H = 1350, pad = 64, top = 250, footer = 120;
         const dark = theme === "dark";
-        const bg1 = dark ? "#1b2129" : "#fbfaf8", bg2 = dark ? "#0f1318" : "#efe9e1";
-        const txt = dark ? "#e8ecf0" : "#1c1c1c", muted = dark ? "#8a97a7" : "#7a7268", copper = "#10B981";
-        const line = dark ? "rgba(255,255,255,.08)" : "rgba(0,0,0,.07)";
-        const grad = ctx.createLinearGradient(0, 0, 0, H);
-        grad.addColorStop(0, bg1);
-        grad.addColorStop(1, bg2);
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, W, H);
-        ctx.fillStyle = copper;
-        ctx.fillRect(0, 0, W, 14);
-        ctx.textAlign = "center";
-        ctx.fillStyle = muted;
-        ctx.font = "600 28px system-ui, sans-serif";
-        ctx.fillText((company && company.name ? company.name : "SKUP ZŁOMU").toUpperCase(), W / 2, 92);
-        ctx.fillStyle = copper;
-        ctx.font = "800 78px system-ui, sans-serif";
-        ctx.fillText("CENNIK SKUPU", W / 2, 182);
+        canvas.width = W; canvas.height = H;
+        const ctx = canvas.getContext("2d");
+        const F = "Inter, system-ui, -apple-system, Segoe UI, sans-serif";
+        const bg1 = dark ? "#121A16" : "#FBFAF7", bg2 = dark ? "#0A0F0D" : "#EEF1EE";
+        const txt = dark ? "#F5F7F6" : "#14181A", muted = dark ? "#9CA3AF" : "#5F6670", em = "#10B981", emD = dark ? "#10B981" : "#0B8F63";
+        const card = dark ? "rgba(255,255,255,.035)" : "rgba(255,255,255,.85)", line = dark ? "rgba(255,255,255,.07)" : "rgba(0,0,0,.07)";
+        const grad = ctx.createLinearGradient(0, 0, 0, H); grad.addColorStop(0, bg1); grad.addColorStop(1, bg2); ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = em; ctx.fillRect(0, 0, W, 10);
+        // nagłówek
+        ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+        ctx.fillStyle = muted; ctx.font = `600 26px ${F}`; ctx.fillText((company && company.name ? company.name : "SKUP ZŁOMU").toUpperCase(), W / 2, 78);
+        ctx.fillStyle = emD; ctx.font = `800 84px ${F}`; ctx.fillText("CENNIK SKUPU", W / 2, 168);
         const dt = new Date().toLocaleDateString("pl-PL", { day: "numeric", month: "long", year: "numeric" });
-        ctx.fillStyle = muted;
-        ctx.font = "500 30px system-ui, sans-serif";
-        ctx.fillText("Aktualne ceny • " + dt, W / 2, 236);
-        ctx.strokeStyle = copper;
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(pad, 288);
-        ctx.lineTo(W - pad, 288);
-        ctx.stroke();
-        ctx.fillStyle = muted;
-        ctx.font = "700 23px system-ui";
-        ctx.textAlign = "left";
-        ctx.fillText("MATERIAŁ", pad, 332);
-        ctx.textAlign = "right";
-        ctx.fillText("CENA SKUPU", W - pad, 332);
-        let y = headerH + 16;
-        ctx.textBaseline = "middle";
-        groups.forEach((g) => {
-            ctx.textAlign = "left";
-            ctx.fillStyle = C[g].color;
-            ctx.font = "800 30px system-ui";
-            ctx.fillText(C[g].label.toUpperCase(), pad, y);
-            y += ghH;
-            byG[g].forEach((m) => {
-                ctx.beginPath();
-                ctx.arc(pad + 9, y, 9, 0, Math.PI * 2);
-                ctx.fillStyle = C[g].color;
-                ctx.fill();
-                ctx.textAlign = "left";
-                ctx.fillStyle = txt;
-                ctx.font = "600 33px system-ui";
-                ctx.fillText(m.n, pad + 36, y);
-                ctx.textAlign = "right";
-                ctx.fillStyle = copper;
-                ctx.font = "800 37px ui-monospace, monospace";
-                ctx.fillText(m.buy.toFixed(2).replace(".", ",") + " zł/kg", W - pad, y);
-                ctx.strokeStyle = line;
-                ctx.lineWidth = 1;
-                ctx.beginPath();
-                ctx.moveTo(pad, y + rowH / 2 - 3);
-                ctx.lineTo(W - pad, y + rowH / 2 - 3);
-                ctx.stroke();
-                y += rowH;
+        ctx.fillStyle = muted; ctx.font = `500 27px ${F}`; ctx.fillText("Ceny za kilogram · " + dt, W / 2, 214);
+        // układ: 1 lub 2 kolumny, wysokość wiersza dobrana tak, by wszystko weszło
+        const avail = H - top - footer - 10;
+        const blockH = (list, rowH, ghH) => list.reduce((a, g) => a + ghH + byG[g].length * rowH + 14, 0);
+        let cols = 1, rowH = 64, ghH = 62;
+        const fit1 = (rh) => blockH(groups, rh, rh * 0.95) <= avail;
+        if (!fit1(52)) cols = 2;
+        let colGroups = [groups];
+        if (cols === 2) { // rozdziel grupy na 2 kolumny jak najrówniej
+            const total = mats.length + groups.length; let acc = 0, cut = groups.length;
+            for (let i = 0; i < groups.length; i++) { acc += byG[groups[i]].length + 1; if (acc >= total / 2) { cut = i + 1; break; } }
+            colGroups = [groups.slice(0, cut), groups.slice(cut)];
+        }
+        rowH = 68; while (rowH > 34 && colGroups.some((cg) => blockH(cg, rowH, rowH * 0.95) > avail)) rowH -= 2;
+        ghH = rowH * 0.95;
+        const colW = cols === 2 ? (W - pad * 2 - 28) / 2 : W - pad * 2;
+        const fs = Math.min(34, rowH * 0.5), fsP = Math.min(40, rowH * 0.58);
+        colGroups.forEach((cg, ci) => {
+            const x0 = pad + ci * (colW + 28);
+            let y = top + 6;
+            cg.forEach((g) => {
+                const acc = (POSTER_ACCENT[g] || ["#cfd6dd", "#444"])[dark ? 0 : 1];
+                const h = ghH + byG[g].length * rowH;
+                ctx.fillStyle = card; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x0, y, colW, h, 18) : ctx.rect(x0, y, colW, h); ctx.fill();
+                ctx.fillStyle = acc; ctx.fillRect(x0, y + 14, 5, h - 28);
+                // nagłówek grupy z ikoną
+                const ic = ghH * 0.7, icx = x0 + 24 + ic / 2, icy = y + ghH / 2 + 2;
+                ctx.fillStyle = dark ? "rgba(255,255,255,.06)" : "rgba(0,0,0,.05)"; ctx.beginPath(); ctx.arc(icx, icy, ic / 2 + 6, 0, Math.PI * 2); ctx.fill();
+                drawMetalIcon(ctx, g, icx, icy, ic * 0.8, acc);
+                ctx.textBaseline = "middle"; ctx.textAlign = "left"; ctx.fillStyle = acc; ctx.font = `800 ${Math.round(fs * 0.78)}px ${F}`;
+                ctx.fillText(C[g].label.toUpperCase(), icx + ic / 2 + 18, icy);
+                let ry = y + ghH;
+                byG[g].forEach((m, i) => {
+                    const cy = ry + rowH / 2;
+                    if (i > 0) { ctx.strokeStyle = line; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x0 + 24, ry); ctx.lineTo(x0 + colW - 24, ry); ctx.stroke(); }
+                    const price = m.buy.toFixed(2).replace(".", ",");
+                    ctx.font = `800 ${Math.round(fsP)}px ${F}`; const pw = ctx.measureText(price).width;
+                    ctx.font = `600 ${Math.round(fsP * 0.5)}px ${F}`; const uw = ctx.measureText(" zł").width;
+                    // nazwa (przycięta, jeśli za długa)
+                    ctx.textAlign = "left"; ctx.fillStyle = txt;
+                    let name = m.n, nfs = fs; const maxN = colW - 48 - pw - uw - 16;
+                    ctx.font = `600 ${Math.round(nfs)}px ${F}`;
+                    while (ctx.measureText(name).width > maxN && nfs > fs * 0.72) { nfs -= 1; ctx.font = `600 ${Math.round(nfs)}px ${F}`; }
+                    if (ctx.measureText(name).width > maxN) { while (ctx.measureText(name + "…").width > maxN && name.length > 4) name = name.slice(0, -1); name = name.trimEnd() + "…"; }
+                    ctx.fillText(name, x0 + 28, cy);
+                    ctx.textAlign = "right"; ctx.fillStyle = muted; ctx.font = `600 ${Math.round(fsP * 0.5)}px ${F}`; ctx.fillText(" zł", x0 + colW - 22, cy + fsP * 0.12);
+                    ctx.fillStyle = acc; ctx.font = `800 ${Math.round(fsP)}px ${F}`; ctx.fillText(price, x0 + colW - 22 - uw, cy);
+                    ry += rowH;
+                });
+                ctx.textBaseline = "alphabetic";
+                y += h + 14;
             });
-            y += 18;
         });
-        ctx.textBaseline = "alphabetic";
-        const fy = H - footerH + 60;
-        ctx.strokeStyle = copper;
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(pad, fy - 40);
-        ctx.lineTo(W - pad, fy - 40);
-        ctx.stroke();
+        // stopka
+        const fy = H - footer + 18;
+        ctx.strokeStyle = line; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(pad, fy - 10); ctx.lineTo(W - pad, fy - 10); ctx.stroke();
         ctx.textAlign = "center";
-        if (company && company.phone) {
-            ctx.fillStyle = txt;
-            ctx.font = "700 36px system-ui";
-            ctx.fillText("Tel. " + company.phone, W / 2, fy + 16);
-        }
-        if (company && company.addr) {
-            ctx.fillStyle = muted;
-            ctx.font = "500 28px system-ui";
-            ctx.fillText(company.addr, W / 2, fy + 62);
-        }
-        ctx.fillStyle = muted;
-        ctx.font = "italic 25px system-ui";
-        ctx.fillText("Ceny orientacyjne — ostateczna wycena po zważeniu w punkcie", W / 2, fy + 118);
+        const contact = [company && company.phone ? "Tel. " + company.phone : "", company && company.addr ? company.addr : ""].filter(Boolean).join("  ·  ");
+        if (contact) { ctx.fillStyle = txt; ctx.font = `700 30px ${F}`; ctx.fillText(contact, W / 2, fy + 34); }
+        ctx.fillStyle = muted; ctx.font = `italic 22px ${F}`; ctx.fillText("Ceny orientacyjne — ostateczna wycena po zważeniu w punkcie", W / 2, fy + (contact ? 76 : 50));
     }, [materials, company]);
     React.useEffect(() => { draw(motyw); }, [motyw, draw]);
     const pobierz = () => {
@@ -2148,16 +2164,15 @@ function CennikGrafika({ materials, company, onClose }) {
             React.createElement("button", { onClick: onClose, style: iconBtn },
                 React.createElement(ChevronLeft, { size: 20 })),
             React.createElement("div", { style: { flex: 1, fontFamily: "var(--display)", fontSize: 18, fontWeight: 800 } }, "Cennik \u2014 grafika")),
-        React.createElement("div", { style: { flex: 1, overflowY: "auto", padding: "16px 16px 40px" } }, !maAktywne ? (React.createElement(Card, { style: { textAlign: "center", padding: 40, color: "var(--muted)" } },
+        React.createElement("div", { style: { flex: 1, overflowY: "auto", padding: "14px 16px 24px" } }, !maAktywne ? (React.createElement(Card, { style: { textAlign: "center", padding: 40, color: "var(--muted)" } },
             React.createElement("div", { style: { fontSize: 15, fontWeight: 700 } }, "Brak cen do pokazania"),
             React.createElement("div", { style: { fontSize: 14.5, marginTop: 4 } }, "Ustaw ceny skupu w cenniku, potem wygeneruj grafik\u0119."))) : (React.createElement(React.Fragment, null,
-            React.createElement("div", { style: { display: "flex", gap: 8, marginBottom: 14 } }, [["dark", "Ciemny"], ["light", "Jasny"]].map(([k, l]) => (React.createElement("button", { key: k, onClick: () => setMotyw(k), style: { flex: 1, padding: "11px", borderRadius: 11, cursor: "pointer", fontSize: 15, fontWeight: 700, border: motyw === k ? "1.5px solid var(--copper)" : "1px solid var(--line2)", background: motyw === k ? "rgba(16,185,129,.1)" : "var(--surface)", color: motyw === k ? "var(--copper)" : "var(--muted)" } }, l)))),
-            React.createElement("div", { style: { borderRadius: 14, overflow: "hidden", border: "1px solid var(--line)", boxShadow: "0 14px 34px -12px rgba(0,0,0,.5)" } },
-                React.createElement("canvas", { ref: canvasRef, style: { width: "100%", display: "block" } })),
-            React.createElement("button", { onClick: pobierz, style: { ...btnCopper, marginTop: 16 } },
-                React.createElement(Download, { size: 18 }),
-                " Pobierz grafik\u0119 (PNG)"),
-            React.createElement("div", { style: { fontSize: 13.5, color: "var(--muted)", marginTop: 10, lineHeight: 1.5, textAlign: "center" } }, "Gotowe do druku, wywieszenia w punkcie lub wrzucenia na Facebooka / Google Moja Firma."))))));
+            React.createElement("div", { style: { display: "flex", gap: 8, marginBottom: 12, alignItems: "stretch" } },
+                [["dark", "Ciemny"], ["light", "Jasny"]].map(([k, l]) => React.createElement("button", { key: k, onClick: () => setMotyw(k), style: { flex: 1, minHeight: 46, borderRadius: 12, fontSize: 15, fontWeight: 700, cursor: "pointer", border: motyw === k ? "1.5px solid var(--copper)" : "1px solid var(--line2)", background: motyw === k ? "rgba(16,185,129,.1)" : "var(--surface)", color: motyw === k ? "var(--copper)" : "var(--muted)" } }, l)),
+                React.createElement("button", { onClick: pobierz, style: { ...btnCopper, marginTop: 0, width: "auto", flex: 1.4, minHeight: 46, padding: "0 16px" } }, React.createElement(Download, { size: 18 }), " Pobierz PNG")),
+            React.createElement("div", { style: { display: "flex", justifyContent: "center" } },
+                React.createElement("canvas", { ref: canvasRef, style: { display: "block", maxWidth: "100%", maxHeight: "calc(100dvh - 190px)", width: "auto", height: "auto", aspectRatio: "1080 / 1350", borderRadius: 14, border: "1px solid var(--line)", boxShadow: "0 14px 34px -12px rgba(0,0,0,.5)" } })),
+            React.createElement("div", { style: { fontSize: 12.5, color: "var(--faint)", marginTop: 8, textAlign: "center" } }, "Format 4:5 — do druku, wywieszenia w punkcie, na Facebooka i Google."))))));
 }
 function Cennik({ materials, setMaterials, canEdit = true, company, showMargin = true }) {
     const [q, setQ] = useState("");
@@ -2184,10 +2199,11 @@ function Cennik({ materials, setMaterials, canEdit = true, company, showMargin =
                 React.createElement("div", { style: { flex: 1 } },
                     React.createElement("label", { style: label }, "Cena sprzeda\u017Cy"),
                     React.createElement("input", { style: { ...inputStyle, fontFamily: "var(--mono)", fontWeight: 700, fontSize: 18 }, type: "number", inputMode: "decimal", value: s, onChange: (e) => setS(e.target.value) }))),
+            priceIssue(parseFloat(s), parseFloat(b)) && React.createElement("div", { style: { fontSize: 13.5, color: "var(--red)", fontWeight: 600, margin: "10px 2px 0" } }, priceIssue(parseFloat(s), parseFloat(b)) === "high" ? "Sprawdź cenę sprzedaży — jest ponad 2,5× wyższa od skupu. Taka cena nie wejdzie do zysku na pulpicie." : "Cena sprzedaży poniżej ceny skupu — na tym metalu tracisz."),
             React.createElement("div", { style: { fontSize: 14, color: "var(--muted)", margin: "12px 2px 0" } },
                 "Mar\u017Ca: ",
                 React.createElement("b", { style: { color: "var(--text)" } },
-                    b && s ? Math.round(((parseFloat(s) - parseFloat(b)) / parseFloat(b)) * 100) : 0,
+                    b && parseFloat(s) > 0 ? Math.round(((parseFloat(s) - parseFloat(b)) / parseFloat(s)) * 100) : 0,
                     "%"),
                 " \u00B7 ",
                 b && s ? pln(parseFloat(s) - parseFloat(b)) : "—",
@@ -2196,7 +2212,7 @@ function Cennik({ materials, setMaterials, canEdit = true, company, showMargin =
 }
 /* ─────────── Magazyn ─────────── */
 /* ─────────── Konsolidacja transportu do huty ─────────── */
-function KonsolidacjaTransportu({ materials, stock, isOwner = true }) {
+function KonsolidacjaTransportu({ materials, stock, isOwner = true, cost = {} }) {
     const [open, setOpen] = useState(false);
     // Parametry transportu (edytowalne, zapis lokalny)
     const [param, setParam] = useState(() => {
@@ -2225,6 +2241,7 @@ function KonsolidacjaTransportu({ materials, stock, isOwner = true }) {
     const dostepne = (materials || []).map(m => ({ ...m, st: stock?.[m.id] || 0 })).filter(m => m.st > 0);
     const totMass = dostepne.reduce((a, m) => a + m.st, 0);
     const totValue = dostepne.reduce((a, m) => a + m.st * m.sell, 0);
+    const totMarza = dostepne.filter((m) => +m.sell > 0).reduce((a, m) => a + m.st * (m.sell - (cost[m.id] != null ? cost[m.id] : m.buy)), 0); // sprzedaż − ile zapłaciłeś za towar
     // Podział: stal (FE) osobno, metale kolorowe osobno — jadą do różnych odbiorców
     const stalMats = dostepne.filter(m => m.g === "FE");
     const kolorMats = dostepne.filter(m => m.g !== "FE");
@@ -2310,7 +2327,7 @@ function KonsolidacjaTransportu({ materials, stock, isOwner = true }) {
             React.createElement(Card, { pad: 13 },
                 React.createElement("div", { style: { fontSize: 12.5, color: "var(--muted)" } }, "Koszt transportu / kg"),
                 React.createElement("div", { style: { fontFamily: "var(--mono)", fontWeight: 800, fontSize: 18, marginTop: 4 } },
-                    kosztNaKg.toFixed(3),
+                    kosztNaKg.toFixed(3).replace(".", ","),
                     " z\u0142"),
                 isOwner && React.createElement("div", { style: { fontSize: 12, color: "var(--faint)", marginTop: 2 } },
                     kosztProcent.toFixed(1),
@@ -2338,7 +2355,7 @@ function KonsolidacjaTransportu({ materials, stock, isOwner = true }) {
                 ["Wartość (ceny sprzedaży)", fmt(totValue)],
                 ["Potrzebnych kursów", kursy + (kursy === 1 ? " kurs" : " kursy")],
                 ["Łączny koszt transportu", fmt0(kosztKursu * kursy)],
-                ["Zysk po transporcie", fmt0(totValue - kosztKursu * kursy)],
+                ["Zysk po transporcie", fmt0(totMarza - kosztKursu * kursy)],
             ].filter(([l]) => isOwner || !/sprzeda|Zysk/.test(l)).map(([l, v], i, arr) => (React.createElement("div", { key: l, style: { display: "flex", justifyContent: "space-between", padding: "8px 0", borderBottom: i < arr.length - 1 ? "1px solid var(--line)" : "none", fontSize: 14.5 } },
                 React.createElement("span", { style: { color: "var(--muted)" } }, l),
                 React.createElement("span", { style: { fontFamily: "var(--mono)", fontWeight: 700, color: i === arr.length - 1 ? "var(--green)" : "var(--text)" } }, v))))),
@@ -2363,7 +2380,8 @@ function KonsolidacjaTransportu({ materials, stock, isOwner = true }) {
                 React.createElement("input", { type: "number", value: param[k], onChange: e => upd(k, e.target.value), style: { width: "100%", padding: "10px 12px", borderRadius: 10, border: "1px solid var(--line2)", background: "var(--surface2)", color: "var(--text)", fontSize: 15, fontFamily: "var(--mono)", fontWeight: 700, outline: "none", boxSizing: "border-box" } })))),
             React.createElement("div", { style: { fontSize: 13, color: "var(--faint)", lineHeight: 1.5, marginTop: 4 } }, "Parametry zapisuj\u0105 si\u0119 lokalnie. Ustaw raz pod swoje auto i tras\u0119 do huty.")))));
 }
-function Magazyn({ materials, stock, mm, dispatch, setDispatch, buyers = [], setBuyers, isOwner = true, punkt = "" }) {
+function Magazyn({ materials, stock, mm, dispatch, setDispatch, buyers = [], setBuyers, isOwner = true, punkt = "", tx = [] }) {
+    const cost = useMemo(() => avgCostMap(tx, materials), [tx, materials]);
     const [wyd, setWyd] = useState(false);
     const [wMat, setWMat] = useState("");
     const [wW, setWW] = useState("");
@@ -2373,11 +2391,14 @@ function Magazyn({ materials, stock, mm, dispatch, setDispatch, buyers = [], set
     const buyerByName = (n) => (buyers || []).find((b) => b.name.trim().toLowerCase() === String(n || "").trim().toLowerCase());
     const suggestPrice = (matId, kontr) => { const b = buyerByName(kontr); const p = b && b.prices ? b.prices[matId] : undefined; return p != null && p !== "" ? +p : ((mm[matId] || {}).sell || 0); };
     useEffect(() => { if (wyd && wMat) setWPrice(String(suggestPrice(wMat, wKontr) || "")); }, [wMat, wKontr, wyd]);
-    const rows = materials.map((m) => ({ ...m, st: stock[m.id] || 0 })).filter((m) => m.st > 0).sort((a, b) => b.st * b.buy - a.st * a.buy);
+    const rows = materials.map((m) => ({ ...m, buy: cost[m.id] != null ? cost[m.id] : m.buy, st: stock[m.id] || 0 })).filter((m) => m.st > 0).sort((a, b) => b.st * b.buy - a.st * a.buy);
+    const minus = materials.filter((m) => (stock[m.id] || 0) < -0.5);
     const totMass = rows.reduce((a, m) => a + m.st, 0);
-    const totCost = rows.reduce((a, m) => a + m.st * m.buy, 0);
-    const totSell = rows.reduce((a, m) => a + m.st * m.sell, 0);
-    const profit = totSell - totCost;
+    const totCost = r2(rows.reduce((a, m) => a + m.st * m.buy, 0));
+    const priced = rows.filter((m) => +m.sell > 0 && priceIssue(m.sell, m.buy) !== "high");
+    const totSell = r2(priced.reduce((a, m) => a + m.st * m.sell, 0));
+    const profit = r2(priced.reduce((a, m) => a + m.st * (m.sell - m.buy), 0));
+    const bezCeny = rows.length - priced.length;
     const maxV = rows.length ? rows[0].st * rows[0].buy : 1;
     const recentDisp = (dispatch || []).slice(0, 6);
     const addDispatch = () => {
@@ -2406,7 +2427,7 @@ function Magazyn({ materials, stock, mm, dispatch, setDispatch, buyers = [], set
         isOwner && buyersOpen && React.createElement(OdbiorcyPanel, { buyers, setBuyers, materials, onClose: () => setBuyersOpen(false) }),
         React.createElement("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 11, marginTop: 16 } },
             React.createElement(Card, { pad: 14 },
-                React.createElement("div", { style: { fontSize: 13.5, color: "var(--muted)" } }, "Warto\u015B\u0107 (koszt skupu)"),
+                React.createElement("div", { style: { fontSize: 13.5, color: "var(--muted)" } }, "Warto\u015B\u0107 (ile zap\u0142aci\u0142e\u015B)"),
                 React.createElement("div", { style: { fontFamily: "var(--mono)", fontWeight: 700, fontSize: 21, marginTop: 4 } }, plnShort(totCost))),
             isOwner && React.createElement(Card, { pad: 14 },
                 React.createElement("div", { style: { fontSize: 13.5, color: "var(--muted)" } }, "Potencjalny przych\u00F3d"),
@@ -2417,8 +2438,12 @@ function Magazyn({ materials, stock, mm, dispatch, setDispatch, buyers = [], set
                     React.createElement("div", { style: { width: 36, height: 36, borderRadius: 10, background: "var(--goldSoft)", display: "grid", placeItems: "center" } },
                         React.createElement(TrendingUp, { size: 18, color: "var(--gold)" })),
                     React.createElement("span", { style: { fontFamily: "var(--display)", fontWeight: 600, fontSize: 15 } }, "Potencjalny zysk")),
-                React.createElement("span", { style: { fontFamily: "var(--mono)", fontWeight: 600, fontSize: 22, color: "var(--gold)" } }, plnShort(profit)))),
-        React.createElement(KonsolidacjaTransportu, { materials: materials, stock: stock, isOwner: isOwner }),
+                React.createElement("span", { style: { fontFamily: "var(--mono)", fontWeight: 600, fontSize: 22, color: profit >= 0 ? "var(--gold)" : "var(--red)" } }, plnShort(profit))),
+            bezCeny > 0 && React.createElement("div", { style: { fontSize: 12.5, color: "var(--amber)", marginTop: 8 } }, `${bezCeny} ${bezCeny === 1 ? "materiał" : "materiały"} bez ceny sprzedaży (albo z podejrzaną ceną) — nie wliczone. Uzupełnij w Cenniku.`)),
+        minus.length > 0 && React.createElement(Card, { style: { marginTop: 11, background: "rgba(239,68,68,.08)", border: "1px solid rgba(239,68,68,.3)" } },
+            React.createElement("div", { style: { fontWeight: 600, fontSize: 14.5, color: "var(--red)" } }, "Wydano więcej, niż przyjęto"),
+            React.createElement("div", { style: { fontSize: 13.5, color: "var(--muted)", marginTop: 4, lineHeight: 1.5 } }, minus.map((m) => `${m.n}: ${kg(stock[m.id])}`).join(" · "), ". Sprawdź wydania albo dopisz brakujące przyjęcia — inaczej stan i wynik są przekłamane.")),
+        React.createElement(KonsolidacjaTransportu, { materials: materials, stock: stock, isOwner: isOwner, cost }),
         React.createElement("div", { style: sectionTitle }, "Stany wg materia\u0142u"),
         rows.map((m) => (React.createElement(Card, { key: m.id, pad: 13, style: { marginBottom: 9 } },
             React.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 } },
@@ -2471,7 +2496,8 @@ function Magazyn({ materials, stock, mm, dispatch, setDispatch, buyers = [], set
             isOwner && React.createElement("div", { style: { marginTop: 12 } },
                 React.createElement("label", { style: label }, "Cena sprzeda\u017Cy (z\u0142/kg)", buyerByName(wKontr) && buyerByName(wKontr).prices && buyerByName(wKontr).prices[wMat] != null ? React.createElement("span", { style: { color: "var(--faint)", fontWeight: 400 } }, " \u00B7 z cennika odbiorcy, mo\u017Cesz zmieni\u0107") : React.createElement("span", { style: { color: "var(--faint)", fontWeight: 400 } }, " \u00B7 z Twojego cennika, mo\u017Cesz zmieni\u0107")),
                 React.createElement("input", { style: { ...inputStyle, fontFamily: "var(--mono)", fontWeight: 700, fontSize: 18 }, type: "number", inputMode: "decimal", value: wPrice, onChange: (e) => setWPrice(e.target.value), placeholder: "0.00" }),
-                parseFloat(wW) > 0 && parseFloat(wPrice) > 0 && React.createElement("div", { style: { fontSize: 13.5, color: "var(--muted)", marginTop: 6 } }, "Przych\u00F3d z wydania: ", React.createElement("b", { style: { color: "var(--text)" } }, plnShort(parseFloat(wW) * parseFloat(wPrice))))),
+                parseFloat(wW) > 0 && parseFloat(wPrice) > 0 && React.createElement("div", { style: { fontSize: 13.5, color: "var(--muted)", marginTop: 6 } }, "Przych\u00F3d z wydania: ", React.createElement("b", { style: { color: "var(--text)" } }, plnShort(parseFloat(wW) * parseFloat(wPrice)))),
+                wMat && priceIssue(parseFloat(String(wPrice).replace(",", ".")), (cost[wMat] != null ? cost[wMat] : (mm[wMat] || {}).buy)) && React.createElement("div", { style: { fontSize: 13.5, color: "var(--red)", marginTop: 6, fontWeight: 600 } }, priceIssue(parseFloat(String(wPrice).replace(",", ".")), (cost[wMat] != null ? cost[wMat] : (mm[wMat] || {}).buy)) === "high" ? `Sprawdź cenę — płaciłeś średnio ${(cost[wMat] || 0).toFixed(2).replace(".", ",")} zł/kg. Pomyłka o rząd wielkości przekłamie wynik.` : `Sprzedajesz poniżej średniej ceny zakupu (${(cost[wMat] || 0).toFixed(2).replace(".", ",")} zł/kg) — strata.`)),
             wMat && parseFloat(wW) > 0 && (stock[wMat] || 0) - parseFloat(wW) < 0 && React.createElement("div", { style: { fontSize: 13.5, color: "var(--amber)", marginTop: 10, fontWeight: 600 } }, "Uwaga: wydanie wi\u0119ksze ni\u017C stan \u2014 magazyn zejdzie poni\u017Cej zera."),
             React.createElement("button", { style: { ...btnCopper, marginTop: 16 }, onClick: addDispatch },
                 React.createElement(Truck, { size: 18 }),
@@ -2552,9 +2578,10 @@ function OdbiorcyPanel({ buyers, setBuyers, materials, onClose }) {
             React.createElement("input", { style: inputStyle, value: b.name, onChange: (e) => rename(e.target.value) }),
             React.createElement("div", { style: { ...sectionTitle, margin: "18px 2px 8px" } }, "Ceny tego odbiorcy (z\u0142/kg)"),
             React.createElement("div", { style: { fontSize: 13, color: "var(--faint)", marginBottom: 8 } }, "Puste = podpowie Twoj\u0105 og\u00F3ln\u0105 cen\u0119 sprzeda\u017Cy z cennika."),
-            (materials || []).map((m) => React.createElement("div", { key: m.id, style: { display: "flex", alignItems: "center", gap: 10, padding: "8px 2px", borderBottom: "1px solid var(--line)" } },
-                React.createElement("span", { style: { flex: 1, fontSize: 14, fontWeight: 600 } }, m.n),
-                React.createElement("input", { style: { ...inputStyle, width: 100, marginTop: 0, fontFamily: "var(--mono)", fontWeight: 700, textAlign: "right" }, type: "number", inputMode: "decimal", value: b.prices && b.prices[m.id] != null ? b.prices[m.id] : "", placeholder: (m.sell || 0).toFixed(2), onChange: (e) => setPrice(m.id, e.target.value) }))),
+            (materials || []).map((m) => { const pv = b.prices && b.prices[m.id] != null ? +b.prices[m.id] : null; const iss = priceIssue(pv, m.buy); return React.createElement("div", { key: m.id, style: { display: "flex", alignItems: "center", gap: 10, padding: "8px 2px", borderBottom: "1px solid var(--line)" } },
+                React.createElement("span", { style: { flex: 1, fontSize: 14, fontWeight: 600, minWidth: 0 } }, m.n,
+                    React.createElement("span", { style: { display: "block", fontSize: 12, fontWeight: 500, color: iss ? "var(--red)" : "var(--faint)", marginTop: 2 } }, iss === "high" ? `Sprawdź! Skup ${(+m.buy).toFixed(2).replace(".", ",")} zł/kg — to ${Math.round(pv / m.buy)}× więcej. Nie liczę do zysku.` : iss === "low" ? `Poniżej Twojej ceny skupu (${(+m.buy).toFixed(2).replace(".", ",")}) — strata.` : `skup ${(+m.buy).toFixed(2).replace(".", ",")} zł/kg`)),
+                React.createElement("input", { style: { ...inputStyle, width: 100, marginTop: 0, fontFamily: "var(--mono)", fontWeight: 700, textAlign: "right" }, type: "number", inputMode: "decimal", value: b.prices && b.prices[m.id] != null ? b.prices[m.id] : "", placeholder: (m.sell || 0).toFixed(2), onChange: (e) => setPrice(m.id, e.target.value) })); }),
             React.createElement("button", { onClick: remove, style: { ...btnGhost, marginTop: 18, color: "var(--red)", borderColor: "rgba(220,38,38,.3)" } }, "Usu\u0144 odbiorc\u0119")));
 }
 /* ─────────── Intake (full screen) ─────────── */
@@ -3870,7 +3897,7 @@ function DorUstawienia({ open, onClose, wiedza, setWiedza, pamiec, setPamiec, wy
             React.createElement("button", { onClick: () => setPamiec(pamiec.filter((_, j) => j !== i)), style: { background: "none", border: "none", color: "var(--red)", fontSize: 16, cursor: "pointer" } }, "\u2715"))),
         React.createElement("div", { style: { display: "flex", gap: 8, marginTop: 8 } },
             React.createElement("input", { value: nowy, onChange: (e) => setNowy(e.target.value), placeholder: "Dopisz fakt ręcznie…", style: { ...inputStyle, flex: 1 } }),
-            React.createElement("button", { onClick: () => { if (nowy.trim()) { setPamiec([...pamiec, { t: nowy.trim(), d: new Date().toISOString().slice(0, 10) }]); setNowy(""); } }, style: { ...btnGhost, marginTop: 0, width: "auto", padding: "0 14px" } }, "Dodaj")),
+            React.createElement("button", { onClick: () => { if (nowy.trim()) { setPamiec([...pamiec, { t: nowy.trim(), d: todayStr() }]); setNowy(""); } }, style: { ...btnGhost, marginTop: 0, width: "auto", padding: "0 14px" } }, "Dodaj")),
         React.createElement("button", { onClick: wyczysc, style: { ...btnGhost, marginTop: 22, color: "var(--red)" } }, `Wyczyść rozmowę: ${rola}`));
 }
 function DorAvatar({ akcent, glyf }) {
@@ -3996,7 +4023,7 @@ function DoradcaBiznesowy({ materials, company, tx }) {
             taRef.current.style.height = "auto";
         const res = await askDoradca(dorPrompt(id, firma, kontekstTxt, wiedza, pamiec), hist.slice(-20).map((m) => ({ role: m.role, content: m.content })), 1600);
         setBusy(false);
-        if (res.ok && res.mem && res.mem.length) setPamiec((p) => [...p, ...res.mem.map((t) => ({ t, d: new Date().toISOString().slice(0, 10) }))]);
+        if (res.ok && res.mem && res.mem.length) setPamiec((p) => [...p, ...res.mem.map((t) => ({ t, d: todayStr() }))]);
         if (res.ok) typeOut(res.text, (full) => { setWatki(w => ({ ...w, [id]: [...w[id], { role: "assistant", content: full, ts: Date.now() }] })); setFollowups(f => ({ ...f, [id]: propozycje(id) })); scrollDown(); });
         else setWatki(w => ({ ...w, [id]: [...w[id], { role: "assistant", content: res.text, ts: Date.now() }] }));
         scrollDown();
@@ -4241,21 +4268,23 @@ function Marketing({ requests, materials, campaigns, setCampaigns, tx, company }
 }
 /* ─────────── Kalkulator zysku ─────────── */
 function KalkulatorZysku({ materials, stock, tx, kupMonth, kupTot, month }) {
-    // Domyślne marże/ceny sprzedaży z cennika lub edytowalne
-    const [rows, setRows] = useState(() => {
-        try {
-            const s = localStorage.getItem("sk_profit_v1");
-            if (s)
-                return JSON.parse(s);
-        }
-        catch { }
-        return (materials || []).filter(m => (stock?.[m.id] || 0) > 0 || m.stock > 0).map(m => ({
-            id: m.id, n: m.n, g: m.g,
-            qty: String(Math.round(stock?.[m.id] ?? m.stock ?? 0)),
-            buy: m.buy,
-            sell: String(m.sell || (m.buy * 1.2).toFixed(2)),
-        }));
+    // Ilości = BIEŻĄCY stan magazynu, koszt = średnia realnie zapłacona cena; zapamiętujemy tylko ręcznie zmienione pola (nadpisania).
+    const [over, setOver] = useState(() => { try {
+        const s = JSON.parse(localStorage.getItem("sk_profit_over_v2") || "{}");
+        return s && typeof s === "object" ? s : {};
+    }
+    catch {
+        return {};
+    } });
+    const _cost = useMemo(() => avgCostMap(tx, materials), [tx, materials]);
+    const rows = (materials || []).filter(m => (stock?.[m.id] || 0) > 0).map(m => {
+        const o = over[m.id] || {};
+        return { id: m.id, n: m.n, g: m.g,
+            qty: o.qty != null ? o.qty : String(Math.round(stock[m.id])),
+            buy: o.buy != null ? o.buy : String(r2(_cost[m.id] || 0)),
+            sell: o.sell != null ? o.sell : (+m.sell > 0 ? String(m.sell) : ""), edited: !!(o.qty != null || o.buy != null || o.sell != null) };
     });
+    const setRows = () => { };
     const [extraCost, setExtraCost] = useState(() => { try {
         return localStorage.getItem("sk_profit_cost") || "0";
     }
@@ -4264,19 +4293,20 @@ function KalkulatorZysku({ materials, stock, tx, kupMonth, kupTot, month }) {
     } });
     const [vatMode, setVatMode] = useState(false);
     const save = (r, c) => { try {
-        localStorage.setItem("sk_profit_v1", JSON.stringify(r));
+        if (r)
+            localStorage.setItem("sk_profit_over_v2", JSON.stringify(r));
         if (c !== undefined)
             localStorage.setItem("sk_profit_cost", c);
     }
     catch { } };
-    const upd = (id, field, val) => { const r = rows.map(x => x.id === id ? { ...x, [field]: val } : x); setRows(r); save(r); };
+    const upd = (id, field, val) => { const o = { ...over, [id]: { ...(over[id] || {}), [field]: val } }; setOver(o); save(o); };
     // Obliczenia
     const calc = rows.map(r => {
         const qty = parseFloat(r.qty) || 0;
         const buy = parseFloat(r.buy) || 0;
         const sell = parseFloat(r.sell) || 0;
-        const revenue = qty * sell; // przychód ze sprzedaży
-        const cost = qty * buy; // koszt zakupu
+        const revenue = sell > 0 ? qty * sell : 0; // przychód ze sprzedaży (bez ceny = nie liczymy)
+        const cost = sell > 0 ? qty * buy : 0; // koszt zakupu tej części, którą wyceniamy
         const grossMargin = revenue - cost; // marża brutto
         const marginPct = sell > 0 ? ((sell - buy) / sell * 100) : 0;
         return { ...r, qty, buy, sell, revenue, cost, grossMargin, marginPct };
@@ -4293,7 +4323,7 @@ function KalkulatorZysku({ materials, stock, tx, kupMonth, kupTot, month }) {
     const skupM = txM.reduce((a, x) => a + txTotal(x), 0);
     const firmShare = skupM > 0 ? txM.filter((x) => x.kind !== "FPO").reduce((a, x) => a + txTotal(x), 0) / skupM : 0;
     const vat = vatMode ? Math.max(0, r2(totRevenue * 0.23 - totCost * firmShare * 0.23)) : 0;
-    const netAfterVat = netProfit - vat;
+    const netAfterVat = netProfit; // VAT nie zmniejsza zysku: od huty dostajesz cenę netto + VAT i ten VAT oddajesz do US
     const avgMargin = totRevenue > 0 ? (totGross / totRevenue * 100) : 0;
     const fmt = v => v.toLocaleString("pl-PL", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " zł";
     return (React.createElement("div", { style: { marginTop: 14 } },
@@ -4307,8 +4337,8 @@ function KalkulatorZysku({ materials, stock, tx, kupMonth, kupTot, month }) {
                 calc.length,
                 " materia\u0142\u00F3w"),
             vatMode && React.createElement("div", { style: { fontSize: 14, marginTop: 8, paddingTop: 8, borderTop: "1px solid var(--line)", display: "flex", justifyContent: "space-between" } },
-                React.createElement("span", { style: { color: "var(--muted)" } }, "Po VAT od mar\u017Cy (szac.):"),
-                React.createElement("span", { style: { fontFamily: "var(--mono)", fontWeight: 700 } }, fmt(netAfterVat))),
+                React.createElement("span", { style: { color: "var(--muted)" } }, "VAT do odprowadzenia (szac.):"),
+                React.createElement("span", { style: { fontFamily: "var(--mono)", fontWeight: 700 } }, fmt(vat))),
             vatMode && React.createElement("div", { style: { fontSize: 12, color: "var(--faint)", marginTop: 8, lineHeight: 1.5 } }, `Szacunek: VAT nale\u017Cny 23% od sprzeda\u017Cy minus VAT naliczony tylko od zakup\u00F3w od firm (${Math.round(firmShare * 100)}% skupu w tym miesi\u0105cu). Od os\u00F3b prywatnych nie ma VAT do odliczenia. Z\u0142om od 1.11.2019: zasady og\u00F3lne + split payment (bez odwrotnego obci\u0105\u017Cenia). Potwierd\u017A z ksi\u0119gowym.`)),
         React.createElement("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 14 } },
             React.createElement(Card, { pad: 13 },
@@ -4357,7 +4387,7 @@ function KalkulatorZysku({ materials, stock, tx, kupMonth, kupTot, month }) {
         React.createElement(Card, { pad: 14 },
             React.createElement("div", { style: { fontSize: 14, color: "var(--muted)", marginBottom: 8, lineHeight: 1.5 } }, "Transport do huty, ci\u0119cie, robocizna, paliwo \u2014 wszystko co pomniejsza zysk z tej partii."),
             React.createElement("div", { style: { display: "flex", gap: 8, alignItems: "center" } },
-                React.createElement("input", { type: "number", value: extraCost, onChange: e => { setExtraCost(e.target.value); save(rows, e.target.value); }, placeholder: "0", style: { flex: 1, padding: "12px 14px", borderRadius: 11, border: "1px solid var(--line2)", background: "var(--surface2)", color: "var(--red)", fontSize: 18, fontFamily: "var(--mono)", fontWeight: 800, outline: "none", boxSizing: "border-box" } }),
+                React.createElement("input", { type: "number", value: extraCost, onChange: e => { setExtraCost(e.target.value); save(null, e.target.value); }, placeholder: "0", style: { flex: 1, padding: "12px 14px", borderRadius: 11, border: "1px solid var(--line2)", background: "var(--surface2)", color: "var(--red)", fontSize: 18, fontFamily: "var(--mono)", fontWeight: 800, outline: "none", boxSizing: "border-box" } }),
                 React.createElement("span", { style: { fontSize: 14, color: "var(--muted)", fontWeight: 600 } }, "z\u0142"))),
         React.createElement(Card, { style: { marginTop: 14, background: "var(--surface2)" } },
             React.createElement("div", { style: { fontWeight: 700, fontSize: 15, marginBottom: 12 } }, "Kalkulacja ko\u0144cowa"),
@@ -4367,7 +4397,7 @@ function KalkulatorZysku({ materials, stock, tx, kupMonth, kupTot, month }) {
                 ["= Marża brutto", fmt(totGross), "var(--text)"],
                 ["− Koszty firmy (KUP)", "−" + fmt(kupTot || 0), "var(--red)"],
                 ["− Koszty dodatkowe", "−" + fmt(extra), "var(--red)"],
-                ...(vatMode ? [["− VAT od marży (szac. 23%)", "−" + fmt(vat), "var(--red)"]] : []),
+                
             ].map(([l, v, c], i) => (React.createElement("div", { key: i, style: { display: "flex", justifyContent: "space-between", padding: "7px 0", borderBottom: "1px solid var(--line)", fontSize: 14.5 } },
                 React.createElement("span", { style: { color: "var(--muted)" } }, l),
                 React.createElement("span", { style: { fontFamily: "var(--mono)", fontWeight: 700, color: c } }, v)))),
@@ -4387,19 +4417,20 @@ function RentownoscMaterialow({ tx, materials, stock, month }) {
     txMonth.forEach(x => (x.pos || []).forEach(p => {
         if (!obrotMat[p.matId])
             obrotMat[p.matId] = { masa: 0, wartosc: 0 };
-        obrotMat[p.matId].masa += p.w;
+        obrotMat[p.matId].masa += +p.w || 0;
         obrotMat[p.matId].wartosc += lineVal(p);
     }));
     // Analiza per materiał
+    const _kosztR = avgCostMap(tx, materials);
     const analiza = (materials || []).map(m => {
         const st = stock?.[m.id] || 0;
-        const marzaKg = m.sell - m.buy;
-        const marzaPct = m.buy > 0 ? (marzaKg / m.buy * 100) : 0;
+        const marzaKg = +m.sell > 0 ? m.sell - m.buy : 0;
+        const marzaPct = +m.sell > 0 ? (marzaKg / m.sell * 100) : 0; // marża od ceny sprzedaży — jak w Cenniku i Alarmie marży
         const obrot = obrotMat[m.id] || { masa: 0, wartosc: 0 };
         // Zysk z obrotu miesięcznego (marża × masa skupiona)
         const zyskObrot = obrot.masa * marzaKg;
         // Zamrożony kapitał (wartość zapasu po cenie skupu)
-        const kapital = st * m.buy;
+        const kapital = Math.max(0, st) * (_kosztR[m.id] || m.buy);
         // Miejsce na placu (m³) — masa / gęstość
         const gest = GESTOSC[m.g] || 1000;
         const miejsce = st / gest;
@@ -4542,18 +4573,14 @@ function HistoriaZyskow({ tx, materials, kupTot, month, dispatch }) {
     const [hist, setHist] = useState(() => {
         try {
             const s = localStorage.getItem("sk_history_v1");
-            if (s)
-                return JSON.parse(s);
+            if (s) { // usuń dawne przykładowe liczby, jeśli zapisały się razem z ręcznym wpisem
+                const h = JSON.parse(s) || {}; const FAKE = { "2026-01": 42000, "2026-02": 38000, "2026-03": 51000, "2026-04": 58000, "2026-05": 54000 };
+                Object.keys(FAKE).forEach((k) => { if (h[k] && +h[k].przychod === FAKE[k]) delete h[k]; });
+                return h;
+            }
         }
         catch { }
-        // Przykładowe dane demonstracyjne — 6 minionych miesięcy
-        return {
-            "2026-01": { przychod: 42000, koszt: 33500, kup: 3100 },
-            "2026-02": { przychod: 38000, koszt: 30200, kup: 2950 },
-            "2026-03": { przychod: 51000, koszt: 40100, kup: 3300 },
-            "2026-04": { przychod: 58000, koszt: 45200, kup: 3450 },
-            "2026-05": { przychod: 54000, koszt: 42800, kup: 3200 },
-        };
+        return {}; // bez wymyślonych liczb — minione miesiące liczą się same z przyjęć i wydań
     });
     const save = (h) => { setHist(h); try {
         localStorage.setItem("sk_history_v1", JSON.stringify(h));
@@ -4565,9 +4592,16 @@ function HistoriaZyskow({ tx, materials, kupTot, month, dispatch }) {
     const [edK, setEdK] = useState("");
     const [edKup, setEdKup] = useState("");
     // Połącz historię + bieżący miesiąc (bieżący nadpisuje, bo liczony z transakcji)
+    // Każdy miesiąc, w którym są przyjęcia lub wydania, liczony z danych tym samym kalkulatorem (calcWynik).
+    // Ręczne wpisy tylko dla miesięcy bez danych w systemie (np. sprzed wdrożenia).
+    const kupAll = (() => { try { return JSON.parse(localStorage.getItem("sk_kup_v1") || "[]") || []; } catch { return []; } })();
+    const kupOf = (mk) => mk === month ? (kupTot || 0) : kupAll.filter((k) => (k.date || "").slice(0, 7) === mk).reduce((s, k) => s + (parseFloat(k.netto) || 0), 0);
+    const mSet = new Set();
+    (tx || []).forEach((x) => mSet.add(fmtDateKey(x.ts).slice(0, 7)));
+    (dispatch || []).forEach((d) => mSet.add((d.dateKey || fmtDateKey(d.ts)).slice(0, 7)));
+    const auto = [...mSet].sort().slice(-12);
     const wszystkie = { ...hist };
-    if (txMonth.length > 0)
-        wszystkie[month] = { przychod: przychodBiez, koszt: kosztBiez, kup: kupTot || 0, biez: true };
+    auto.forEach((mk) => { const w = calcWynik(tx, dispatch, materials, (k) => k.slice(0, 7) === mk); wszystkie[mk] = { przychod: w.sprzedaz, koszt: w.koszt, kup: kupOf(mk), biez: mk === month, auto: true }; });
     // Posortowane miesiące
     const miesiace = Object.keys(wszystkie).sort();
     const dane = miesiace.map(mk => {
@@ -4584,7 +4618,7 @@ function HistoriaZyskow({ tx, materials, kupTot, month, dispatch }) {
     const sumaRoczna = zyski.reduce((a, z) => a + z, 0);
     // Trend (ostatnie 2 miesiące)
     const trend = dane.length >= 2 ? dane[dane.length - 1].zysk - dane[dane.length - 2].zysk : 0;
-    const trendPct = dane.length >= 2 && dane[dane.length - 2].zysk > 0 ? (trend / dane[dane.length - 2].zysk * 100) : 0;
+    const trendPct = dane.length >= 2 && dane[dane.length - 2].zysk !== 0 ? (trend / Math.abs(dane[dane.length - 2].zysk) * 100) : 0;
     // Nazwy miesięcy
     const mcName = (mk) => { const [y, m] = mk.split("-"); const n = ["sty", "lut", "mar", "kwi", "maj", "cze", "lip", "sie", "wrz", "paź", "lis", "gru"]; return n[parseInt(m) - 1]; };
     const mcFull = (mk) => { const [y, m] = mk.split("-"); const n = ["styczeń", "luty", "marzec", "kwiecień", "maj", "czerwiec", "lipiec", "sierpień", "wrzesień", "październik", "listopad", "grudzień"]; return `${n[parseInt(m) - 1]} ${y}`; };
@@ -4607,7 +4641,7 @@ function HistoriaZyskow({ tx, materials, kupTot, month, dispatch }) {
                 "Zysk \u0142\u0105cznie (",
                 dane.length,
                 " mies.)"),
-            React.createElement("div", { style: { fontFamily: "var(--mono)", fontWeight: 900, fontSize: 30, marginTop: 4, color: "var(--green)" } }, fmt0(sumaRoczna)),
+            React.createElement("div", { style: { fontFamily: "var(--mono)", fontWeight: 900, fontSize: 30, marginTop: 4, color: sumaRoczna >= 0 ? "var(--green)" : "var(--red)" } }, fmt0(sumaRoczna)),
             React.createElement("div", { style: { display: "flex", justifyContent: "space-between", marginTop: 8, paddingTop: 8, borderTop: "1px solid var(--line)", fontSize: 14 } },
                 React.createElement("span", { style: { color: "var(--muted)" } }, "\u015Arednio / miesi\u0105c:"),
                 React.createElement("span", { style: { fontFamily: "var(--mono)", fontWeight: 700 } }, fmt0(sredniZysk)))),
@@ -4669,7 +4703,7 @@ function HistoriaZyskow({ tx, materials, kupTot, month, dispatch }) {
             React.createElement("div", { style: { textAlign: "right" } },
                 React.createElement("div", { style: { fontFamily: "var(--mono)", fontWeight: 800, fontSize: 15, color: d.zysk >= 0 ? "var(--green)" : "var(--red)" } }, fmt0(d.zysk)),
                 React.createElement("div", { style: { fontSize: 11.5, color: "var(--faint)" } }, "zysk netto")),
-            !d.biez && (React.createElement("button", { onClick: () => { const h = { ...hist }; delete h[d.mk]; save(h); }, style: { width: 28, height: 28, borderRadius: 8, border: "none", background: "transparent", color: "var(--faint)", cursor: "pointer", fontSize: 15, flexShrink: 0 } }, "\u00D7")))))),
+            !d.auto && (React.createElement("button", { onClick: () => { const h = { ...hist }; delete h[d.mk]; save(h); }, style: { width: 28, height: 28, borderRadius: 8, border: "none", background: "transparent", color: "var(--faint)", cursor: "pointer", fontSize: 15, flexShrink: 0 } }, "\u00D7")))))),
         React.createElement("div", { style: sectionTitle }, "Sezonowo\u015B\u0107 bran\u017Cy z\u0142omowej"),
         React.createElement(Card, { style: { background: "rgba(156,163,175,.06)", border: "1px solid rgba(156,163,175,.2)" } },
             React.createElement("div", { style: { fontSize: 14, lineHeight: 1.7, color: "var(--muted)" } },
@@ -4874,7 +4908,7 @@ function PCC4Export({ tx, company, month, setMonth }) {
 }
 /* ─────────── Księgowość ─────────── */
 function Ksiegowosc({ tx, materials, stock, company, dispatch }) {
-    const [month, setMonth] = useState(new Date().toISOString().slice(0, 7));
+    const [month, setMonth] = useState(todayStr().slice(0, 7));
     const [activeTab, setActiveTab] = useState("rozliczenie");
     const [grupa, setGrupa] = useState("finanse");
     const GROUPS = [
@@ -4902,7 +4936,8 @@ function Ksiegowosc({ tx, materials, stock, company, dispatch }) {
     const kpo = inM.filter((x) => x.kind === "KPO");
     const fpoTot = fpo.reduce((a, x) => a + txTotal(x), 0);
     const pcc = fpo.reduce((a, x) => a + pccOf(x), 0);
-    const magVal = materials.reduce((a, m) => a + (stock[m.id] || 0) * m.buy, 0);
+    const _cost = avgCostMap(tx, materials);
+    const magVal = r2(materials.reduce((a, m) => a + Math.max(0, stock[m.id] || 0) * (_cost[m.id] || 0), 0));
     const mass = inM.reduce((a, x) => a + txMass(x), 0);
     const kupMonth = kupItems.filter(k => (k.date || "").slice(0, 7) === month);
     const kupTot = kupMonth.reduce((a, k) => a + (parseFloat(k.netto) || 0), 0);
@@ -4912,7 +4947,7 @@ function Ksiegowosc({ tx, materials, stock, company, dispatch }) {
     const buildStatement = () => {
         let t = "ZESTAWIENIE KSIEGOWE — " + month + "\n" + (company?.name || "(punkt skupu)") + "\n";
         t += "=".repeat(42) + "\n\n";
-        t += "PRZYCHODY:\n";
+        t += "SKUP (WYDATKI NA TOWAR):\n";
         t += "  Liczba transakcji: " + inM.length + "  (FPO " + fpo.length + ", KPO " + kpo.length + ")\n";
         t += "  Masa skupiona:     " + (Math.round(mass * 10) / 10) + " kg\n";
         t += "  Wartość skupu:     " + tot.toFixed(2) + " zl\n";
@@ -4929,7 +4964,7 @@ function Ksiegowosc({ tx, materials, stock, company, dispatch }) {
         t += "  PCC 2% (od FPO):   " + pcc.toFixed(2) + " zl\n";
         t += "  FPO wartość:       " + fpoTot.toFixed(2) + " zl\n\n";
         t += "MAGAZYN:\n";
-        t += "  Wartość (ceny skup): " + magVal.toFixed(2) + " zl\n\n";
+        t += "  Wartość (średni koszt zakupu): " + magVal.toFixed(2) + " zl\n\n";
         t += "Wygenerowano: " + new Date().toLocaleString("pl-PL") + "\n";
         t += "UWAGA: Zestawienie pomocnicze. Weryfikuj z ksiegowym.\n";
         return t;
@@ -4942,7 +4977,7 @@ function Ksiegowosc({ tx, materials, stock, company, dispatch }) {
         { id: "zus", label: "ZUS zapłacony (do 15 lub 20 dnia)", help: "ZUS społeczny (do 10 dnia), ZUS zdrowotny (do 20 dnia) — dla JDG. Preferencyjne przez 24 mies. dla nowych." },
         { id: "bdo", label: "Ewidencja BDO/KEO zaktualizowana", help: "Każdy skup odpadów musi być wpisany do rejestru BDO (Baza Danych Odpadowych). Raport roczny do końca lutego." },
         { id: "ksef", label: "Faktury sprzedaży w KSeF (od 2026)", help: "Od 2026 obowiązkowy Krajowy System e-Faktur dla VAT-owców. Faktury wystawiasz elektronicznie." },
-        { id: "fpo", label: "FPO/KPO skompletowane i podpisane", help: "Formularz Potwierdzenia Obrotu (dla os. fiz.) i Karta Przekazania Odpadów (dla firm) — dokumentacja każdej transakcji." },
+        { id: "fpo", label: "FPO/KPO skompletowane i podpisane", help: "Formularz przyjęcia odpadów metali (od os. fiz., Dz.U. 2013 poz. 1607) i Karta Przekazania Odpadów (dla firm) — dokumentacja każdej transakcji." },
     ];
     const [checked, setChecked] = useState(() => { try {
         const s = localStorage.getItem("sk_chk_" + month);
@@ -5111,7 +5146,7 @@ function KierowcaHome({ pickups, setPickups, currentUser }) {
     const aktywne = (pickups || []).filter((p) => p.status !== "done").sort((a, b) => (a.due || "9").localeCompare(b.due || "9"));
     const dzis = aktywne.filter((p) => p.due === today);
     const pozniej = aktywne.filter((p) => p.due !== today);
-    const zrobioneDzis = (pickups || []).filter((p) => p.status === "done" && p.doneAt && new Date(p.doneAt).toISOString().slice(0, 10) === today);
+    const zrobioneDzis = (pickups || []).filter((p) => p.status === "done" && p.doneAt && fmtDateKey(p.doneAt) === today);
     const oznacz = (p) => setPickups(pickups.map((x) => x.id === p.id ? { ...x, status: "done", doneAt: Date.now() } : x));
     const cofnij = (p) => setPickups(pickups.map((x) => x.id === p.id ? { ...x, status: "planned", doneAt: null } : x));
     const nawiguj = (addr) => { if (addr)

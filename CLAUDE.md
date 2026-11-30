@@ -53,6 +53,10 @@ Szczegółowy plan etapów i komendy: `ROADMAP.md`. Ten plik: kontekst, zasady, 
 - PCC: liczone **per transakcja** (`pccOf(tx)`), próg wg `pccProg(ts)` (3000 zł od 2026-11-03, wcześniej 1000), podstawa i podatek do pełnych złotych.
 - VAT: 23% od sprzedaży − 23% od kosztu × udział firm (bez odwrotnego obciążenia od 1.11.2019).
 - Marża zawsze na bazie sprzedanego towaru (`calcWynik`): sprzedaż − koszt sprzedanego (średnia cena skupu); „kupione, a niesprzedane” osobno.
+- „Dzisiejszy zysk” (pulpit) = waga × (cena odniesienia − cena zapłacona). Cena odniesienia = cena sprzedaży z cennika, a gdy brak — najwyższa WIARYGODNA cena odbiorcy (`refSellPrice` w `ui/home.jsx`). NIE maksimum po odbiorcach (decyzja 30.11 po błędzie 48 tys. → 255 tys. zysku przez cenę huty 45 zł/kg za ołów).
+- Ceny podejrzane (`priceIssue`): sprzedaż > 2,5× skupu i różnica > 2 zł/kg = „high” (nie wchodzi do zysku, alert na pulpicie, ostrzeżenie przy wpisywaniu); sprzedaż < 0,7× skupu = „low” (alert o stracie).
+- Wartość magazynu = stan × średni REALNY koszt zakupu (`avgCostMap`), nie bieżąca cena cennika. Materiały bez ceny sprzedaży nie wchodzą do potencjalnego zysku. Marża % wszędzie od ceny sprzedaży: (sprzedaż − skup) / sprzedaż.
+- VAT nie zmniejsza zysku (kalkulator pokazuje go tylko jako kwotę do odprowadzenia). Historia zysków liczona z danych — zero przykładowych liczb.
 - FPO zgodne z Dz.U. 2013 poz. 1607: wydruk A4 (2 egzemplarze) i 80 mm. Przyjęcie od osoby fizycznej wymaga źródła pochodzenia i oświadczeń.
 
 ### Doradca AI
@@ -75,6 +79,10 @@ Właściciel zatwierdził pełny brief redesignu:
 - Przyjęcie jako kreator krokami (Klient → Metal → Waga → Podsumowanie), duża klawiatura, przyciski ≥ 48 px, jedna ręka, rękawice.
 - Zakazy: wygląd Excela, długie formularze na jednym ekranie, ściany tekstu, > 3 KPI, neony, konfetti.
 
+## 6a. Marka
+- Ikona aplikacji (30.11): sztabki — złota na górze, dwie szmaragdowe pod spodem, na „wadze” (`icon.svg`, `icon-192/512.png`, `icon-maskable-512.png`, `apple-touch-icon.png`). Lewy górny róg: nazwa firmy klienta duża + monogram, „SkupOS” mały dopisek.
+- Grafika cennika: stały format 1080×1350 (4:5), 1–2 kolumny dobierane automatycznie, ikona metalu przy każdej grupie, kolor ceny wg metalu.
+
 ## 6b. Stan redesignu
 - Zrobione (30.11): tokeny, szkielet, pulpity, kreator przyjęcia, Przyjęcia, portal (hero), Ceny (karty), Papiery (hero + 2 KPI), zakładki z pillem. Do przebudowy na komponenty `ui/`: Wynik, Magazyn (lista stanów), Doradca, Wywozy, Konkurencja, Zadania.
 - Decyzja otwarta: czy księgowy ma widzieć sprzedaż i marżę w Papierach.
@@ -86,6 +94,6 @@ Właściciel zatwierdził pełny brief redesignu:
 - 2FA na Google, GitHub, Supabase.
 
 ## 8. Testy i jakość
-- `npm test` = `tests/lint.mjs` (pełna kompilacja, 0 ostrzeżeń) + `tests/datalayer.test.mjs` + `tests/e2e.mjs` (Playwright, 17 sprawdzeń: menu, wszystkie ekrany Szefa bez błędów JS, brak poziomego przewijania na 390 px, FPO A4/80 mm, stały klient po tablicy, zapis przyjęcia + dziennik, CSV, kopia bez sesji, role).
+- `npm test` = `tests/lint.mjs` (pełna kompilacja, 0 ostrzeżeń) + `tests/datalayer.test.mjs` + `tests/e2e.mjs` + `tests/audit.mjs` (audyt obliczeń: kontrolowany zestaw danych, niezależne przeliczenie pulpitu, przyjęć, magazynu, Papierów, PCC i historii — 20 sprawdzeń) (Playwright, 17 sprawdzeń: menu, wszystkie ekrany Szefa bez błędów JS, brak poziomego przewijania na 390 px, FPO A4/80 mm, stały klient po tablicy, zapis przyjęcia + dziennik, CSV, kopia bez sesji, role).
 - GitHub Actions uruchamia testy na każdym pushu do `main`.
 - Po zmianach UI: zrzuty ekranów telefon (390 px) i laptop (1440 px), tryb ciemny i jasny, każda rola.

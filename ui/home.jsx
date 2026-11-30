@@ -6,11 +6,36 @@ import { Sheet as SheetV } from "./sheet.jsx";
 import { Card, Label, CountUp, Trend, KpiCard, MetalDot, SectionTitle, EmptyState, Button, Screen, ICON, cn, zl, zlShort, kgShort, pctChange, ago, dayKeysBack, buzz } from "./kit.jsx";
 import { L } from "./lib.js";
 
-/* cena sprzedaży materiału u odbiorcy (pusta = ogólna cena sprzedaży z cennika) */
-const priceAt = (b, matId, mm) => { const p = b && b.prices ? b.prices[matId] : undefined; return p != null && p !== "" && !isNaN(+p) ? +p : (+(mm[matId] || {}).sell || 0); };
-const bestPrice = (matId, buyers, mm) => Math.max(+(mm[matId] || {}).sell || 0, ...(buyers || []).map((b) => priceAt(b, matId, mm)));
-const lineProfit = (p, buyers, mm, buyer) => { const sp = buyer ? priceAt(buyer, p.matId, mm) : bestPrice(p.matId, buyers, mm); return sp > 0 ? L.r2((+p.w || 0) * (sp - (+p.price || 0))) : 0; };
-export const txProfit = (t, buyers, mm, buyer) => (t.pos || []).reduce((a, p) => a + lineProfit(p, buyers, mm, buyer), 0);
+/* ── Ceny sprzedaży do liczenia zysku ──
+   Zysk z przyjęcia = waga × (cena sprzedaży − cena zapłacona). Cena odniesienia = cena sprzedaży z cennika (huta),
+   a gdy jej brak — najwyższa WIARYGODNA cena odbiorcy. Ceny odbiorców wyglądające na pomyłkę (np. 45 zł/kg za ołów
+   kupowany po 6,50) nie wchodzą do zysku, tylko trafiają do alertu „sprawdź ceny”. */
+const p2 = (v) => (+v || 0).toLocaleString("pl-PL", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const num = (v) => (v != null && v !== "" && !isNaN(+v) ? +v : null);
+export const priceIssue = (sell, buy) => { const s = num(sell), b = num(buy); if (s == null || s <= 0 || b == null || b <= 0) return null; if (s > b * 2.5 && s - b > 2) return "high"; if (s < b * 0.7) return "low"; return null; };
+const buyerPrice = (b, matId) => num(b && b.prices ? b.prices[matId] : null);
+export const refSellPrice = (matId, buyers, mm) => {
+  const m = mm[matId] || {}; const s = num(m.sell);
+  if (s != null && s > 0 && priceIssue(s, m.buy) !== "high") return s;
+  const ok = (buyers || []).map((b) => buyerPrice(b, matId)).filter((p) => p != null && p > 0 && priceIssue(p, m.buy) !== "high");
+  return ok.length ? Math.max(...ok) : 0;
+};
+const bestMixPrice = (matId, buyers, mm) => { const m = mm[matId] || {}; const c = [num(m.sell), ...(buyers || []).map((b) => buyerPrice(b, matId))].filter((p) => p != null && p > 0 && priceIssue(p, m.buy) !== "high"); return c.length ? Math.max(...c) : 0; };
+/* tryb: "ref" (cennik — domyślnie), "mix" (każdy metal do najlepszego wiarygodnego odbiorcy), albo konkretny odbiorca */
+const lineProfit = (p, buyers, mm, buyer, mode) => {
+  const sp = buyer ? (priceIssue(buyerPrice(buyer, p.matId), (mm[p.matId] || {}).buy) === "high" ? 0 : buyerPrice(buyer, p.matId)) : mode === "mix" ? bestMixPrice(p.matId, buyers, mm) : refSellPrice(p.matId, buyers, mm);
+  return sp != null && sp > 0 ? L.r2((+p.w || 0) * (sp - (+p.price || 0))) : 0;
+};
+export const txProfit = (t, buyers, mm, buyer, mode) => L.r2((t.pos || []).reduce((a, p) => a + lineProfit(p, buyers, mm, buyer, mode), 0));
+/* lista podejrzanych cen (cennik i odbiorcy) — do alertu na pulpicie */
+export const suspiciousPrices = (materials, buyers) => {
+  const out = [];
+  (materials || []).forEach((m) => {
+    const i = priceIssue(m.sell, m.buy); if (i) out.push({ who: "Cennik", m, price: +m.sell, issue: i });
+    (buyers || []).forEach((b) => { const p = buyerPrice(b, m.id); const j = priceIssue(p, m.buy); if (j) out.push({ who: b.name, m, price: p, issue: j }); });
+  });
+  return out;
+};
 
 /* Karta przyjęcia: metal • waga • kwota • czas (awatar = pełne kółka kolorów metali, jak w podglądzie v2) */
 export function TxCard({ t, onClick, profit, highlight, delay = 0, sub }) {
@@ -122,7 +147,7 @@ export function OwnerHome({ tx, dispatch, materials, mm, buyers, settings, setSe
     tx.forEach((t) => { const k = L.fmtDateKey(t.ts); const d = m[k]; if (!d) return; const pr = txProfit(t, buyers, mm), w = L.txMass(t); d.profit += pr; d.kg += w; d.paid += L.txTotal(t); if (t.payment === "gotowka") d.cash += L.txTotal(t); d.n++;
       const dt = new Date(t.ts); if (dt.getHours() * 60 + dt.getMinutes() <= nowMin) { d.profitNow += pr; d.kgNow += w; } });
     return m;
-  }, [tx, buyers, mm]);
+  }, [tx, buyers, mm, today]);
   const T = byDay[today];
   const prev = keys.slice(0, 7).map((k) => byDay[k]).filter((d) => d.n > 0);
   const avg = (f) => (prev.length ? prev.reduce((a, d) => a + d[f], 0) / prev.length : 0);
@@ -132,8 +157,10 @@ export function OwnerHome({ tx, dispatch, materials, mm, buyers, settings, setSe
   const cashKey = "cash_" + today;
   const cashStart = settings && settings.cashDay === today ? +settings.cashStart || 0 : null;
   const cashNow = cashStart != null ? cashStart - T.cash : null;
-  const buyerRows = (buyers || []).map((b) => ({ b, v: todayTx.reduce((a, t) => a + txProfit(t, buyers, mm, b), 0) })).sort((a, b) => b.v - a.v);
-  const cennikRow = todayTx.reduce((a, t) => a + (t.pos || []).reduce((s, p) => { const sp = +(mm[p.matId] || {}).sell || 0; return s + (sp > 0 ? L.r2((+p.w || 0) * (sp - (+p.price || 0))) : 0); }, 0), 0);
+  const buyerRows = (buyers || []).map((b) => { let miss = 0; const v = todayTx.reduce((a, t) => a + txProfit(t, buyers, mm, b), 0); todayTx.forEach((t) => (t.pos || []).forEach((p) => { const bp = buyerPrice(b, p.matId); if (bp == null || bp <= 0 || priceIssue(bp, (mm[p.matId] || {}).buy) === "high") miss++; })); return { b, v, miss }; }).sort((a, b) => b.v - a.v);
+  const mixProfit = todayTx.reduce((a, t) => a + txProfit(t, buyers, mm, null, "mix"), 0);
+  const noPrice = todayTx.reduce((a, t) => a + (t.pos || []).filter((p) => !(refSellPrice(p.matId, buyers, mm) > 0)).length, 0);
+  const sus = suspiciousPrices(materials, buyers);
   // miesiąc
   const mk = today.slice(0, 7);
   const W = L.calcWynik(tx, dispatch, materials, (k) => k.slice(0, 7) === mk);
@@ -145,6 +172,8 @@ export function OwnerHome({ tx, dispatch, materials, mm, buyers, settings, setSe
   if (cashNow != null && cashNow < 5000) alerts.push({ tone: "warn", icon: Wallet, text: `W kasie zostało ${zl(cashNow)}. Dowieź gotówkę, zanim zabraknie na wypłaty.`, onClick: () => setCashOpen(true) });
   if (newReqCount > 0) alerts.push({ tone: "warn", icon: Inbox, text: `${newReqCount} ${newReqCount === 1 ? "nowe zgłoszenie klienta czeka" : "nowe zgłoszenia klientów czekają"} na odpowiedź.`, onClick: () => setTab("req") });
   (controls || []).forEach((c) => { const dd = Math.round((new Date(c.date) - new Date(today)) / 864e5); if (dd <= 7) alerts.push({ tone: dd < 0 ? "danger" : "warn", icon: Clock, text: `${c.name}: ${dd < 0 ? `${-dd} dni po terminie` : dd === 0 ? "dziś" : `za ${dd} dni`}.` }); });
+  if (sus.length) { const f = sus[0]; alerts.push({ tone: "danger", icon: AlertTriangle, text: `Sprawdź ceny sprzedaży (${sus.length}): ${f.who} — ${f.m.n} ${p2(f.price)} zł/kg przy skupie ${p2(f.m.buy)}. ${f.issue === "high" ? "Wygląda na pomyłkę — nie liczę tego do zysku." : "To poniżej ceny skupu — sprzedaż ze stratą."}`, onClick: () => setTab("mag") }); }
+  if (noPrice > 0) alerts.push({ tone: "warn", icon: AlertTriangle, text: `${noPrice} ${noPrice === 1 ? "pozycja" : noPrice < 5 ? "pozycje" : "pozycji"} z dzisiaj bez ceny sprzedaży — zysk jest przez to zaniżony. Uzupełnij cenę huty w Cenniku.`, onClick: () => setTab("cennik") });
   if (!(buyers || []).length && materials.every((m) => !(+m.sell > 0))) alerts.push({ tone: "gold", icon: Sparkles, text: "Dodaj odbiorców i ich ceny w Magazynie, a zobaczysz prawdziwy zysk z każdego przyjęcia.", onClick: () => setTab("mag") });
   const saveGoal = () => { const g = Math.round(parseFloat(String(goalVal).replace(/\s/g, "").replace(",", ".")) || 0); setSettings({ ...settings, monthGoal: g }); setGoalEdit(false); buzz(8); };
   const saveCash = () => { const v = parseFloat(String(cashVal).replace(/\s/g, "").replace(",", ".")); if (isNaN(v)) return; setSettings({ ...settings, cashStart: v, cashDay: today }); setCashOpen(false); buzz(8); };
@@ -193,7 +222,7 @@ export function OwnerHome({ tx, dispatch, materials, mm, buyers, settings, setSe
           <div className="min-w-0" onClick={() => setTab("ksieg")} role="button" style={{ cursor: "pointer" }}>
             <Label>Marża na sprzedanym</Label>
             <div className="text-kpi tnum mt-1" style={{ color: W.marza >= 0 ? "rgb(var(--c-gold))" : "rgb(var(--c-danger))" }}><CountUp value={W.marza} format={zl} /></div>
-            <div className="text-[13px] text-muted mt-1 tnum">Skup {zlShort(W.skup)} · Huta {zlShort(W.sprzedaz)}{W.naMagazyn > 0 ? ` · na placu ${zlShort(W.naMagazyn)}` : ""}</div>
+            <div className="text-[13px] text-muted mt-1 tnum">Skup {zlShort(W.skup)} · Sprzedaż {zlShort(W.sprzedaz)}{W.naMagazyn > 0 ? ` · z tego miesiąca niesprzedane ${zlShort(W.naMagazyn)}` : ""}</div>
           </div>
           <button onClick={() => setGoalEdit(!goalEdit)} className="press shrink-0 h-9 px-3 rounded-full bg-surface2 text-muted hover:text-fg text-[13px] font-medium border-0 cursor-pointer inline-flex items-center gap-1.5"><Pencil size={14} />{goal ? "Cel" : "Ustaw cel"}</button>
         </div>
@@ -226,26 +255,35 @@ export function OwnerHome({ tx, dispatch, materials, mm, buyers, settings, setSe
       <Sheet open={profitOpen} onClose={() => setProfitOpen(false)} title="Zysk dziś per odbiorca">
         <div className="text-[14px] text-muted leading-snug">Ile zarobisz na dzisiejszym towarze, zależnie od tego, komu go sprzedasz.</div>
         <div className="mt-4 rounded-card bg-gold/10 p-4 flex items-center justify-between gap-3">
-          <div><div className="text-[13px] text-gold font-medium flex items-center gap-1.5"><Sparkles size={15} /> Najlepszy miks</div><div className="text-[13px] text-muted mt-0.5">każdy metal tam, gdzie płacą najwięcej</div></div>
+          <div><div className="text-[13px] text-gold font-medium flex items-center gap-1.5"><Receipt size={15} /> Wg Twojego cennika</div><div className="text-[13px] text-muted mt-0.5">ta liczba jest na pulpicie</div></div>
           <div className="text-kpi text-gold tnum whitespace-nowrap">{zl(T.profit)}</div>
         </div>
         <div className="mt-3 flex flex-col gap-2">
-          {buyerRows.map(({ b, v }, i) => (
+          {(buyers || []).length > 0 && (
+            <div className="rounded-ctl bg-surface2 p-3.5 flex items-center gap-3">
+              <div className="h-9 w-9 rounded-full bg-surface3 grid place-items-center text-gold"><Sparkles size={16} /></div>
+              <div className="flex-1 min-w-0"><div className="font-medium text-fg">Najlepszy miks</div><div className="text-[12px] text-muted">każdy metal tam, gdzie płacą najwięcej</div></div>
+              <div className="font-semibold tnum text-fg">{zl(mixProfit)}</div>
+            </div>
+          )}
+          {buyerRows.map(({ b, v, miss }) => (
             <div key={b.id} className="rounded-ctl bg-surface2 p-3.5 flex items-center gap-3">
-              <div className="h-9 w-9 rounded-full bg-surface3 grid place-items-center text-[13px] font-semibold text-fg">{i + 1}</div>
-              <div className="flex-1 min-w-0"><div className="font-medium truncate text-fg">{b.name}</div><div className="text-[12px] text-muted">{i === 0 ? "najlepszy pojedynczy odbiorca" : `${zl(buyerRows[0].v - v)} mniej`}</div></div>
+              <div className="h-9 w-9 rounded-full bg-surface3 grid place-items-center text-[13px] font-semibold text-fg">{(b.name || "?").slice(0, 1).toUpperCase()}</div>
+              <div className="flex-1 min-w-0"><div className="font-medium truncate text-fg">{b.name}</div><div className="text-[12px] text-muted">{miss ? `${miss} ${miss === 1 ? "pozycja" : miss < 5 ? "pozycje" : "pozycji"} bez wiarygodnej ceny — nie liczone` : "ma ceny dla całego towaru"}</div></div>
               <div className="font-semibold tnum text-fg">{zl(v)}</div>
             </div>
           ))}
-          <div className="rounded-ctl bg-surface2 p-3.5 flex items-center gap-3">
-            <div className="h-9 w-9 rounded-full bg-surface3 grid place-items-center text-muted"><Receipt size={16} /></div>
-            <div className="flex-1 min-w-0"><div className="font-medium text-fg">Cena z Twojego cennika</div><div className="text-[12px] text-muted">ogólna cena sprzedaży</div></div>
-            <div className="font-semibold tnum text-fg">{zl(cennikRow)}</div>
-          </div>
+          {sus.length > 0 && (
+            <div className="rounded-ctl p-3.5 text-[13px] leading-snug" style={{ background: "rgba(239,68,68,.10)", color: "var(--text)" }}>
+              <div className="font-semibold mb-1" style={{ color: "var(--red)" }}>Podejrzane ceny — nie liczone do zysku</div>
+              {sus.slice(0, 6).map((s, i) => <div key={i} className="tnum">{s.who}: {s.m.n} {p2(s.price)} zł/kg (skup {p2(s.m.buy)})</div>)}
+              {sus.length > 6 && <div className="text-muted mt-1">i {sus.length - 6} więcej</div>}
+            </div>
+          )}
         </div>
         <MetalMixToday todayTx={todayTx} />
         {!(buyers || []).length && <div className="mt-4 text-[13px] text-muted">Nie masz jeszcze odbiorców. Dodasz ich w Magazynie → „Odbiorcy i ich ceny”.</div>}
-        <div className="mt-4 text-[13px] text-muted">Zysk = waga × (cena odbiorcy − cena skupu). Realizujesz go przy sprzedaży.</div>
+        <div className="mt-4 text-[13px] text-muted">Zysk = waga × (cena sprzedaży − cena zapłacona). Realizujesz go przy sprzedaży.</div>
       </Sheet>
       {/* stan kasy */}
       <Sheet open={cashOpen} onClose={() => setCashOpen(false)} title="Gotówka w kasie">

@@ -23,6 +23,8 @@ function SideItem({ item, active, collapsed, onClick, badge }) {
   );
 }
 
+const ICON_SRC = (typeof location !== "undefined" && /\/klient\//.test(location.pathname) ? "../" : "") + "icon.svg";
+const monogram = (name) => { const w = String(name || "").replace(/sp\.?\s*z\s*o\.?\s*o\.?|s\.?a\.?|s\.c\./gi, "").trim().split(/[\s\-]+/).filter(Boolean); if (!w.length) return "S"; return (w.length > 1 ? w[0][0] + w[1][0] : w[0].slice(0, 2)).toUpperCase(); };
 export function Sidebar({ main, more, activeId, onPick, canIn, onIntake, collapsed, setCollapsed, onSearch, userName, userRole, onUser, badges = {}, company }) {
   const moreActive = more.some((m) => m.id === activeId);
   const [open, setOpen] = useState(moreActive);
@@ -32,8 +34,8 @@ export function Sidebar({ main, more, activeId, onPick, canIn, onIntake, collaps
     <motion.aside initial={false} animate={{ width: collapsed ? 72 : 240 }} transition={{ type: "spring", stiffness: 380, damping: 36 }}
       className="sk-side hidden lg:flex fixed inset-y-0 left-0 z-40 flex-col px-3 py-5 overflow-y-auto overflow-x-visible no-scrollbar" style={{ background: "var(--sidebg)" }}>
       <div className={cn("flex items-center gap-2.5 px-2 h-10", collapsed && "justify-center px-0")}>
-        <div className="h-9 w-9 rounded-ctl bg-primary text-onprimary grid place-items-center font-bold text-[15px] shrink-0">S</div>
-        {!collapsed && <div className="min-w-0"><div className="font-semibold tracking-tight leading-none text-fg">SkupOS</div><div className="text-[12px] text-muted truncate mt-1">{company || "System skupu"}</div></div>}
+        <div className="h-10 w-10 rounded-ctl grid place-items-center font-bold text-[16px] shrink-0 tracking-tight" title={company || "Twój skup"} style={{ background: "rgba(16,185,129,.14)", color: "var(--copper)", boxShadow: "inset 0 0 0 1px rgba(16,185,129,.28)" }}>{monogram(company)}</div>
+        {!collapsed && <div className="min-w-0"><div className="font-semibold tracking-tight leading-tight text-fg text-[16px] truncate" title={company || ""}>{company || "Twój skup"}</div><div className="flex items-center gap-1 mt-0.5 text-[11px] text-muted"><img src={ICON_SRC} alt="" width="12" height="12" style={{ borderRadius: 3 }} />SkupOS</div></div>}
       </div>
       {canIn && (
         <button onClick={onIntake} title="Nowe przyjęcie" className={cn("press mt-6 h-12 rounded-ctl bg-primary text-onprimary font-semibold text-[15px] flex items-center justify-center gap-2 border-0 cursor-pointer hover:bg-primary-hover shadow-glowGreen", collapsed && "w-12 mx-auto")}>
