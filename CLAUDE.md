@@ -26,8 +26,16 @@ Szczegółowy plan etapów i komendy: `ROADMAP.md`. Ten plik: kontekst, zasady, 
 - **Sekrety nigdy w repo ani w czacie.** Klucz `service_role` nigdy w kodzie. Klucz AI tylko w Supabase → Edge Functions → Secrets.
 - **Nie dotykaj projektu Supabase „SkupOS Tata”.** SkupOS ma własną bazę SKUPOS-prod.
 - Migracje z `DROP` / kasowaniem danych tylko po „potwierdzam”.
-- Konta testowe: e-maile `@skupos.invalid` w SKUPOS-prod wolno tworzyć i trzeba je usunąć przed pilotażem. Hasło testowe `12345` (na prośbę właściciela) — tylko konta testowe, nigdy prawdziwe konto `wojtiawge@gmail.com`.
+- Konta testowe: e-maile `@skupos.invalid` w SKUPOS-prod — hasła NIGDY w repo. 1.12.2026 wszystkie konta testowe WYŁĄCZONE (`profile.aktywny=false`), bo publiczne repo zdradzało ich hasło. Włączać tylko na czas testu, po repo prywatnym; usunąć przed pilotażem. Nigdy nie dotyczy prawdziwego konta `wojtiawge@gmail.com`.
 - Każda zmiana: `npm run build` → `npm test` → commit (z paczką `skupos.bundle.js`) → podbicie `CACHE` w `sw.js` → krótkie sprawozdanie.
+
+## 3a. Bezpieczeństwo (1.12.2026 — nie łam)
+- Ceny sprzedaży: wyzwalacz `chron_cene` zeruje `cennik.cena_sprzedaz` i `wydania.cena`, prawdziwa cena trafia do `ceny_prywatne` (SELECT tylko owner + accountant). Każda nowa kolumna z ceną sprzedaży / marżą = ten sam wzorzec, nigdy zwykła kolumna czytana przez personel.
+- Każda nowa tabela: RLS włączone, polityki `firma_id = my_firma()` + rola; test w `supabase/test_rls*.mjs`. Funkcje SECURITY DEFINER: `set search_path`, sprawdzenie `auth.uid()`/roli w środku, EXECUTE tylko `authenticated` (nigdy `anon`/`public`). Funkcje wyzwalaczy: `revoke all … from public, anon, authenticated`.
+- Front: zero skryptów z CDN (wszystko z npm do paczki), zero inline JS (CSP w `_headers`), nowe zewnętrzne adresy dopisać do `connect-src`. Deploy tylko przez `npm run dist` (strażnik sekretów).
+- Klucz AI tylko w Secrets funkcji `agent-ai` (JWT + limit `ai_zuzyj`). Żadnych danych osobowych w promptach.
+- Dane osobowe (klienci.dowod_nr, zdjęcia w buckecie `dowody`): minimum, bucket prywatny, podgląd tylko kierownik/owner.
+- Po każdej zmianie bazy: Supabase Advisors (security) → 0 nowych ostrzeżeń.
 
 ## 4. Architektura
 - `app.js` — cała aplikacja (React 18, `React.createElement`, bez JSX, style inline + blok `CSS` na końcu pliku). ~6000 linii. Komponenty: `Pulpit` (Dziś), `Intake` (przyjęcie, FPO/KPO), `Transakcje`, `Cennik`, `Magazyn`, `Ksiegowosc` (PCC-4, BDO), `InteligencjaCen` (Wynik), `DoradcaBiznesowy` (AI), `ClientApp` (portal klienta), `KategoriePanel` (menu „Szef”), `DocOverlay` + `FpoWydruk` (dokumenty).
