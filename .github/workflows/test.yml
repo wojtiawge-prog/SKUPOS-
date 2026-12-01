@@ -3,10 +3,13 @@ on:
   push:
     branches: [main]
   pull_request:
+# Dwa równoległe zadania (pełny `npm test` lokalnie trwa ~25 min):
+#  e2e    — lint, warstwa danych, e2e, audyt obliczeń
+#  ekrany — szczelność cen sprzedaży (leak) + złoto/format PL (format) na każdym ekranie każdej roli
 jobs:
   e2e:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -18,4 +21,20 @@ jobs:
       - run: npm run build
       - name: Paczka w repo jest aktualna
         run: git diff --exit-code skupos.bundle.js skupos.css || (echo "paczka (skupos.bundle.js / skupos.css) nieaktualna — uruchom npm run build i dodaj pliki" && exit 1)
-      - run: npm test
+      - run: node tests/lint.mjs && node tests/datalayer.test.mjs && node tests/e2e.mjs && node tests/audit.mjs
+  ekrany:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - name: Szczelność cen sprzedaży (role bez uprawnień)
+        run: node tests/leak.mjs
+      - name: Złoto i format polski (każdy ekran, ciemny i jasny)
+        run: node tests/format.mjs
