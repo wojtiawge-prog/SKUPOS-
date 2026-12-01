@@ -663,7 +663,7 @@ function InviteButton({ firmaId }) {
         if (!open || tab !== "klient" || qr) return;
         (async () => {
             try {
-                const m = await import("https://esm.sh/qrcode@1.5.3");
+                const m = await import("qrcode");
                 const fn = m.toDataURL || (m.default && m.default.toDataURL);
                 setQr(await fn(link, { width: 260, margin: 1, color: { dark: "#0b0e12", light: "#ffffff" } }));
             } catch (e) { }

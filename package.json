@@ -7,7 +7,8 @@
     "build": "tailwindcss -c tailwind.config.cjs -i ui/tw.css -o skupos.css --minify && esbuild entry.js --bundle --format=iife --minify --target=es2019 --jsx=automatic --loader:.js=jsx --define:process.env.NODE_ENV=\\\"production\\\" --outfile=skupos.bundle.js",
     "test": "node tests/lint.mjs && node tests/datalayer.test.mjs && node tests/e2e.mjs && node tests/audit.mjs",
     "lint": "node tests/lint.mjs",
-    "audit": "node tests/audit.mjs"
+    "audit": "node tests/audit.mjs",
+    "dist": "npm run build && node tests/dist.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.45.0",
@@ -15,6 +16,7 @@
     "clsx": "^2.1.1",
     "framer-motion": "^11.18.2",
     "lucide-react": "0.460.0",
+    "qrcode": "^1.5.3",
     "react": "18.3.1",
     "react-dom": "18.3.1",
     "tailwind-merge": "^3.7.1"

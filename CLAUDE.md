@@ -37,6 +37,7 @@ Szczegółowy plan etapów i komendy: `ROADMAP.md`. Ten plik: kontekst, zasady, 
 - `entry.js` → esbuild → `skupos.bundle.js` (commitowany; CI sprawdza, że jest aktualny).
 - `klient/` — portal klienta (ten sam kod, osobny manifest i ikona). Adres w `window.KLIENT_URL`.
 - `sw.js` — network-first, cache tylko offline. **Podbij `CACHE` przy każdym wdrożeniu.**
+- **Cloudflare Pages (gałąź `cloudflare-prep`, 1.12):** `npm run dist` buduje `dist/` WYŁĄCZNIE z publicznych plików (bez legal/, supabase/, docs/, tests/, v2/) + `_headers` (CSP bez skryptów inline, HSTS, X-Frame-Options DENY, nosniff). Rejestracja SW w `sw-reg.js` (zero inline JS). QR w zaproszeniach bundlowany z npm `qrcode` (bez esm.sh). `tests/dist.mjs` blokuje build, jeśli w dist jest klucz service_role / sk-ant / klucz prywatny. Ustawienia Pages: build `npm run dist`, katalog wyjściowy `dist`.
 - `supabase/` — migracje 0001–0005 (RLS per firma, role, numeracja FPO/KPO, zakaz kasowania przyjęć, ceny prywatne), funkcja `agent-ai`, testy RLS.
 - `legal/` — szkice regulaminu, polityki prywatności, umowy powierzenia (do prawnika).
 - `ui/` — **nowy wygląd (od 30.11.2026)**: JSX + Tailwind (bez preflight, `tailwind.config.cjs`, kolory z `--c-*`) + framer-motion. `kit.jsx` (KPI, chipy, licznik, przyciski), `shell.jsx` (sidebar, dolny pasek, Ctrl+K), `home.jsx` (pulpity), `txlist.jsx` (Przyjęcia), `intake.jsx` (kreator przyjęcia), `sheet.jsx` (bottom sheet), `client.jsx`. Pomocniki z `app.js` przez rejestr `ui/lib.js` (`L`). Build: `skupos.css` + `skupos.bundle.js`.

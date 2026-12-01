@@ -33,12 +33,6 @@
 <body>
 <div id="root"><div id="boot"><div style="text-align:center"><div class="logo"><span>S</span></div><div class="t">Ładowanie systemu…</div></div></div></div>
 <script src="skupos.bundle.js?v=84" defer></script>
-<script>
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js").catch(function (e) { console.warn("SW:", e); });
-    });
-  }
-</script>
+<script src="sw-reg.js" defer></script>
 </body>
 </html>
