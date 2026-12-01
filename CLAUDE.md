@@ -26,7 +26,7 @@ Szczegółowy plan etapów i komendy: `ROADMAP.md`. Ten plik: kontekst, zasady, 
 - **Sekrety nigdy w repo ani w czacie.** Klucz `service_role` nigdy w kodzie. Klucz AI tylko w Supabase → Edge Functions → Secrets.
 - **Nie dotykaj projektu Supabase „SkupOS Tata”.** SkupOS ma własną bazę SKUPOS-prod.
 - Migracje z `DROP` / kasowaniem danych tylko po „potwierdzam”.
-- Konta testowe: e-maile `@skupos.invalid` w SKUPOS-prod wolno tworzyć i trzeba je usunąć przed pilotażem. Hasło testowe `12345` (na prośbę właściciela) — tylko konta testowe, nigdy prawdziwe konto `wojtiawge@gmail.com`.
+- Konta testowe: e-maile `@skupos.invalid` w SKUPOS-prod — hasła NIGDY w repo. 1.12.2026 wszystkie konta testowe WYŁĄCZONE (`profile.aktywny=false`). Usunąć przed pilotażem. Nigdy nie dotyczy prawdziwego konta `wojtiawge@gmail.com`.
 - Każda zmiana: `npm run build` → `npm test` → commit (z paczką `skupos.bundle.js`) → podbicie `CACHE` w `sw.js` → krótkie sprawozdanie.
 
 ## 4. Architektura
