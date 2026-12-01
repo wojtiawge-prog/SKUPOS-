@@ -335,6 +335,7 @@ const DEFAULT_PERMS = {
     marketing: { ...BASE_PERMS, cennikView: true, marketing: true },
     accountant: { ...BASE_PERMS, transactions: true, cennikView: true, reports: true, accounting: true },
 };
+const isLocalMode = () => typeof window === "undefined" || window.APP_MODE === "local"; // podgląd z danymi pokazowymi; „owner” = chmura
 const daysTo = (dateStr) => { const t = new Date(dateStr + "T00:00:00"); const n = new Date(); n.setHours(0, 0, 0, 0); return Math.round((t - n) / 86400000); };
 const downloadText = (filename, text) => {
     try {
@@ -793,8 +794,9 @@ export default function App() {
     const [txClientFilter, setTxClientFilter] = useState("");
     useEffect(() => { const k = (e) => { if ((e.ctrlKey || e.metaKey) && String(e.key).toLowerCase() === "k") { e.preventDefault(); setPaletteOpen((o) => !o); } }; window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, []);
     const setBig = (b) => { setBigS(b); try { localStorage.setItem("sk_big", b ? "1" : "0"); } catch (e) { } };
-    const loadDemo = () => { setMaterials(seedMaterials()); const _dt = demoTransactions(); setTx(_dt); setDispatch(demoDispatch(_dt)); setPickups(demoPickups()); setZadania(demoTasks(users)); setTab("home"); };
-    const clearDemo = () => { setTx([]); setPickups([]); setZadania([]); setMaterials((prev) => prev.map((m) => ({ ...m, stock: 0 }))); };
+    // Dane pokazowe tylko w podglądzie (APP_MODE local). W chmurze wrzuciłyby fikcyjne przyjęcia do prawdziwej bazy, a „wyczyść” kasowałoby prawdziwe.
+    const loadDemo = () => { if (!isLocalMode()) return; setMaterials(seedMaterials()); const _dt = demoTransactions(); setTx(_dt); setDispatch(demoDispatch(_dt)); setPickups(demoPickups()); setZadania(demoTasks(users)); setTab("home"); };
+    const clearDemo = () => { if (!isLocalMode()) return; setTx([]); setPickups([]); setZadania([]); setMaterials((prev) => prev.map((m) => ({ ...m, stock: 0 }))); };
     if (!ready) {
         return (React.createElement("div", { style: rootBase },
             React.createElement("style", null, CSS),
@@ -889,7 +891,7 @@ export default function App() {
                 activeTab === "mkt" && can("marketing") && React.createElement(Marketing, { requests, materials, campaigns, setCampaigns, tx, company }),
                 activeTab === "wyw" && can("pickups") && React.createElement(Wywozy, { pickups, setPickups }),
                 activeTab === "ksieg" && can("accounting") && React.createElement(Ksiegowosc, { tx, dispatch, materials, stock, company }),
-                activeTab === "ai" && (can("marketing") || can("accounting")) && React.createElement(DoradcaBiznesowy, { materials: materials.map((m) => ({ ...m, stock: stock[m.id] ?? 0 })), company, tx }),
+                activeTab === "ai" && (can("marketing") || can("accounting")) && React.createElement(DoradcaBiznesowy, { materials: materials.map((m) => ({ ...m, stock: stock[m.id] ?? 0 })), company, tx, isOwner }),
                 activeTab === "nadzorca" && (can("marketing") || can("accounting")) && React.createElement(NadzorcaAI, { tx: tx, materials: materials }),
                 activeTab === "social" && can("marketing") && React.createElement(SocialAuto, { materials: materials, company: company }),
                 activeTab === "konkur" && can("cennikView") && React.createElement(KonkurencjaView, { materials: materials }),
@@ -1257,7 +1259,7 @@ function Pulpit({ buyers, zadania, setZadania, openPalette, tx, dispatch, mm, ma
                     notifCount > 0 && React.createElement("span", { style: { position: "absolute", top: -3, right: -3, minWidth: 17, height: 17, padding: "0 4px", borderRadius: 99, background: "var(--red)", color: "#fff", fontSize: 11.5, fontWeight: 800, display: "grid", placeItems: "center" } }, notifCount))),
                 React.createElement("button", { onClick: () => setSetOpen(true), style: iconBtn },
                     React.createElement(Settings, { size: 18 })))),
-        isOwner && tx.length < 5 && (React.createElement(Card, { style: { marginTop: 18, background: "linear-gradient(135deg, rgba(16,185,129,.18), rgba(16,185,129,.05))", border: "1px solid rgba(16,185,129,.4)" } },
+        isOwner && isLocalMode() && tx.length < 5 && (React.createElement(Card, { style: { marginTop: 18, background: "linear-gradient(135deg, rgba(16,185,129,.18), rgba(16,185,129,.05))", border: "1px solid rgba(16,185,129,.4)" } },
             React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 8, marginBottom: 7 } },
                 React.createElement(Sparkles, { size: 19, color: "var(--copper)" }),
                 React.createElement("span", { style: { fontFamily: "var(--display)", fontWeight: 800, fontSize: 16 } }, "Poka\u017C apk\u0119 w akcji")),
@@ -1352,7 +1354,7 @@ function Pulpit({ buyers, zadania, setZadania, openPalette, tx, dispatch, mm, ma
                 React.createElement("button", { style: { ...btnGhost, marginTop: 10, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }, onClick: () => { setSetOpen(false); openPerms && openPerms(); } },
                     React.createElement(ShieldCheck, { size: 17 }),
                     " Uprawnienia r\u00F3l"),
-                React.createElement("div", { style: { height: 1, background: "var(--line)", margin: "18px 0" } }),
+                isLocalMode() && React.createElement(React.Fragment, null, React.createElement("div", { style: { height: 1, background: "var(--line)", margin: "18px 0" } }),
                 React.createElement("div", { style: { ...sectionTitle, margin: "4px 2px 9px" } }, "Dane pokazowe (demo)"),
                 React.createElement("button", { style: { ...btnCopper }, onClick: () => { loadDemo && loadDemo(); setSetOpen(false); } },
                     React.createElement(Sparkles, { size: 17 }),
@@ -1363,7 +1365,7 @@ function Pulpit({ buyers, zadania, setZadania, openPalette, tx, dispatch, mm, ma
                     } } },
                     React.createElement(Trash2, { size: 16 }),
                     " Wyczy\u015B\u0107 wszystkie dane"),
-                React.createElement("div", { style: { fontSize: 13, color: "var(--muted)", marginTop: 9, lineHeight: 1.55 } }, "\u201EZa\u0142aduj\" wype\u0142nia apk\u0119 przyk\u0142adowym skupem (transakcje z ostatnich tygodni, magazyn, wywozy, zadania) \u2014 idealne do pokazania klientowi. \u201EWyczy\u015B\u0107\" przygotowuje apk\u0119 do pracy na czysto."),
+                React.createElement("div", { style: { fontSize: 13, color: "var(--muted)", marginTop: 9, lineHeight: 1.55 } }, "\u201EZa\u0142aduj\" wype\u0142nia apk\u0119 przyk\u0142adowym skupem (transakcje z ostatnich tygodni, magazyn, wywozy, zadania) \u2014 idealne do pokazania klientowi. \u201EWyczy\u015B\u0107\" przygotowuje apk\u0119 do pracy na czysto.")),
                 React.createElement("div", { style: { height: 1, background: "var(--line)", margin: "18px 0" } }),
                 React.createElement("div", { style: { ...sectionTitle, margin: "4px 2px 9px" } }, "Serwer AI (w\u0142\u0105cza funkcje AI)"),
                 React.createElement("input", { style: inputStyle, placeholder: "https://twoj-worker.workers.dev", defaultValue: (() => { try {
@@ -2316,7 +2318,7 @@ function KonsolidacjaTransportu({ materials, stock, isOwner = true, cost = {} })
                             React.createElement("span", { style: { fontSize: 22 } }, ikona),
                             React.createElement("div", null,
                                 React.createElement("div", { style: { fontWeight: 700, fontSize: 14 } }, nazwa),
-                                React.createElement("div", { style: { fontSize: 13, color: "var(--muted)" } }, mass > 0 ? fmt0(val) : "brak na stanie"))),
+                                React.createElement("div", { style: { fontSize: 13, color: "var(--muted)" } }, mass > 0 ? (isOwner ? fmt0(val) : "na placu") : "brak na stanie"))), // val = po cenie sprzedaży → tylko właściciel
                         React.createElement("span", { style: { fontSize: 12.5, fontWeight: 800, color: st.kol, background: "var(--surface2)", padding: "5px 11px", borderRadius: 99 } },
                             st.ic,
                             " ",
@@ -3703,7 +3705,7 @@ function DorAnaliza({ tx, materials, akcent }) {
     if (prv > 0 && cur < prv * 0.6 && now.getDate() > 15)
         recs.push(`Bieżący miesiąc słabszy od poprzedniego — sprawdź aktywność dostawców i ceny względem konkurencji.`);
     if (recs.length === 0)
-        recs.push(`Dodaj transakcje lub załaduj dane pokazowe (Pulpit → „Załaduj dane pokazowe"), aby zobaczyć analizę swojego biznesu.`);
+        recs.push(isLocalMode() ? `Dodaj transakcje lub załaduj dane pokazowe (Pulpit → „Załaduj dane pokazowe"), aby zobaczyć analizę swojego biznesu.` : `Zapisz pierwsze przyjęcia — analiza pojawi się automatycznie.`);
     const card = { background: DOR_PANEL, border: `1px solid ${DOR_HAIR}`, borderRadius: 14, padding: 15, marginBottom: 12 };
     const lab = { fontSize: 12, fontWeight: 700, color: DOR_STEELD, textTransform: "uppercase", letterSpacing: ".08em" };
     const Bar = ({ frac, color }) => (React.createElement("div", { style: { height: 7, borderRadius: 99, background: DOR_HAIR, overflow: "hidden", marginTop: 6 } },
@@ -3767,7 +3769,7 @@ function dorSpecjalisci() {
             quick: ["Jak legalnie obniżyć podatki", "PCC-4 — kiedy i jak rozliczać", "Czy opłaca mi się być VAT-owcem", "Jakie koszty mogę odliczyć (KUP)"] },
     ];
 }
-function dorKontekst(tx, materials, firma) {
+function dorKontekst(tx, materials, firma, zCenamiSprzedazy = false) { // ceny sprzedaży/marża w kontekście AI tylko dla właściciela (CLAUDE.md §3)
     const txx = tx || [];
     const mats = materials || [];
     const fz = (n) => Math.round(n).toLocaleString("pl-PL");
@@ -3812,7 +3814,7 @@ function dorKontekst(tx, materials, firma) {
         `- Obrót łączny w systemie: ${fz(total)} zł z ${txx.length} transakcji, ok. ${fz(naDzien)} zł/dzień.`,
         `- Bieżący miesiąc: ${fz(cur)} zł. Poprzedni miesiąc: ${fz(prv)} zł.` + (trend !== null ? ` Trend m/m: ${trend >= 0 ? "+" : ""}${trend}%.` : ""),
         `- Główne materiały wg obrotu: ${matTxt}.`,
-        margPct !== null ? `- Szacowana marża handlowa (z cennika): ~${margPct}%.` : "",
+        zCenamiSprzedazy && margPct !== null ? `- Szacowana marża handlowa (z cennika): ~${margPct}%.` : "",
         `- Udział gotówki w obrocie: ${cashPct}%.`,
         `- Wartość magazynu: ${fz(stockVal)} zł; najwięcej kapitału zamrożone w: ${stockTxt || "—"}.`,
         `- Liczba dostawców: ${sups.length}; największy odpowiada za ${topSupPct}% obrotu.`,
@@ -3981,7 +3983,7 @@ function DorRich({ text, akcent, plain }) {
         return null;
     }));
 }
-function DoradcaBiznesowy({ materials, company, tx }) {
+function DoradcaBiznesowy({ materials, company, tx, isOwner = false }) {
     const SPECJALISCI = dorSpecjalisci();
     const [aktywny, setAktywny] = useState("analiza");
     const [watki, setWatki] = useState(() => ({ analiza: [], prezes: [], mkt: [], sales: [], ksieg: [], ...dorLS("sk_dor_watki_v1", {}) }));
@@ -4024,7 +4026,7 @@ function DoradcaBiznesowy({ materials, company, tx }) {
             done(full);
         } }, 11);
     };
-    const kontekstTxt = dorKontekst(tx, materials, firma);
+    const kontekstTxt = dorKontekst(tx, materials, firma, isOwner);
     const propozycje = (id) => ({
         mkt: ["Rozpisz to na konkretne dni", "Jaki budżet przeznaczyć?", "Pokaż przykładowy post"],
         sales: ["Napisz gotowy skrypt rozmowy", "Ile bonusu, by się opłacało?", "Jak znaleźć takie firmy?"],

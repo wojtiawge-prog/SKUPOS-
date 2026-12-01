@@ -186,7 +186,7 @@ export function OwnerHome({ tx, dispatch, materials, mm, buyers, settings, setSe
     <Screen>
       {/* HERO: dzisiejszy zysk */}
       <motion.div whileTap={{ scale: 0.99 }} onClick={() => setProfitOpen(true)} className="relative mt-5 cursor-pointer" role="button" aria-label="Dzisiejszy zysk — szczegóły per odbiorca">
-        <div className="absolute -inset-x-6 -top-8 h-48 rounded-full bg-gold/10 blur-3xl pointer-events-none" />
+        <div className="absolute inset-x-0 -top-8 h-48 rounded-full bg-gold/10 blur-3xl pointer-events-none" />
         <div className="relative rounded-[22px] bg-gradient-to-b from-surface2 to-surface p-5 sm:p-7 shadow-glowGold">
           <div className="flex items-center justify-between"><Label className="text-gold">Dzisiejszy zysk</Label><span className="text-[12px] text-muted flex items-center gap-1">per odbiorca <ChevronRight size={14} /></span></div>
           <div className="text-hero text-gold mt-2"><CountUp value={T.profit} format={zl} duration={1.1} /></div>

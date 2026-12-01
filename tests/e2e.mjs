@@ -124,6 +124,35 @@ console.log("SkupOS e2e");
   ok("kierowca widzi swoje odbiory", await k.p.getByText("Twoje odbiory").isVisible());
   await k.ctx.close();
 }
+{ // 5. Dane pokazowe tylko w podglądzie — w chmurze wrzuciłyby fikcyjne przyjęcia do prawdziwej bazy
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const p = await ctx.newPage();
+  await p.route(/fonts\.g|supabase\.co|anthropic/, (r) => r.abort());
+  await p.goto(URL); await p.waitForTimeout(1500);
+  const wStart = await p.evaluate(() => document.documentElement.scrollWidth);
+  ok("pusty start: mieści się w 390 px", wStart <= 390, wStart + " px");
+  ok("podgląd: karta 'Załaduj dane pokazowe' jest (kontrola)", await p.getByText("Załaduj dane pokazowe").isVisible());
+  const openSettings = async () => { await p.locator("button:has(svg.lucide-settings)").first().evaluate((b) => b.click()); await p.getByText("Uprawnienia ról").first().waitFor({ timeout: 3000 }); };
+  let sOk = true; try { await openSettings(); } catch (e) { sOk = false; console.log("    ", e.message.split("\n")[0]); }
+  ok("podgląd: ustawienia mają sekcję 'Dane pokazowe' (kontrola)", sOk && await p.getByText("Dane pokazowe (demo)").count() > 0);
+  await p.keyboard.press("Escape"); await p.reload(); await p.waitForTimeout(1500);
+  // przełączenie na tryb chmury (bez prawdziwej bazy: ta sama aplikacja, APP_MODE = właściciel w chmurze)
+  await p.evaluate(() => { window.APP_MODE = "owner"; });
+  await p.locator("nav button", { hasText: "Ceny" }).click(); await p.waitForTimeout(300);
+  await p.locator("nav button", { hasText: "Dziś" }).click(); await p.waitForTimeout(500);
+  ok("chmura: brak karty 'Pokaż apkę w akcji'", !(await p.getByText("Pokaż apkę w akcji").count()));
+  ok("chmura: brak przycisku 'Załaduj dane pokazowe'", !(await p.getByText("Załaduj dane pokazowe").count()));
+  ok("chmura: brak przełącznika profili", !(await p.locator(".sk-switch").count()) && !(await p.getByText("Przełącz profil").count()));
+  let cOk = true; try { await openSettings(); } catch (e) { cOk = false; console.log("    ", e.message.split("\n")[0]); }
+  ok("chmura: ustawienia otwarte", cOk);
+  ok("chmura: ustawienia bez sekcji 'Dane pokazowe' i 'Wyczyść wszystkie dane'", !(await p.getByText("Dane pokazowe (demo)").count()) && !(await p.getByText("Wyczyść wszystkie dane").count()));
+  await ctx.close();
+  const c = await fresh(); // portal klienta: szerokość
+  await c.p.evaluate(() => localStorage.setItem("sk_session_v2", JSON.stringify("u_klient"))); await c.p.reload(); await c.p.waitForTimeout(1500);
+  const wK = await c.p.evaluate(() => document.documentElement.scrollWidth);
+  ok("portal klienta: mieści się w 390 px", wK <= 390, wK + " px");
+  await c.ctx.close();
+}
 await browser.close();
 console.log(`\n${passed} OK, ${failed} błędów`);
 process.exit(failed ? 1 : 0);

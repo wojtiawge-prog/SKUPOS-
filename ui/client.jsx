@@ -14,7 +14,7 @@ export function ClientHero({ mine }) {
   return (
     <div className="mt-5">
       <div className="relative">
-        <div className="absolute -inset-x-6 -top-6 h-40 rounded-full bg-primary/10 blur-3xl pointer-events-none" />
+        <div className="absolute inset-x-0 -top-6 h-40 rounded-full bg-primary/10 blur-3xl pointer-events-none" />
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="relative rounded-[22px] bg-gradient-to-b from-surface2 to-surface p-5 shadow-glowGreen">
           <Label>Zarobione w tym miesiącu</Label>
           <div className="text-hero text-primary mt-2"><CountUp value={earned} format={zl} /></div>

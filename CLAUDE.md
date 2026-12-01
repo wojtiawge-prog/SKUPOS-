@@ -96,5 +96,6 @@ Właściciel zatwierdził pełny brief redesignu:
 
 ## 8. Testy i jakość
 - `npm test` = `tests/lint.mjs` (pełna kompilacja, 0 ostrzeżeń) + `tests/datalayer.test.mjs` + `tests/e2e.mjs` + `tests/audit.mjs` (audyt obliczeń: kontrolowany zestaw danych, niezależne przeliczenie pulpitu, przyjęć, magazynu, Papierów, PCC i historii, filtr metalu w Przyjęciach, przecinek w polach cen — 23 sprawdzenia) (Playwright, 17 sprawdzeń: menu, wszystkie ekrany Szefa bez błędów JS, brak poziomego przewijania na 390 px, FPO A4/80 mm, stały klient po tablicy, zapis przyjęcia + dziennik, CSV, kopia bez sesji, role).
+- `tests/leak.mjs` (od 1.12, w `npm test`): szczelność cen sprzedaży metodą różnicową — te same dane z cenami sprzedaży ×1,37; każdy ekran/zakładka/szczegół przyjęcia/dokument FPO/kontekst AI roli bez uprawnień musi wyglądać identycznie. Plus słowa marża/zysk/cena sprzedaży i szerokość ≤ 390 px na każdym ekranie. Kontrole u właściciela pilnują, że test w ogóle działa. Wyjątki tylko w `ALLOW` (decyzje właściciela). Przeglądarka testowa z `prefers-reduced-motion` (bez count-up).
 - GitHub Actions uruchamia testy na każdym pushu do `main`.
 - Po zmianach UI: zrzuty ekranów telefon (390 px) i laptop (1440 px), tryb ciemny i jasny, każda rola.

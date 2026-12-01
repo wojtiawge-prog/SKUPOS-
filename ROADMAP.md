@@ -45,6 +45,11 @@ Obliczeń pieniędzy (CLAUDE.md § Pieniądze) NIE zmieniamy — tylko etykiety,
 | 8888 | **„Dzień w skupie” — przegląd terenowy.** Każda rola, 390 px, jasny motyw na słońce: kontrast AA mierzony automatycznie (skrypt), cele dotyku ≥ 48 px (skrypt), test „jedną ręką” (strefa kciuka), mierzony czas i liczba tapnięć przyjęcia (cel: stały klient ≤ 20 s, ≤ 10 tapnięć). Poprawki znalezisk; Kierowca i Podpowiedzi odchudzone (bez ścian tekstu i czerwonych pasków). | Raport z liczbami (kontrast, cele dotyku, tapnięcia) + porównanie przed/po w `docs/redesign/porownanie.html`. |
 | 9999 | **Próba generalna pilotażu.** Pełny scenariusz 1 dnia na środowisku testowym w trybie chmury: 3 firmy (w tym 4 punkty), wszystkie role, przyjęcia, wydanie, Papiery, portal klienta, offline; usunięcie kont testowych (lista do potwierdzenia); checklista „wdrażamy” (CACHE, tryb chmury domyślny, Sentry, kopie). | Raport gotowości „GO / NO-GO” z listą blokerów; aplikacja czeka na „wdrażamy”. |
 
+**Stan:**
+- [x] 1111 (1.12) — wyciek w Konsolidacji transportu naprawiony; Doradca AI nie wysyła marży do modelu dla nie-właściciela; dane pokazowe i „Wyczyść wszystkie dane” tylko w podglądzie; poświata hero bez przewijania w bok. Nowy `tests/leak.mjs` (metoda różnicowa, 6 ról + kontrola u właściciela, ekrany + zakładki + szczegóły przyjęcia + dokument FPO + kontekst AI, szerokość 390 px). Wyjątek: księgowa w Papierach (decyzja otwarta §6b).
+- Korekta do 5555/6666 (1.12): punkty skupu JUŻ są w aplikacji (`PunktSwitch`, `PunktyPanel`, filtr przyjęć/wydań/magazynu, `profile.punkt_id`, tabela `punkty` w chmurze) — ale tabeli `punkty` nie ma w migracjach w repo (dryf repo ↔ baza). 5555 = migracja `0006` odtwarzająca stan bazy + RLS + numeracja; 6666 = dokończenie wyglądu, filtr w Wyniku/Papierach, tryb lokalny z punktami.
+- Do 8888: komunikat „Raport dnia zapisany” (po godzinie raportu) zasłania przyciski w prawym górnym rogu pulpitu.
+
 Kolejność i terminy: 1111 (1.12, noc) → 2222 → 3333 → 4444 (do 10.12, S8) → 5555 → 6666 (do 14.12) → 7777 → 8888 (do 18.12) → 9999 (19–20.12).
 Po pilotażu (komendy nadamy później): Doradca, Wywozy, Konkurencja, Zadania na `ui/`.
 
