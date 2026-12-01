@@ -65,7 +65,7 @@ Szczegółowy plan etapów i komendy: `ROADMAP.md`. Ten plik: kontekst, zasady, 
 - Prezes nie przedstawia się „Jestem Twoim Prezesem” — zamiast tego lekka szpilka w ego właściciela.
 
 ## 5. Komendy właściciela
-`1` sprawozdanie · `111`–`999` etapy (opis w `ROADMAP.md`) · `wdrażamy` podgląd → produkcja · `stop` zakończ krok, zapisz stan, czekaj.
+`1` sprawozdanie · `111`–`999` etapy (opis w `ROADMAP.md`) · `1111`–`9999` etapy pilotażu 22.12 (ROADMAP.md § Pilotaż; jedna komenda = cały etap w jednej sesji) · `wdrażamy` podgląd → produkcja · `stop` zakończ krok, zapisz stan, czekaj.
 
 ## 6. Wygląd (decyzja 30.11.2026)
 Właściciel zatwierdził pełny brief redesignu:
