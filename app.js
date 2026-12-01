@@ -9,7 +9,7 @@ import { Sheet as SheetV2 } from "./ui/sheet.jsx";
 import { IntakeWizard } from "./ui/intake.jsx";
 import { ClientHero } from "./ui/client.jsx";
 import { CennikList } from "./ui/cennik.jsx";
-import { SegTabs } from "./ui/kit.jsx";
+import { SegTabs, zlShort } from "./ui/kit.jsx";
 import { PapieryKpi } from "./ui/papiery.jsx";
 import { Scale, Recycle, Receipt, Banknote, Building2, User, Truck, Warehouse, Factory, Camera, ScanLine, Search, Plus, Coins, TrendingUp, FileText, ChevronRight, ChevronLeft, Check, X, Trash2, ArrowRight, MapPin, Wallet, BadgeCheck, Clock, AlertTriangle, Settings, CreditCard, Printer, Smartphone, Bell, RefreshCw, Sparkles, Calculator, LogOut, Inbox, Send, MessageSquare, ShieldCheck, Megaphone, MoreHorizontal, Users, Download } from "lucide-react";
 /* ─────────── storage ─────────── */
@@ -75,6 +75,9 @@ const plnShort = (n) => Math.round(n).toLocaleString("pl-PL") + " zł";
 const kg = (n) => (Math.round(n * 10) / 10).toLocaleString("pl-PL", { maximumFractionDigits: 1 }) + " kg";
 const PL_MON = ["stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca", "sierpnia", "września", "października", "listopada", "grudnia"];
 const fmtTs = (ts) => { const d = new Date(ts); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const PL_MON3 = ["sty", "lut", "mar", "kwi", "maj", "cze", "lip", "sie", "wrz", "paź", "lis", "gru"];
+// Data na ekran po polsku: „1 gru”, z rokiem tylko gdy inny niż bieżący („14 lis 2025”). Przyjmuje „2026-12-01”, timestamp albo Date.
+const dataPL = (v) => { if (v == null || v === "") return ""; const d = typeof v === "string" && /^\d{4}-\d{2}-\d{2}/.test(v) ? new Date(v.slice(0, 10) + "T12:00:00") : new Date(v); if (isNaN(d)) return String(v); return `${d.getDate()} ${PL_MON3[d.getMonth()]}` + (d.getFullYear() !== new Date().getFullYear() ? ` ${d.getFullYear()}` : ""); };
 const fmtDate = (ts) => { const d = new Date(ts); return `${d.getDate()} ${PL_MON[d.getMonth()]} ${d.getFullYear()}`; };
 const fnorm = (s) => (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 /* ─────────── seed data ─────────── */
@@ -1097,8 +1100,8 @@ function PriceTicker({ materials, stock }) {
             const col = (C[m.g] || {}).color || "var(--copper)";
             return React.createElement("div", { key: m.id, style: { flexShrink: 0, padding: "8px 11px", borderRadius: 12, background: "var(--surface)", border: "1px solid var(--line)", animation: `rise .5s ${i * 0.05}s both`, minWidth: 128 } },
                 React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 6, fontSize: 12.5, fontWeight: 700, whiteSpace: "nowrap" } }, React.createElement("span", { style: { width: 8, height: 8, borderRadius: 3, background: col } }), m.n),
-                React.createElement("div", { style: { fontFamily: "var(--mono)", fontSize: 13.5, fontWeight: 800, marginTop: 3 } }, m.buy.toFixed(2), React.createElement("span", { style: { color: "var(--faint)", fontWeight: 600, fontSize: 11.5 } }, " zł/kg")),
-                m.sell > 0 && React.createElement("div", { style: { fontSize: 11.5, color: marg >= 0 ? "var(--green)" : "var(--red)", fontWeight: 700, marginTop: 1 } }, `huta ${m.sell.toFixed(2)} · ${marg >= 0 ? "+" : ""}${marg.toFixed(2)}/kg`));
+                React.createElement("div", { style: { fontFamily: "var(--mono)", fontSize: 13.5, fontWeight: 800, marginTop: 3 } }, m.buy.toFixed(2).replace(".", ","), React.createElement("span", { style: { color: "var(--faint)", fontWeight: 600, fontSize: 11.5 } }, " zł/kg")),
+                m.sell > 0 && React.createElement("div", { style: { fontSize: 11.5, color: marg >= 0 ? "var(--green)" : "var(--red)", fontWeight: 700, marginTop: 1 } }, `huta ${m.sell.toFixed(2).replace(".", ",")} · ${marg >= 0 ? "+" : ""}${marg.toFixed(2).replace(".", ",")}/kg`));
         }));
 }
 /* Trend 14 dni: słupki = wypłacone za skup, kropki/linia = sprzedaż do huty */
@@ -1286,7 +1289,7 @@ function Pulpit({ buyers, zadania, setZadania, openPalette, tx, dispatch, mm, ma
                     React.createElement("div", null,
                         React.createElement("div", { style: { fontFamily: "var(--display)", fontWeight: 700, fontSize: 15 } },
                             "Podsumowanie ",
-                            t),
+                            dataPL(t)),
                         React.createElement("div", { style: { fontSize: 13.5, color: "var(--muted)", marginTop: 2 } },
                             reports.some((r) => r.dayKey === t) ? "Raport zapisany dzisiaj " : settings.reportOn ? `Auto o ${settings.reportHour}` : "Auto wyłączone",
                             " \u00B7 zapisanych: ",
@@ -1524,7 +1527,7 @@ function KonkurencjaView({ materials }) {
         setAiBusy(true);
         setAnalizaAI(null);
         try {
-            const naszeTxt = Object.entries(naszeCeny).map(([g, c]) => `${(METAL_LBL[g] || g)}: ${c.toFixed(2)} zł/kg`).join(", ");
+            const naszeTxt = Object.entries(naszeCeny).map(([g, c]) => `${(METAL_LBL[g] || g)}: ${c.toFixed(2).replace(".", ",")} zł/kg`).join(", ");
             const konkTxt = konkurenci.map(k => `${k.nazwa} (${k.odleglosc} km): ${Object.entries(k.ceny || {}).map(([g, c]) => `${(METAL_LBL[g] || g)} ${c} zł`).join(", ")}${k.notatka ? " — " + k.notatka : ""}`).join("\n");
             const sys = `Jesteś doradcą strategicznym skupu złomu w Polsce. Przeanalizuj moje ceny vs konkurencja i daj konkretną strategię: gdzie podnieść ceny, by przyciągnąć dostawców; gdzie mogę je obniżyć bez utraty klientów; jak wykorzystać słabości konkurencji (np. ktoś daje mało za miedź). Konkretnie, po polsku, z kwotami w zł. Możesz użyć nagłówków (###), pogrubień (**) i list (-).`;
             const res = await fetch("https://api.anthropic.com/v1/messages", {
@@ -1568,7 +1571,7 @@ function KonkurencjaView({ materials }) {
         ponizej: { lbl: "Poniżej średniej", kol: "var(--amber)", ic: "▼", opis: "Klienci mogą iść do konkurencji" },
         najnizej: { lbl: "Najniższa cena", kol: "var(--red)", ic: "", opis: "Tracisz dostawców — rozważ podwyżkę" },
     };
-    const fmt = v => v.toFixed(2) + " zł";
+    const fmt = v => v.toFixed(2).replace(".", ",") + " zł";
     return (React.createElement("div", { style: { marginTop: 14 } },
         React.createElement(Card, { style: { background: "rgba(156,163,175,.08)", border: "1px solid rgba(156,163,175,.25)", marginBottom: 14 } },
             React.createElement("div", { style: { fontSize: 14, lineHeight: 1.6, color: "var(--muted)" } }, "Dodaj okoliczne skupy i ich ceny (z profili Facebook, Google Maps lub wizyt). Apka poka\u017Ce, gdzie jeste\u015B konkurencyjny, a gdzie tracisz dostawc\u00F3w.")),
@@ -1576,9 +1579,9 @@ function KonkurencjaView({ materials }) {
             const syg = [];
             pozycja.forEach(p => {
                 if (p.status === "najnizej")
-                    syg.push({ sev: "red", txt: `Tracisz dostawców **${METAL_LBL[p.g]}** — masz najniższą cenę w okolicy (${p.nasza.toFixed(2)} vs max ${p.maxKonk.toFixed(2)} zł). Podnieś, by ich odzyskać.` });
+                    syg.push({ sev: "red", txt: `Tracisz dostawców **${METAL_LBL[p.g]}** — masz najniższą cenę w okolicy (${p.nasza.toFixed(2).replace(".", ",")} vs max ${p.maxKonk.toFixed(2).replace(".", ",")} zł). Podnieś, by ich odzyskać.` });
                 else if (p.status === "ponizej")
-                    syg.push({ sev: "amber", txt: `**${METAL_LBL[p.g]}** poniżej średniej (${p.nasza.toFixed(2)} vs śr. ${p.sredniaKonk.toFixed(2)} zł) — część dostawców może iść do konkurencji.` });
+                    syg.push({ sev: "amber", txt: `**${METAL_LBL[p.g]}** poniżej średniej (${p.nasza.toFixed(2).replace(".", ",")} vs śr. ${p.sredniaKonk.toFixed(2).replace(".", ",")} zł) — część dostawców może iść do konkurencji.` });
                 else if (p.status === "najwyzej")
                     syg.push({ sev: "green", txt: `Wygrywasz **${METAL_LBL[p.g]}** — najwyższa cena w okolicy. Przyciągasz dostawców; pilnuj marży.` });
             });
@@ -1658,11 +1661,11 @@ function KonkurencjaView({ materials }) {
                 const lepszy = nasza != null && nasza >= ich;
                 return (React.createElement("div", { key: g, style: { flex: "1 1 30%", minWidth: 90, background: "var(--surface2)", borderRadius: 9, padding: "8px 10px" } },
                     React.createElement("div", { style: { fontSize: 12, color: "var(--muted)", marginBottom: 3 } }, METAL_LBL[g]),
-                    React.createElement("div", { style: { fontFamily: "var(--mono)", fontWeight: 700, fontSize: 14.5 } }, ich.toFixed(2)),
+                    React.createElement("div", { style: { fontFamily: "var(--mono)", fontWeight: 700, fontSize: 14.5 } }, ich.toFixed(2).replace(".", ",")),
                     nasza != null && (React.createElement("div", { style: { fontSize: 11.5, fontWeight: 700, color: lepszy ? "var(--green)" : "var(--amber)", marginTop: 2 } },
                         lepszy ? "▲" : "▼",
                         " Ty: ",
-                        nasza.toFixed(2)))));
+                        nasza.toFixed(2).replace(".", ",")))));
             })),
             k.notatka && React.createElement("div", { style: { fontSize: 13.5, color: "var(--muted)", marginTop: 8, fontStyle: "italic" } },
                 "",
@@ -1856,19 +1859,19 @@ Odpowiedz WYŁĄCZNIE czystym JSON (tablica): [{"metal":"nazwa","kierunek":"w g�
                         React.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center" } },
                             React.createElement("span", { style: { fontWeight: 700, fontSize: 15 } }, a.n),
                             React.createElement("span", { style: { fontFamily: "var(--mono)", fontWeight: 800, fontSize: 15, color: "var(--red)" } },
-                                a.marza.toFixed(1),
+                                a.marza.toFixed(1).replace(".", ","),
                                 "%")),
                         React.createElement("div", { style: { fontSize: 13.5, color: "var(--muted)", marginTop: 3 } },
                             "skup ",
-                            a.buy.toFixed(2),
+                            a.buy.toFixed(2).replace(".", ","),
                             " \u2192 sprzeda\u017C ",
-                            a.sell.toFixed(2),
+                            a.sell.toFixed(2).replace(".", ","),
                             " \u00B7 zysk ",
                             fmt(a.marzaKg),
                             "/kg"),
                         React.createElement("div", { style: { fontSize: 13.5, marginTop: 5, color: "var(--amber)" } },
                             "Sugestia: podnie\u015B sprzeda\u017C do ",
-                            (a.buy * (1 + progi.dobry / 100)).toFixed(2),
+                            (a.buy * (1 + progi.dobry / 100)).toFixed(2).replace(".", ","),
                             " z\u0142/kg (mar\u017Ca ",
                             progi.dobry,
                             "%)")))))),
@@ -1887,14 +1890,14 @@ Odpowiedz WYŁĄCZNIE czystym JSON (tablica): [{"metal":"nazwa","kierunek":"w g�
                         React.createElement("div", null,
                             React.createElement("span", { style: { fontWeight: 600, fontSize: 15 } }, a.n),
                             React.createElement("div", { style: { fontSize: 13, color: "var(--muted)" } },
-                                a.buy.toFixed(2),
+                                a.buy.toFixed(2).replace(".", ","),
                                 " \u2192 ",
-                                a.sell.toFixed(2),
+                                a.sell.toFixed(2).replace(".", ","),
                                 " \u00B7 ",
                                 fmt(a.marzaKg),
                                 "/kg")),
                         React.createElement("span", { style: { fontFamily: "var(--mono)", fontWeight: 700, fontSize: 14, color: "var(--amber)" } },
-                            a.marza.toFixed(1),
+                            a.marza.toFixed(1).replace(".", ","),
                             "%")))))))),
             React.createElement("div", { style: sectionTitle }, "Zdrowie mar\u017Cy \u2014 wszystkie materia\u0142y"),
             React.createElement(Card, { pad: 4 }, analiza.sort((a, b) => a.marza - b.marza).map((a, i) => (React.createElement("div", { key: a.id, style: { display: "flex", alignItems: "center", gap: 10, padding: "10px", borderBottom: i < analiza.length - 1 ? "1px solid var(--line)" : "none" } },
@@ -1902,13 +1905,13 @@ Odpowiedz WYŁĄCZNIE czystym JSON (tablica): [{"metal":"nazwa","kierunek":"w g�
                 React.createElement("div", { style: { flex: 1, minWidth: 0 } },
                     React.createElement("div", { style: { fontSize: 15, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, a.n),
                     React.createElement("div", { style: { fontSize: 12.5, color: "var(--muted)" } },
-                        a.buy.toFixed(2),
+                        a.buy.toFixed(2).replace(".", ","),
                         " \u2192 ",
-                        a.sell.toFixed(2),
+                        a.sell.toFixed(2).replace(".", ","),
                         " z\u0142/kg")),
                 React.createElement("div", { style: { textAlign: "right" } },
                     React.createElement("div", { style: { fontFamily: "var(--mono)", fontWeight: 700, fontSize: 14, color: POZIOM_KOL[a.poziom] } },
-                        a.marza.toFixed(0),
+                        a.marza.toFixed(0).replace(".", ","),
                         "%"),
                     React.createElement("div", { style: { fontSize: 11, fontWeight: 700, color: POZIOM_KOL[a.poziom], textTransform: "uppercase" } }, POZIOM_LBL[a.poziom])))))),
             React.createElement(Card, { style: { marginTop: 14 } },
@@ -1936,11 +1939,11 @@ Odpowiedz WYŁĄCZNIE czystym JSON (tablica): [{"metal":"nazwa","kierunek":"w g�
                         React.createElement("div", null,
                             React.createElement("div", { style: { fontWeight: 700, fontSize: 15 } }, METAL_LBL[metal] || metal),
                             React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 8, marginTop: 4 } },
-                                React.createElement("span", { style: { fontFamily: "var(--mono)", fontWeight: 800, fontSize: 20 } }, d.now.toFixed(2)),
+                                React.createElement("span", { style: { fontFamily: "var(--mono)", fontWeight: 800, fontSize: 20 } }, d.now.toFixed(2).replace(".", ",")),
                                 React.createElement("span", { style: { fontSize: 13.5, fontWeight: 700, color: up ? "var(--green)" : "var(--red)" } },
                                     up ? "▲" : "▼",
                                     " ",
-                                    Math.abs(zmiana).toFixed(1),
+                                    Math.abs(zmiana).toFixed(1).replace(".", ","),
                                     "%"))),
                         React.createElement(Spark, { data: d.hist, color: up ? "var(--green)" : "var(--red)" })),
                     React.createElement("div", { style: { display: "flex", gap: 8, marginTop: 12 } },
@@ -2026,11 +2029,11 @@ Odpowiedz WYŁĄCZNIE czystym JSON (tablica): [{"metal":"nazwa","kierunek":"w g�
                             React.createElement("div", { style: { fontWeight: 700, fontSize: 15 } }, METAL_LBL[s.metal] || s.metal),
                             React.createElement("div", { style: { fontSize: 13.5, color: "var(--muted)", marginTop: 2 } },
                                 "cena ",
-                                s.now.toFixed(2),
+                                s.now.toFixed(2).replace(".", ","),
                                 " z\u0142/kg \u00B7 ",
                                 s.trend === "wzrost" ? "▲" : s.trend === "spadek" ? "▼" : "●",
                                 " ",
-                                Math.abs(s.zmiana).toFixed(1),
+                                Math.abs(s.zmiana).toFixed(1).replace(".", ","),
                                 "%")),
                         React.createElement("span", { style: { fontSize: 13, fontWeight: 800, color: kol, background: kol.replace("var(--", "rgba(").replace(")", ",.12)").includes("rgba") ? kol + "22" : kol + "22", padding: "5px 11px", borderRadius: 99, border: `1px solid ${kol}` } }, sygnal)),
                     React.createElement("div", { style: { paddingTop: 8, borderTop: "1px solid var(--line)", display: "flex", justifyContent: "space-between", fontSize: 14 } },
@@ -2351,7 +2354,7 @@ function KonsolidacjaTransportu({ materials, stock, isOwner = true, cost = {} })
                     kosztNaKg.toFixed(3).replace(".", ","),
                     " z\u0142"),
                 isOwner && React.createElement("div", { style: { fontSize: 12, color: "var(--faint)", marginTop: 2 } },
-                    kosztProcent.toFixed(1),
+                    kosztProcent.toFixed(1).replace(".", ","),
                     "% warto\u015Bci \u0142adunku"))),
         totMass > 0 && wypelnienie < 90 && oszczednoscNaKg > 0.001 && (React.createElement(Card, { style: { background: "rgba(16,185,129,.07)", border: "1px solid rgba(16,185,129,.25)", marginBottom: 10 } },
             React.createElement("div", { style: { fontSize: 14.5, lineHeight: 1.6 } },
@@ -2361,12 +2364,12 @@ function KonsolidacjaTransportu({ materials, stock, isOwner = true, cost = {} })
                     "Dowie\u017A jeszcze ",
                     React.createElement("b", { style: { color: "var(--text)" } }, kg(brakDoPelnego)),
                     ", a koszt transportu spadnie z ",
-                    kosztNaKgTeraz.toFixed(3),
+                    kosztNaKgTeraz.toFixed(3).replace(".", ","),
                     " do ",
-                    kosztNaKgPelny.toFixed(3),
+                    kosztNaKgPelny.toFixed(3).replace(".", ","),
                     " z\u0142/kg. Przy pe\u0142nym aucie oszcz\u0119dzasz ",
                     React.createElement("b", { style: { color: "var(--green)" } },
-                        (oszczednoscNaKg * masaPelna).toFixed(0),
+                        (oszczednoscNaKg * masaPelna).toFixed(0).replace(".", ","),
                         " z\u0142"),
                     " na transporcie.")))),
         React.createElement(Card, { style: { marginBottom: 10 } },
@@ -2379,7 +2382,7 @@ function KonsolidacjaTransportu({ materials, stock, isOwner = true, cost = {} })
                 ["Zysk po transporcie", fmt0(totMarza - kosztKursu * kursy)],
             ].filter(([l]) => isOwner || !/sprzeda|Zysk/.test(l)).map(([l, v], i, arr) => (React.createElement("div", { key: l, style: { display: "flex", justifyContent: "space-between", padding: "8px 0", borderBottom: i < arr.length - 1 ? "1px solid var(--line)" : "none", fontSize: 14.5 } },
                 React.createElement("span", { style: { color: "var(--muted)" } }, l),
-                React.createElement("span", { style: { fontFamily: "var(--mono)", fontWeight: 700, color: i === arr.length - 1 ? "var(--green)" : "var(--text)" } }, v))))),
+                React.createElement("span", { style: { fontFamily: "var(--mono)", fontWeight: 700, color: "var(--text)" } }, v))))), // złoto na tym ekranie ma tylko „Zysk na placu”
         React.createElement("button", { onClick: () => setOpen(!open), style: { width: "100%", padding: "11px", borderRadius: 12, border: "1px solid var(--line2)", background: "var(--surface)", color: "var(--muted)", fontWeight: 600, fontSize: 14.5, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 } },
             "",
             open ? "Ukryj" : "Ustaw",
@@ -2458,7 +2461,7 @@ function Magazyn({ materials, stock, mm, dispatch, setDispatch, buyers = [], set
                 React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 9 } },
                     React.createElement("div", { style: { width: 36, height: 36, borderRadius: 10, background: "var(--goldSoft)", display: "grid", placeItems: "center" } },
                         React.createElement(TrendingUp, { size: 18, color: "var(--gold)" })),
-                    React.createElement("span", { style: { fontFamily: "var(--display)", fontWeight: 600, fontSize: 15 } }, "Zysk z towaru na placu", React.createElement("span", { style: { display: "block", fontFamily: "var(--body)", fontWeight: 500, fontSize: 12, color: "var(--muted)", marginTop: 2 } }, "gdy sprzedasz to, co teraz leży — inny niż zysk z dzisiejszych przyjęć"))),
+                    React.createElement("span", { style: { fontFamily: "var(--display)", fontWeight: 600, fontSize: 15 } }, "Zysk na placu", React.createElement("span", { style: { display: "block", fontFamily: "var(--body)", fontWeight: 500, fontSize: 12, color: "var(--muted)", marginTop: 2 } }, "gdy sprzedasz to, co teraz leży — inny niż zysk z dzisiejszych przyjęć"))),
                 React.createElement("span", { style: { fontFamily: "var(--mono)", fontWeight: 600, fontSize: 22, color: profit >= 0 ? "var(--gold)" : "var(--red)" } }, plnShort(profit))),
             bezCeny > 0 && React.createElement("div", { style: { fontSize: 12.5, color: "var(--amber)", marginTop: 8 } }, `${bezCeny} ${bezCeny === 1 ? "materiał" : "materiały"} bez ceny sprzedaży (albo z podejrzaną ceną) — nie wliczone. Uzupełnij w Cenniku.`)),
         minus.length > 0 && React.createElement(Card, { style: { marginTop: 11, background: "rgba(239,68,68,.08)", border: "1px solid rgba(239,68,68,.3)" } },
@@ -2491,7 +2494,7 @@ function Magazyn({ materials, stock, mm, dispatch, setDispatch, buyers = [], set
                     React.createElement("div", { style: { fontSize: 13, color: "var(--muted)" } },
                         d.contractor,
                         " \u00B7 ",
-                        d.dateKey)),
+                        dataPL(d.dateKey))),
                 React.createElement("span", { style: { fontFamily: "var(--mono)", fontWeight: 700, fontSize: 15, color: "var(--muted)", whiteSpace: "nowrap" } },
                     "\u2212",
                     kg(d.w)),
@@ -2603,7 +2606,7 @@ function OdbiorcyPanel({ buyers, setBuyers, materials, onClose }) {
             (materials || []).map((m) => { const pv = b.prices && b.prices[m.id] != null ? +b.prices[m.id] : null; const iss = priceIssue(pv, m.buy); return React.createElement("div", { key: m.id, style: { display: "flex", alignItems: "center", gap: 10, padding: "8px 2px", borderBottom: "1px solid var(--line)" } },
                 React.createElement("span", { style: { flex: 1, fontSize: 14, fontWeight: 600, minWidth: 0 } }, m.n,
                     React.createElement("span", { style: { display: "block", fontSize: 12, fontWeight: 500, color: iss ? "var(--red)" : "var(--faint)", marginTop: 2 } }, iss === "high" ? `Sprawdź! Skup ${(+m.buy).toFixed(2).replace(".", ",")} zł/kg — to ${Math.round(pv / m.buy)}× więcej. Nie liczę do zysku.` : iss === "low" ? `Poniżej Twojej ceny skupu (${(+m.buy).toFixed(2).replace(".", ",")}) — strata.` : `skup ${(+m.buy).toFixed(2).replace(".", ",")} zł/kg`)),
-                React.createElement(NumIn, { style: { ...inputStyle, width: 100, marginTop: 0, fontFamily: "var(--mono)", fontWeight: 700, textAlign: "right" }, inputMode: "decimal", value: b.prices && b.prices[m.id] != null ? b.prices[m.id] : "", placeholder: (m.sell || 0).toFixed(2), onChange: (e) => setPrice(m.id, e.target.value) })); }),
+                React.createElement(NumIn, { style: { ...inputStyle, width: 100, marginTop: 0, fontFamily: "var(--mono)", fontWeight: 700, textAlign: "right" }, inputMode: "decimal", value: b.prices && b.prices[m.id] != null ? b.prices[m.id] : "", placeholder: (m.sell || 0).toFixed(2).replace(".", ","), onChange: (e) => setPrice(m.id, e.target.value) })); }),
             React.createElement("button", { onClick: remove, style: { ...btnGhost, marginTop: 18, color: "var(--red)", borderColor: "rgba(220,38,38,.3)" } }, "Usu\u0144 odbiorc\u0119")));
 }
 /* ─────────── Intake (full screen) ─────────── */
@@ -2662,7 +2665,7 @@ function Intake({ materials, mm, company, onClose, commitIntake, tx }) {
             if (m && m.buy > 0 && cena > 0) {
                 const od = Math.abs(cena - m.buy) / m.buy;
                 if (od > 0.4)
-                    o.push(`${p.n}: cena ${cena.toFixed(2)} zł/kg mocno odbiega od cennika (${m.buy.toFixed(2)} zł/kg) — sprawdź literówkę.`);
+                    o.push(`${p.n}: cena ${cena.toFixed(2).replace(".", ",")} zł/kg mocno odbiega od cennika (${m.buy.toFixed(2).replace(".", ",")} zł/kg) — sprawdź literówkę.`);
             }
             if (waga > 30000)
                 o.push(`${p.n}: masa ${kg(waga)} nietypowo duża dla jednej pozycji — upewnij się, że to nie błąd.`);
@@ -2805,7 +2808,7 @@ function Intake({ materials, mm, company, onClose, commitIntake, tx }) {
                 React.createElement("div", { style: { fontSize: 13, color: "var(--muted)", fontWeight: 700, marginBottom: 7 } }, "Najcz\u0119\u015Bciej skupowane \u2014 dotknij, aby doda\u0107"),
                 React.createElement("div", { style: { display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 8 } }, topMats.map((m) => React.createElement("button", { key: m.id, onClick: () => addPos(m), style: { minWidth: 0, minHeight: 52, padding: "8px 12px", borderRadius: 14, border: "1px solid var(--line2)", background: "var(--surface)", cursor: "pointer", textAlign: "left", color: "var(--text)" } },
                     React.createElement("div", { style: { fontSize: 14.5, fontWeight: 700, lineHeight: 1.2, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } }, m.n),
-                    React.createElement("div", { style: { fontSize: 13, color: "var(--copper)", fontFamily: "var(--mono)", fontWeight: 700, marginTop: 2 } }, (+m.buy).toFixed(2), " z\u0142/kg")))))),
+                    React.createElement("div", { style: { fontSize: 13, color: "var(--copper)", fontFamily: "var(--mono)", fontWeight: 700, marginTop: 2 } }, (+m.buy).toFixed(2).replace(".", ","), " z\u0142/kg")))))),
             React.createElement("button", { onClick: () => setPicker(true), style: { ...btnGhost, borderStyle: "dashed", color: "var(--copper)", borderColor: "rgba(16,185,129,.5)", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 } },
                 React.createElement(Plus, { size: 17 }),
                 " Dodaj pozycj\u0119 z cennika"),
@@ -2879,7 +2882,7 @@ function MaterialPicker({ open, onClose, materials, onPick }) {
                     React.createElement("span", { style: { width: 9, height: 9, borderRadius: 3, background: C[m.g].color, flexShrink: 0 } }),
                     React.createElement("span", { style: { flex: 1, fontSize: 14, fontWeight: 600 } }, m.n),
                     React.createElement("span", { style: { fontFamily: "var(--mono)", fontSize: 15, fontWeight: 700, color: "var(--copper)" } },
-                        m.buy.toFixed(2),
+                        m.buy.toFixed(2).replace(".", ","),
                         " z\u0142"),
                     React.createElement(Plus, { size: 16, color: "var(--faint)" }))))));
         }))));
@@ -3048,7 +3051,7 @@ function DocOverlay({ tx, company, onClose, onNew, created, onDelete }) {
                         React.createElement("span", { style: { width: 58, fontFamily: "var(--mono)", fontSize: 11.5, color: C[p.g].color, fontWeight: 700 } }, C[p.g].code),
                         React.createElement("span", { style: { flex: 1, fontWeight: 600 } }, p.n),
                         React.createElement("span", { style: { width: 52, textAlign: "right", fontFamily: "var(--mono)" } }, p.w),
-                        React.createElement("span", { style: { width: 50, textAlign: "right", fontFamily: "var(--mono)", color: "var(--muted)" } }, p.price.toFixed(2)),
+                        React.createElement("span", { style: { width: 50, textAlign: "right", fontFamily: "var(--mono)", color: "var(--muted)" } }, p.price.toFixed(2).replace(".", ",")),
                         React.createElement("span", { style: { width: 62, textAlign: "right", fontFamily: "var(--mono)", fontWeight: 700 } }, Math.round(lineVal(p))))))),
                 React.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 12, paddingTop: 10, borderTop: "2px solid var(--text)" } },
                     React.createElement("div", null,
@@ -3448,7 +3451,7 @@ function Zadania({ zadania, setZadania, users, currentUser, isOwner }) {
                         z.assignee ? userName(z.assignee) : "Nieprzypisane"),
                     z.due && React.createElement("span", { style: { fontSize: 12.5, color: termKol(z.due, z.status), fontWeight: 600 } },
                         "",
-                        z.status === "done" ? z.due : termTxt(z.due)),
+                        z.status === "done" ? dataPL(z.due) : termTxt(z.due)),
                     z.status !== "done" && React.createElement("span", { style: { fontSize: 11.5, fontWeight: 800, color: PRIO[z.prio][1], background: PRIO[z.prio][1] + "22", padding: "2px 8px", borderRadius: 99 } }, PRIO[z.prio][0]))))));
     return (React.createElement("div", { style: { padding: "0 16px" } },
         React.createElement("header", { style: { paddingTop: 24 } },
@@ -3519,11 +3522,11 @@ function NadzorcaAI({ tx, materials }) {
                 if (m && m.buy > 0) {
                     const dev = (p.price - m.buy) / m.buy;
                     if (dev > 0.4)
-                        a.push({ sev: "red", kat: "Cena", txt: `Zapłacono ${p.price.toFixed(2)} zł/kg za „${p.n}" — ${Math.round(dev * 100)}% powyżej cennika (${m.buy.toFixed(2)}). Możliwa pomyłka lub zawyżenie.`, meta: `${sup} · ${when}` });
+                        a.push({ sev: "red", kat: "Cena", txt: `Zapłacono ${p.price.toFixed(2).replace(".", ",")} zł/kg za „${p.n}" — ${Math.round(dev * 100)}% powyżej cennika (${m.buy.toFixed(2).replace(".", ",")}). Możliwa pomyłka lub zawyżenie.`, meta: `${sup} · ${when}` });
                     else if (dev > 0.22)
-                        a.push({ sev: "amber", kat: "Cena", txt: `„${p.n}" kupione ${Math.round(dev * 100)}% powyżej cennika (${p.price.toFixed(2)} zł/kg).`, meta: `${sup} · ${when}` });
+                        a.push({ sev: "amber", kat: "Cena", txt: `„${p.n}" kupione ${Math.round(dev * 100)}% powyżej cennika (${p.price.toFixed(2).replace(".", ",")} zł/kg).`, meta: `${sup} · ${when}` });
                     if (m.sell && p.price > m.sell)
-                        a.push({ sev: "red", kat: "Strata", txt: `„${p.n}" kupione po ${p.price.toFixed(2)} zł/kg — drożej niż cena sprzedaży (${m.sell.toFixed(2)}). Transakcja ze stratą.`, meta: `${sup} · ${when}` });
+                        a.push({ sev: "red", kat: "Strata", txt: `„${p.n}" kupione po ${p.price.toFixed(2).replace(".", ",")} zł/kg — drożej niż cena sprzedaży (${m.sell.toFixed(2).replace(".", ",")}). Transakcja ze stratą.`, meta: `${sup} · ${when}` });
                 }
                 if (p.w > 3000)
                     a.push({ sev: "amber", kat: "Waga", txt: `Duży pojedynczy ładunek: ${Math.round(p.w).toLocaleString("pl-PL")} kg „${p.n}". Zweryfikuj wagę i dokumentację.`, meta: `${sup} · ${when}` });
@@ -3614,7 +3617,7 @@ function SocialAuto({ materials, company }) {
         setBusy(true);
         setPost("");
         try {
-            const ceny = (materials || []).filter((m) => m.buy > 0).slice(0, 8).map((m) => `${m.n} ${m.buy.toFixed(2)} zł/kg`).join(", ");
+            const ceny = (materials || []).filter((m) => m.buy > 0).slice(0, 8).map((m) => `${m.n} ${m.buy.toFixed(2).replace(".", ",")} zł/kg`).join(", ");
             const sys = "Jesteś specjalistą social media dla skupu złomu. Napisz krótki, angażujący post na Facebooka/Google ogłaszający aktualne ceny skupu i zachęcający do przyjazdu. Dodaj 3-4 trafne hashtagi. Konkretnie, po polsku, bez przesady.";
             const res = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ model: "claude-sonnet-4-6", max_tokens: 600, system: sys, messages: [{ role: "user", content: `Firma: ${(company && company.name) || "Skup złomu"}. Aktualne ceny: ${ceny}. Napisz post.` }] }) });
             const data = await res.json();
@@ -3675,7 +3678,7 @@ const DOR_STEEL = "var(--muted)", DOR_STEELD = "var(--faint)", DOR_PAPER = "var(
 function DorAnaliza({ tx, materials, akcent }) {
     const txx = tx || [];
     const mats = materials || [];
-    const z = (n) => Math.round(n).toLocaleString("pl-PL") + " zł";
+    const z = zlShort; // skróty: „985,4 tys. zł” (brief §6)
     const txVal = (t) => txTotal(t);
     const total = txx.reduce((a, t) => a + txVal(t), 0);
     const now = new Date();
@@ -3721,7 +3724,7 @@ function DorAnaliza({ tx, materials, akcent }) {
                     React.createElement("div", { style: { fontFamily: "var(--mono)", fontWeight: 700, fontSize: 21, color: DOR_PAPER, marginTop: 3 } }, z(cur))),
                 React.createElement("div", { style: { flex: 1 } },
                     React.createElement("div", { style: { fontSize: 13, color: DOR_STEEL } }, "Poprzedni miesi\u0105c"),
-                    React.createElement("div", { style: { fontFamily: "var(--mono)", fontWeight: 700, fontSize: 21, color: akcent, marginTop: 3 } }, z(prv))))),
+                    React.createElement("div", { style: { fontFamily: "var(--mono)", fontWeight: 700, fontSize: 21, color: DOR_PAPER, marginTop: 3 } }, z(prv))))), // wydatki ≠ zysk: bez złota
         topMat.length > 0 && (React.createElement("div", { style: card },
             React.createElement("div", { style: { ...lab, marginBottom: 12 } }, "Co nap\u0119dza Tw\u00F3j biznes"),
             topMat.map(([n, d], i) => (React.createElement("div", { key: i, style: { marginBottom: i < topMat.length - 1 ? 12 : 0 } },
@@ -3774,7 +3777,7 @@ function dorKontekst(tx, materials, firma, zCenamiSprzedazy = false) { // ceny s
     const mats = materials || [];
     const fz = (n) => Math.round(n).toLocaleString("pl-PL");
     const txVal = (t) => txTotal(t);
-    const cenyLista = mats.filter((m) => m.buy > 0).slice(0, 12).map((m) => `${m.n} ${m.buy.toFixed(2)}`).join(", ");
+    const cenyLista = mats.filter((m) => m.buy > 0).slice(0, 12).map((m) => `${m.n} ${m.buy.toFixed(2).replace(".", ",")}`).join(", ");
     if (txx.length === 0) {
         return `CENNIK SKUPU (zł/kg): ${cenyLista || "brak"}.\nUWAGA: brak transakcji w systemie — doradzaj na podstawie cennika i ogólnej wiedzy o branży, zachęć do rozpoczęcia ewidencji.`;
     }
@@ -4145,7 +4148,7 @@ function Marketing({ requests, materials, campaigns, setCampaigns, tx, company }
             if (!items.length)
                 return;
             t += `\n🔩 ${C[g].label.toUpperCase()}:\n`;
-            items.forEach((m) => { t += `  ✅ ${m.n.padEnd(18)} ${m.buy.toFixed(2)} zł/kg\n`; });
+            items.forEach((m) => { t += `  ✅ ${m.n.padEnd(18)} ${m.buy.toFixed(2).replace(".", ",")} zł/kg\n`; });
         });
         t += `\n${"─".repeat(30)}\n📍 ${company?.addr || "Adres punktu"}\n📞 ${company?.phone || "Numer telefonu"}\n💬 Wycena bezpłatna — przyjedź lub zadzwoń!`;
         return t;
@@ -4154,7 +4157,7 @@ function Marketing({ requests, materials, campaigns, setCampaigns, tx, company }
         const m = materials.find(x => x.id === mat);
         if (!m)
             return "";
-        return `📈 WZROST CEN — ${m.n.toUpperCase()}\n\nW tym tygodniu skupujemy ${m.n} za:\n\n💰 ${(m.buy + (parseFloat(bonus) || 0)).toFixed(2)} zł/kg\n(normalnie: ${m.buy.toFixed(2)} zł/kg)\n\n⏰ Tylko do ${new Date(Date.now() + 7 * 86400000).toLocaleDateString("pl-PL")}\n📞 Zadzwoń i przyjedź: ${company?.phone || "XXX XXX XXX"}\n📍 ${company?.addr || "Adres"}`;
+        return `📈 WZROST CEN — ${m.n.toUpperCase()}\n\nW tym tygodniu skupujemy ${m.n} za:\n\n💰 ${(m.buy + (parseFloat(bonus) || 0)).toFixed(2).replace(".", ",")} zł/kg\n(normalnie: ${m.buy.toFixed(2).replace(".", ",")} zł/kg)\n\n⏰ Tylko do ${new Date(Date.now() + 7 * 86400000).toLocaleDateString("pl-PL")}\n📞 Zadzwoń i przyjedź: ${company?.phone || "XXX XXX XXX"}\n📍 ${company?.addr || "Adres"}`;
     };
     const postNoweCeny = () => {
         const d = new Date().toLocaleDateString("pl-PL");
@@ -4207,7 +4210,7 @@ function Marketing({ requests, materials, campaigns, setCampaigns, tx, company }
                 React.createElement("select", { value: promoMat, onChange: e => setPromoMat(e.target.value), style: { ...inputStyle, fontWeight: 700 } }, materials.map(m => React.createElement("option", { key: m.id, value: m.id },
                     m.n,
                     " \u2014 ",
-                    m.buy.toFixed(2),
+                    m.buy.toFixed(2).replace(".", ","),
                     " z\u0142/kg"))),
                 React.createElement("label", { style: label }, "Bonus ponad cen\u0119 (z\u0142/kg)"),
                 React.createElement(NumIn, { step: "0.05", value: promoBonus, onChange: e => setPromoBonus(e.target.value), style: { ...inputStyle, fontFamily: "var(--mono)", fontWeight: 700, fontSize: 18 } }),
@@ -4354,7 +4357,7 @@ function KalkulatorZysku({ materials, stock, tx, kupMonth, kupTot, month }) {
             React.createElement("div", { style: { fontFamily: "var(--mono)", fontWeight: 900, fontSize: 32, marginTop: 4, color: netProfit >= 0 ? "var(--green)" : "var(--red)" } }, fmt(netProfit)),
             React.createElement("div", { style: { fontSize: 13.5, color: "var(--muted)", marginTop: 4 } },
                 "\u015Brednia mar\u017Ca: ",
-                avgMargin.toFixed(1),
+                avgMargin.toFixed(1).replace(".", ","),
                 "% \u00B7 ",
                 calc.length,
                 " materia\u0142\u00F3w"),
@@ -4400,7 +4403,7 @@ function KalkulatorZysku({ materials, stock, tx, kupMonth, kupTot, month }) {
                 React.createElement("span", null,
                     "mar\u017Ca: ",
                     React.createElement("b", { style: { color: r.marginPct >= 0 ? "var(--green)" : "var(--red)" } },
-                        r.marginPct.toFixed(1),
+                        r.marginPct.toFixed(1).replace(".", ","),
                         "%")),
                 React.createElement("span", null,
                     "przych\u00F3d: ",
@@ -4491,7 +4494,7 @@ function RentownoscMaterialow({ tx, materials, stock, month }) {
         if (sortBy === "zysk")
             return fmt0(m.zyskObrot);
         if (sortBy === "marza")
-            return m.marzaPct.toFixed(1) + "%";
+            return m.marzaPct.toFixed(1).replace(".", ",") + "%";
         if (sortBy === "miejsce")
             return fmt0(m.zlNaM3) + "/m³";
         return fmt0(m.kapital);
@@ -4525,7 +4528,7 @@ function RentownoscMaterialow({ tx, materials, stock, month }) {
                     " zysku z obrotu tego miesi\u0105ca \u2014 ",
                     totZyskObrot > 0 ? Math.round(best.zyskObrot / totZyskObrot * 100) : 0,
                     "% ca\u0142o\u015Bci. Mar\u017Ca ",
-                    best.marzaPct.toFixed(0),
+                    best.marzaPct.toFixed(0).replace(".", ","),
                     "%.")))),
         najslabszaRotacja && (React.createElement(Card, { style: { background: "rgba(217,119,6,.07)", border: "1px solid rgba(217,119,6,.25)", marginBottom: 10 } },
             React.createElement("div", { style: { fontSize: 14.5, lineHeight: 1.6 } },
@@ -4559,7 +4562,7 @@ function RentownoscMaterialow({ tx, materials, stock, month }) {
                         kg(m.obrot.masa)),
                     React.createElement("span", null,
                         "mar\u017Ca: ",
-                        m.marzaKg.toFixed(2),
+                        m.marzaKg.toFixed(2).replace(".", ","),
                         " z\u0142/kg"),
                     React.createElement("span", null,
                         "zapas: ",
@@ -4673,7 +4676,7 @@ function HistoriaZyskow({ tx, materials, kupTot, month, dispatch }) {
                 dane.length >= 2 && (React.createElement("span", { style: { fontSize: 13.5, fontWeight: 700, color: trend >= 0 ? "var(--green)" : "var(--red)" } },
                     trend >= 0 ? "▲" : "▼",
                     " ",
-                    Math.abs(trendPct).toFixed(0),
+                    Math.abs(trendPct).toFixed(0).replace(".", ","),
                     "% m/m"))),
             React.createElement(ChartBars, null),
             React.createElement("div", { style: { display: "flex", gap: 14, marginTop: 14, justifyContent: "center", fontSize: 12.5, color: "var(--muted)" } },
@@ -4720,7 +4723,7 @@ function HistoriaZyskow({ tx, materials, kupTot, month, dispatch }) {
                     "przych\u00F3d ",
                     fmt0(d.przychod),
                     " \u00B7 mar\u017Ca ",
-                    d.marza.toFixed(0),
+                    d.marza.toFixed(0).replace(".", ","),
                     "%")),
             React.createElement("div", { style: { textAlign: "right" } },
                 React.createElement("div", { style: { fontFamily: "var(--mono)", fontWeight: 800, fontSize: 15, color: d.zysk >= 0 ? "var(--green)" : "var(--red)" } }, fmt0(d.zysk)),
@@ -5040,12 +5043,12 @@ function Ksiegowosc({ tx, materials, stock, company, dispatch }) {
                 React.createElement("label", { style: { fontSize: 14, color: "var(--muted)", fontWeight: 600 } }, "Miesi\u0105c:"),
                 React.createElement("input", { type: "month", value: month, onChange: (e) => setMonth(e.target.value), style: { ...inputStyle, flex: 1, fontFamily: "var(--mono)", fontWeight: 700 } })),
             React.createElement(PapieryKpi, { tot, sprzedaz: W.sprzedaz, marza: W.marza, dochod, docs: inM.length, fpoN: fpo.length, kpoN: kpo.length, magVal }),
-            React.createElement(Card, { style: { background: "linear-gradient(135deg,rgba(16,185,129,.08),rgba(16,185,129,.01))", border: "1px solid rgba(16,185,129,.25)" } },
+            React.createElement(Card, null, // podatek do zapłaty = neutralnie (szmaragd to „dobrze”, złoto to zysk)
                 React.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center" } },
                     React.createElement("div", null,
                         React.createElement("div", { style: { fontFamily: "var(--display)", fontWeight: 700, fontSize: 14 } }, "PCC 2% do zap\u0142aty"),
                         React.createElement("div", { style: { fontSize: 13.5, color: "var(--muted)", marginTop: 2 } }, "Od FPO (zakup od os. fiz.) \u2014 p\u0142acisz Ty jako nabywca")),
-                    React.createElement("span", { style: { fontFamily: "var(--mono)", fontWeight: 800, fontSize: 20, color: "var(--copper)" } }, pln(pcc))),
+                    React.createElement("span", { style: { fontFamily: "var(--mono)", fontWeight: 800, fontSize: 20, color: "var(--text)", whiteSpace: "nowrap" } }, pln(pcc))),
                 React.createElement("div", { style: { marginTop: 10, paddingTop: 10, borderTop: "1px solid var(--line)", display: "flex", justifyContent: "space-between" } },
                     React.createElement("span", { style: { fontSize: 14 } }, "Termin: do 7 dnia nast. miesi\u0105ca"),
                     React.createElement("span", { style: { fontSize: 13.5, color: "var(--muted)" } }, "PCC-4 (zbiorcza)"))),
@@ -5359,7 +5362,7 @@ function Wywozy({ pickups, setPickups }) {
                                     React.createElement(Clock, { size: 13, color: col(d) }),
                                     React.createElement("span", { style: { color: "var(--muted)" } },
                                         "Termin ",
-                                        p.due),
+                                        dataPL(p.due)),
                                     React.createElement("span", { style: { fontFamily: "var(--mono)", fontWeight: 700, color: col(d) } }, d < 0 ? `${-d} dni po` : d === 0 ? "dziś" : `za ${d} dni`))
                                 : React.createElement("div", { style: { fontSize: 13.5, marginTop: 6, color: "var(--green)", fontWeight: 600 } }, "Zrealizowano ")))));
             }),
@@ -5676,9 +5679,9 @@ Jeśli nie masz pewności, ustaw pewnosc "niska" i wybierz najbardziej prawdopod
                         React.createElement("span", { style: { fontWeight: 600 } }, m.n),
                         React.createElement("span", { style: { fontFamily: "var(--mono)", fontWeight: 700, color: "var(--green)" } },
                             "+",
-                            diff.toFixed(2),
+                            diff.toFixed(2).replace(".", ","),
                             " z\u0142 \u2192 ",
-                            m.buy.toFixed(2))))))),
+                            m.buy.toFixed(2).replace(".", ","))))))),
                 React.createElement("div", { style: sectionTitle }, "Cennik skupu"),
                 React.createElement(ClientCennik, { materials: materials, rises: rises }))),
             tab === "wycena" && (React.createElement(React.Fragment, null,
@@ -5697,7 +5700,7 @@ Jeśli nie masz pewności, ustaw pewnosc "niska" i wybierz najbardziej prawdopod
                         React.createElement("span", { style: { fontFamily: "var(--mono)", fontWeight: 800, fontSize: 24, color: TEAL } }, pln(cEst))),
                     cm && React.createElement("div", { style: { fontSize: 13, color: "var(--faint)", marginTop: 8 } },
                         "Cena skupu: ",
-                        cm.buy.toFixed(2),
+                        cm.buy.toFixed(2).replace(".", ","),
                         " z\u0142/kg \u00B7 wycena orientacyjna, ostateczna na wadze w punkcie.")),
                 React.createElement("div", { style: sectionTitle }, "Wyce\u0144 ze zdj\u0119cia (AI) i wy\u015Blij do skupu"),
                 React.createElement(Card, null,
@@ -5733,7 +5736,7 @@ Jeśli nie masz pewności, ustaw pewnosc "niska" i wybierz najbardziej prawdopod
                         React.createElement("div", { style: { display: "flex", justifyContent: "space-between", fontSize: 14, color: "var(--muted)", padding: "4px 0" } },
                             React.createElement("span", null, "Cena skupu"),
                             React.createElement("span", { style: { fontFamily: "var(--mono)", fontWeight: 700, color: "var(--text)" } },
-                                ai.buy.toFixed(2),
+                                ai.buy.toFixed(2).replace(".", ","),
                                 " z\u0142/kg")),
                         React.createElement("div", { style: { display: "flex", justifyContent: "space-between", fontSize: 14, color: "var(--muted)", padding: "4px 0" } },
                             React.createElement("span", null, "Wielko\u015B\u0107 partii"),
@@ -5840,7 +5843,7 @@ function ClientAlerty({ materials, snapshot, rises, notifOn, onEnableNotif, clie
                         React.createElement("div", { style: { fontSize: 14.5, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, m.n),
                         React.createElement("div", { style: { fontSize: 12.5, color: "var(--muted)" } },
                             "teraz: ",
-                            m.buy.toFixed(2),
+                            m.buy.toFixed(2).replace(".", ","),
                             " z\u0142/kg")),
                     aktywny ? (React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 6 } },
                         React.createElement(NumIn, { step: "0.5", value: prog, onChange: e => setPrefs({ ...prefs, progi: { ...prefs.progi, [m.id]: parseFloat(e.target.value) || 0 } }), style: { width: 70, padding: "7px 8px", borderRadius: 8, border: `1.5px solid ${osiagniety ? "var(--green)" : "var(--line2)"}`, background: "var(--surface2)", color: osiagniety ? "var(--green)" : "var(--text)", fontSize: 14.5, fontFamily: "var(--mono)", fontWeight: 700, outline: "none", boxSizing: "border-box" } }),
@@ -5858,9 +5861,9 @@ function ClientAlerty({ materials, snapshot, rises, notifOn, onEnableNotif, clie
                         a.material),
                     React.createElement("div", { style: { fontSize: 14, color: "var(--green)", marginTop: 3 } },
                         "+",
-                        a.diff.toFixed(2),
+                        a.diff.toFixed(2).replace(".", ","),
                         " z\u0142/kg \u2192 teraz ",
-                        a.cena.toFixed(2),
+                        a.cena.toFixed(2).replace(".", ","),
                         " z\u0142/kg"))) : (React.createElement(React.Fragment, null,
                     React.createElement("div", { style: { fontWeight: 700, fontSize: 15 } }, a.tytul || "Wiadomość od skupu"),
                     React.createElement("div", { style: { fontSize: 14, color: "var(--muted)", marginTop: 3, lineHeight: 1.5 } }, a.tresc)))),
@@ -5887,7 +5890,7 @@ function ClientCennik({ materials, rises }) {
                     React.createElement("span", { style: { fontSize: 14, fontWeight: 600, paddingRight: 8 } }, m.n),
                     React.createElement("span", { style: { display: "flex", alignItems: "center", gap: 7, whiteSpace: "nowrap" } },
                         riseIds.includes(m.id) && React.createElement("span", { style: { fontSize: 12, fontWeight: 800, color: "var(--green)" } }, "\u25B2"),
-                        React.createElement("span", { style: { fontFamily: "var(--mono)", fontSize: 14.5, fontWeight: 700 } }, m.buy.toFixed(2)),
+                        React.createElement("span", { style: { fontFamily: "var(--mono)", fontSize: 14.5, fontWeight: 700 } }, m.buy.toFixed(2).replace(".", ",")),
                         React.createElement("span", { style: { fontSize: 12.5, color: "var(--faint)" } }, "z\u0142/kg"))))))));
         })));
 }
@@ -6038,4 +6041,4 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
 }
 `;
 /* rejestr pomocników dla nowych komponentów UI (ui/*.jsx) */
-Object.assign(L, { drukuj, resizeImage, DocOverlay, fnorm, txTotal, lineVal, txMass, supplierName, fmtDateKey, C, calcWynik, plnShort, pln, kg, r2, PAY, ROLE_LABEL, PL_MON, now, todayStr, uid });
+Object.assign(L, { dataPL, drukuj, resizeImage, DocOverlay, fnorm, txTotal, lineVal, txMass, supplierName, fmtDateKey, C, calcWynik, plnShort, pln, kg, r2, PAY, ROLE_LABEL, PL_MON, now, todayStr, uid });

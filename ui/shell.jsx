@@ -128,7 +128,7 @@ export function CommandPalette({ open, onClose, sections, tx = [], materials = [
     }
     const tr = tx.filter((t) => norm(t.no).includes(n) || norm(L.supplierName ? L.supplierName(t) : "").includes(n)).slice(0, 6)
       .map((t) => ({ type: "Przyjęcia", key: "t" + t.id, label: `${t.no || ""} · ${L.supplierName ? L.supplierName(t) : ""}`, sub: `${new Date(t.ts).toLocaleString("pl-PL", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}${showMoney ? " · " + zl(L.txTotal(t)) : ""}`, icon: Receipt, run: () => onTx(t) }));
-    const mats = materials.filter((m) => norm(m.n).includes(n)).slice(0, 5).map((m) => ({ type: "Materiały", key: "m" + m.id, label: m.n, sub: `skup ${(+m.buy || 0).toFixed(2)} zł/kg`, icon: Coins, run: () => onMaterial(m) }));
+    const mats = materials.filter((m) => norm(m.n).includes(n)).slice(0, 5).map((m) => ({ type: "Materiały", key: "m" + m.id, label: m.n, sub: `skup ${(+m.buy || 0).toFixed(2).replace(".", ",")} zł/kg`, icon: Coins, run: () => onMaterial(m) }));
     return [...out, ...cl, ...tr, ...mats];
   }, [q, sections, tx, materials]);
   const run = (r) => { if (!r) return; onClose(); r.run(); buzz(6); };

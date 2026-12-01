@@ -20,7 +20,7 @@ Szczegółowy plan etapów i komendy: `ROADMAP.md`. Ten plik: kontekst, zasady, 
 - Cel właściciela: SkupOS na poziomie dużej firmy, lider rynku. Inwestor może dołączyć po okresie próbnym.
 
 ## 3. Twarde zasady (nie łam ich)
-- **Pracownik NIGDY nie widzi cen sprzedaży (huta/odbiorca) ani marż.** Tylko właściciel. Dotyczy każdego ekranu, eksportu i wydruku.
+- **Pracownik NIGDY nie widzi cen sprzedaży (huta/odbiorca) ani marż.** Tylko właściciel. Dotyczy każdego ekranu, eksportu i wydruku. Wyjątek: księgowa w Papierach (decyzja 1.12.2026).
 - **Zysk liczony per odbiorca**: skup sprzedaje do kilku odbiorców po różnych cenach, jedna cena sprzedaży przekłamuje wynik.
 - **Nic nie idzie do klientów (produkcja) bez komendy „wdrażamy”.** Wersja testowa / podgląd — OK.
 - **Sekrety nigdy w repo ani w czacie.** Klucz `service_role` nigdy w kodzie. Klucz AI tylko w Supabase → Edge Functions → Secrets.
@@ -52,8 +52,8 @@ Szczegółowy plan etapów i komendy: `ROADMAP.md`. Ten plik: kontekst, zasady, 
 - Zaokrąglanie: `r2()` z `Number.EPSILON`; wartość pozycji `lineVal(p)` zaokrąglana per pozycja; `txTotal` = suma zaokrąglonych pozycji.
 - PCC: liczone **per transakcja** (`pccOf(tx)`), próg wg `pccProg(ts)` (3000 zł od 2026-11-03, wcześniej 1000), podstawa i podatek do pełnych złotych.
 - VAT: 23% od sprzedaży − 23% od kosztu × udział firm (bez odwrotnego obciążenia od 1.11.2019).
-- Marża zawsze na bazie sprzedanego towaru (`calcWynik`): sprzedaż − koszt sprzedanego (średnia cena skupu); „kupione, a niesprzedane” osobno.
-- „Dzisiejszy zysk” (pulpit) = waga × (cena odniesienia − cena zapłacona). Cena odniesienia = cena sprzedaży z cennika, a gdy brak — najwyższa WIARYGODNA cena odbiorcy (`refSellPrice` w `ui/home.jsx`). NIE maksimum po odbiorcach (decyzja 30.11 po błędzie 48 tys. → 255 tys. zysku przez cenę huty 45 zł/kg za ołów).
+- Marża zawsze na bazie sprzedanego towaru (`calcWynik`): sprzedaż − koszt sprzedanego (średnia cena skupu); „kupione, a niesprzedane” osobno. Na ekranach: „Marża zrealizowana”.
+- „Zarobisz na dzisiejszym skupie” (pulpit, dawniej „Dzisiejszy zysk”) = waga × (cena odniesienia − cena zapłacona). Cena odniesienia = cena sprzedaży z cennika, a gdy brak — najwyższa WIARYGODNA cena odbiorcy (`refSellPrice` w `ui/home.jsx`). NIE maksimum po odbiorcach (decyzja 30.11 po błędzie 48 tys. → 255 tys. zysku przez cenę huty 45 zł/kg za ołów).
 - Ceny podejrzane (`priceIssue`): sprzedaż > 2,5× skupu i różnica > 2 zł/kg = „high” (nie wchodzi do zysku, alert na pulpicie, ostrzeżenie przy wpisywaniu); sprzedaż < 0,7× skupu = „low” (alert o stracie).
 - Wartość magazynu = stan × średni REALNY koszt zakupu (`avgCostMap`), nie bieżąca cena cennika. Materiały bez ceny sprzedaży nie wchodzą do potencjalnego zysku. Marża % wszędzie od ceny sprzedaży: (sprzedaż − skup) / sprzedaż.
 - VAT nie zmniejsza zysku (kalkulator pokazuje go tylko jako kwotę do odprowadzenia). Historia zysków liczona z danych — zero przykładowych liczb.
@@ -75,7 +75,7 @@ Właściciel zatwierdził pełny brief redesignu:
 - Inter, hero 40–56 px semibold, KPI 24 px, tekst 14–16 px. Ikony lucide 20 px, stroke 1.5, bez emoji.
 - Nawigacja: desktop sidebar zwijany 240 ↔ 72 px, płynny „pill” aktywnej pozycji, tooltipy, badge; Ctrl+K; mobile dolny pasek 4 sekcje + centralny „+ Przyjęcie”; menu zależne od roli.
 - Ruch: przejścia fade + 8 px, 180–250 ms; count-up liczb hero; po zapisie przyjęcia checkmark + wibracja + karta wpada na listę; skeletony; press scale 0.98; `prefers-reduced-motion`.
-- Właściciel: pulpit = „Dzisiejszy zysk” (złoto) + tonaż + gotówka w kasie + 7 dni. Pracownik: wielki „Nowe przyjęcie” + ostatnie przyjęcia + zadania. Klient: saldo, dostawy, dokumenty.
+- Właściciel: pulpit = „Zarobisz na dzisiejszym skupie” (złoto; do 1.12 „Dzisiejszy zysk”) + tonaż + gotówka w kasie + 7 dni. Złoto: 1 liczba na ekran (2222). Mapa etykiet: `docs/redesign/etykiety-pieniedzy.md`. Pracownik: wielki „Nowe przyjęcie” + ostatnie przyjęcia + zadania. Klient: saldo, dostawy, dokumenty.
 - Przyjęcie jako kreator krokami (Klient → Metal → Waga → Podsumowanie), duża klawiatura, przyciski ≥ 48 px, jedna ręka, rękawice.
 - Zakazy: wygląd Excela, długie formularze na jednym ekranie, ściany tekstu, > 3 KPI, neony, konfetti.
 
@@ -85,7 +85,7 @@ Właściciel zatwierdził pełny brief redesignu:
 
 ## 6b. Stan redesignu
 - Zrobione (30.11): tokeny, szkielet, pulpity, kreator przyjęcia, Przyjęcia, portal (hero), Ceny (karty), Papiery (hero + 2 KPI), zakładki z pillem. Do przebudowy na komponenty `ui/`: Wynik, Magazyn (lista stanów), Doradca, Wywozy, Konkurencja, Zadania.
-- Decyzja otwarta: czy księgowy ma widzieć sprzedaż i marżę w Papierach.
+- Decyzja 1.12.2026: **księgowa widzi sprzedaż i marżę w Papierach** (rozlicza skup, i tak zna liczby). Tylko Papiery — reszta ekranów i Doradca AI bez cen sprzedaży. W `tests/leak.mjs` jako jawny wyjątek `ALLOW.accountant`.
 
 ## 7. Otwarte sprawy przed 22.12
 - 30.11 baza SKUPOS-prod wyczyszczona do zera na prośbę właściciela (przyjęcia, wydania, klienci, dziennik, ustawienia operacyjne). Zostały: firma, konta (w tym 6 testowych), cennik z cenami, uprawnienia ról. Kopia w schemacie `backup_20261130` — usunąć po 7.12.2026.
@@ -97,5 +97,6 @@ Właściciel zatwierdził pełny brief redesignu:
 ## 8. Testy i jakość
 - `npm test` = `tests/lint.mjs` (pełna kompilacja, 0 ostrzeżeń) + `tests/datalayer.test.mjs` + `tests/e2e.mjs` + `tests/audit.mjs` (audyt obliczeń: kontrolowany zestaw danych, niezależne przeliczenie pulpitu, przyjęć, magazynu, Papierów, PCC i historii, filtr metalu w Przyjęciach, przecinek w polach cen — 23 sprawdzenia) (Playwright, 17 sprawdzeń: menu, wszystkie ekrany Szefa bez błędów JS, brak poziomego przewijania na 390 px, FPO A4/80 mm, stały klient po tablicy, zapis przyjęcia + dziennik, CSV, kopia bez sesji, role).
 - `tests/leak.mjs` (od 1.12, w `npm test`): szczelność cen sprzedaży metodą różnicową — te same dane z cenami sprzedaży ×1,37; każdy ekran/zakładka/szczegół przyjęcia/dokument FPO/kontekst AI roli bez uprawnień musi wyglądać identycznie. Plus słowa marża/zysk/cena sprzedaży i szerokość ≤ 390 px na każdym ekranie. Kontrole u właściciela pilnują, że test w ogóle działa. Wyjątki tylko w `ALLOW` (decyzje właściciela). Przeglądarka testowa z `prefers-reduced-motion` (bez count-up).
+- `tests/format.mjs` (od 1.12, w `npm test`): każdy ekran każdej roli, ciemny i jasny — maks. 1 złota liczba, zero złota u ról bez zysku, ceny z przecinkiem, bez dat ISO. Wspólne przechodzenie ekranów: `tests/_crawl.mjs`.
 - GitHub Actions uruchamia testy na każdym pushu do `main`.
 - Po zmianach UI: zrzuty ekranów telefon (390 px) i laptop (1440 px), tryb ciemny i jasny, każda rola.

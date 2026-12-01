@@ -73,7 +73,7 @@ export function IntakeWizard({ materials, mm, company, onClose, commitIntake, tx
     pos.forEach((p) => {
       const m = materials.find((x) => x.id === p.matId);
       const cena = numI(p.price), waga = numI(p.w);
-      if (m && m.buy > 0 && cena > 0) { const od = Math.abs(cena - m.buy) / m.buy; if (od > 0.4) o.push(`${p.n}: cena ${cena.toFixed(2)} zł/kg mocno odbiega od cennika (${m.buy.toFixed(2)} zł/kg) — sprawdź literówkę.`); }
+      if (m && m.buy > 0 && cena > 0) { const od = Math.abs(cena - m.buy) / m.buy; if (od > 0.4) o.push(`${p.n}: cena ${cena.toFixed(2).replace(".", ",")} zł/kg mocno odbiega od cennika (${m.buy.toFixed(2).replace(".", ",")} zł/kg) — sprawdź literówkę.`); }
       if (waga > 30000) o.push(`${p.n}: masa ${kg(waga)} nietypowo duża dla jednej pozycji — upewnij się, że to nie błąd.`);
     });
     if (kind === "KPO" && firma.nip.trim() && !nipValid(firma.nip)) o.push(`NIP ${firma.nip} ma błędną sumę kontrolną — sprawdź numer.`);

@@ -58,7 +58,7 @@ export function TxCard({ t, onClick, profit, highlight, delay = 0, sub, focus })
           <div className="text-[13px] text-muted tnum">{kgShort(focus.kg)} · całość {zlShort(L.txTotal(t))}</div>
         </>) : (<>
           <div className="text-[16px] font-semibold tnum text-fg">{zl(L.txTotal(t))}</div>
-          <div className="text-[13px] text-muted tnum">{kgShort(L.txMass(t))}{profit != null && profit > 0 ? <span className="text-gold"> · +{zlShort(profit)}</span> : null}</div>
+          <div className="text-[13px] text-muted tnum">{kgShort(L.txMass(t))}{profit != null && profit > 0 ? <span className="text-muted"> · +{zlShort(profit)}</span> : null}</div>
         </>)}
       </div>
     </motion.button>
@@ -83,7 +83,7 @@ export function TxDetail({ t, onClose, isOwner, buyers, mm, setViewDoc }) {
               <div key={i} className="rounded-ctl bg-surface2 p-3.5 flex items-center gap-3">
                 <MetalDot g={p.g} size={12} />
                 <div className="flex-1 min-w-0"><div className="font-medium truncate text-fg">{p.n}</div><div className="text-[13px] text-muted tnum">{kgShort(+p.w || 0)} × {(+p.price || 0).toLocaleString("pl-PL", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} zł/kg</div></div>
-                <div className="text-right"><div className="font-semibold tnum text-fg">{L.pln(L.lineVal(p))}</div>{isOwner && pr > 0 && <div className="text-[12px] text-gold tnum">zysk +{zl(pr)}</div>}</div>
+                <div className="text-right"><div className="font-semibold tnum text-fg">{L.pln(L.lineVal(p))}</div>{isOwner && pr > 0 && <div className="text-[12px] text-muted tnum">zysk +{zl(pr)}</div>}</div>
               </div>); })}
           </div>
           <div className="mt-5 grid grid-cols-2 gap-2.5">
@@ -185,14 +185,14 @@ export function OwnerHome({ tx, dispatch, materials, mm, buyers, settings, setSe
   return (
     <Screen>
       {/* HERO: dzisiejszy zysk */}
-      <motion.div whileTap={{ scale: 0.99 }} onClick={() => setProfitOpen(true)} className="relative mt-5 cursor-pointer" role="button" aria-label="Dzisiejszy zysk — szczegóły per odbiorca">
+      <motion.div whileTap={{ scale: 0.99 }} onClick={() => setProfitOpen(true)} className="relative mt-5 cursor-pointer" role="button" aria-label="Zarobisz na dzisiejszym skupie — szczegóły per odbiorca">
         <div className="absolute inset-x-0 -top-8 h-48 rounded-full bg-gold/10 blur-3xl pointer-events-none" />
         <div className="relative rounded-[22px] bg-gradient-to-b from-surface2 to-surface p-5 sm:p-7 shadow-glowGold">
-          <div className="flex items-center justify-between"><Label className="text-gold">Dzisiejszy zysk</Label><span className="text-[12px] text-muted flex items-center gap-1">per odbiorca <ChevronRight size={14} /></span></div>
+          <div className="flex items-center justify-between"><Label className="text-gold">Zarobisz na dzisiejszym skupie</Label><span className="text-[12px] text-muted flex items-center gap-1">per odbiorca <ChevronRight size={14} /></span></div>
           <div className="text-hero text-gold mt-2"><CountUp value={T.profit} format={zl} duration={1.1} /></div>
           <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1">
             <Trend pct={T.n ? pctChange(T.profitNow, avg("profitNow")) : null} label="vs zwykle o tej porze" />
-            <span className="text-[13px] text-muted">{T.n ? `${T.n} ${T.n === 1 ? "przyjęcie" : T.n < 5 ? "przyjęcia" : "przyjęć"} · zarobisz przy sprzedaży` : "Pierwsze przyjęcie dnia jeszcze przed Tobą"}</span>
+            <span className="text-[13px] text-muted">{T.n ? `${T.n} ${T.n === 1 ? "przyjęcie" : T.n < 5 ? "przyjęcia" : "przyjęć"} dziś · po sprzedaży` : "Pierwsze przyjęcie dnia jeszcze przed Tobą"}</span>
           </div>
         </div>
       </motion.div>
@@ -225,8 +225,10 @@ export function OwnerHome({ tx, dispatch, materials, mm, buyers, settings, setSe
       <Card>
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0" onClick={() => setTab("ksieg")} role="button" style={{ cursor: "pointer" }}>
-            <Label>Marża na sprzedanym</Label>
-            <div className="text-kpi tnum mt-1" style={{ color: W.marza >= 0 ? "rgb(var(--c-gold))" : "rgb(var(--c-danger))" }}><CountUp value={W.marza} format={zl} /></div>
+            <Label>Marża zrealizowana</Label>
+            {W.sprzedaz > 0
+              ? <div className="text-kpi tnum mt-1" style={{ color: W.marza >= 0 ? "rgb(var(--c-fg))" : "rgb(var(--c-danger))" }}><CountUp value={W.marza} format={zl} /></div>
+              : <div className="text-[15px] text-fg mt-1.5 leading-snug">Pojawi się po pierwszym wywozie</div>}
             <div className="text-[13px] text-muted mt-1 tnum">Skup {zlShort(W.skup)} · Sprzedaż {zlShort(W.sprzedaz)}{W.naMagazyn > 0 ? ` · z tego miesiąca niesprzedane ${zlShort(W.naMagazyn)}` : ""}</div>
           </div>
           <button onClick={() => setGoalEdit(!goalEdit)} className="press shrink-0 h-9 px-3 rounded-full bg-surface2 text-muted hover:text-fg text-[13px] font-medium border-0 cursor-pointer inline-flex items-center gap-1.5"><Pencil size={14} />{goal ? "Cel" : "Ustaw cel"}</button>
@@ -257,7 +259,7 @@ export function OwnerHome({ tx, dispatch, materials, mm, buyers, settings, setSe
         todayTx.slice(0, 5).map((t, i) => <TxCard key={t.id} t={t} profit={txProfit(t, buyers, mm)} delay={i * 0.04} highlight={i === 0 && isFresh(t)} onClick={() => setDet(t)} />)}
       <TxDetail t={det} onClose={() => setDet(null)} isOwner buyers={buyers} mm={mm} setViewDoc={setViewDoc} />
       {/* zysk per odbiorca */}
-      <Sheet open={profitOpen} onClose={() => setProfitOpen(false)} title="Zysk dziś per odbiorca">
+      <Sheet open={profitOpen} onClose={() => setProfitOpen(false)} title="Zarobisz dziś — per odbiorca">
         <div className="text-[14px] text-muted leading-snug">Ile zarobisz na dzisiejszym towarze, zależnie od tego, komu go sprzedasz.</div>
         <div className="mt-4 rounded-card bg-gold/10 p-4 flex items-center justify-between gap-3">
           <div><div className="text-[13px] text-gold font-medium flex items-center gap-1.5"><Receipt size={15} /> Wg Twojego cennika</div><div className="text-[13px] text-muted mt-0.5">ta liczba jest na pulpicie</div></div>
@@ -330,7 +332,7 @@ export function WorkerHome({ tx, setViewDoc, openIntake, zadania, setZadania, cu
         moje.map((z) => (
           <Card key={z.id} className="flex items-center gap-3.5 py-3.5 mb-2.5">
             <button onClick={() => done(z.id)} aria-label="Oznacz jako zrobione" className="press h-11 w-11 -m-1 grid place-items-center rounded-full border-0 bg-transparent cursor-pointer text-muted hover:text-primary"><Circle {...ICON} size={24} /></button>
-            <div className="flex-1 min-w-0"><div className="text-[15px] text-fg leading-snug">{z.title}</div>{z.due && <div className="text-[12px] text-muted mt-0.5">do {z.due}</div>}</div>
+            <div className="flex-1 min-w-0"><div className="text-[15px] text-fg leading-snug">{z.title}</div>{z.due && <div className="text-[12px] text-muted mt-0.5">do {L.dataPL(z.due)}</div>}</div>
           </Card>
         ))}
       <SectionTitle>Ostatnie przyjęcia</SectionTitle>

@@ -119,11 +119,11 @@ const cardVal = (label) => p.evaluate((label) => { const el = [...document.query
 
 console.log("SkupOS audyt obliczeń");
 // Pulpit
-near("Pulpit · dzisiejszy zysk (cennik, bez pomyłek odbiorcy)", await p.locator("[aria-label^='Dzisiejszy zysk'] .text-hero").textContent(), E.heroProfit);
+near("Pulpit · dzisiejszy zysk (cennik, bez pomyłek odbiorcy)", await p.locator("[aria-label^='Zarobisz na dzisiejszym skupie'] .text-hero").textContent(), E.heroProfit);
 near("Pulpit · tonaż dziś", await cardVal("Tonaż dziś"), E.kgToday);
 near("Pulpit · gotówka dziś", await cardVal("Gotówka dziś"), E.cashToday);
 near("Pulpit · zysk 7 dni", await cardVal("Zysk 7 dni"), E.profit7);
-near("Pulpit · marża na sprzedanym (miesiąc)", await cardVal("Marża na sprzedanym"), E.W.marza);
+near("Pulpit · marża na sprzedanym (miesiąc)", await cardVal("Marża zrealizowana"), E.W.marza);
 const body = await p.evaluate(() => document.body.innerText);
 ok("Pulpit · alarm podejrzanych cen odbiorcy", /Sprawdź ceny sprzedaży \(2\)/.test(body), (body.match(/Sprawdź ceny[^\n]*/) || [""])[0]);
 ok("Pulpit · alarm pozycji bez ceny sprzedaży", /bez ceny sprzedaży/.test(body));
@@ -144,7 +144,7 @@ near("Magazyn · potencjalny zysk", grab(/teraz leży — inny niż zysk z dzisi
 ok("Magazyn · ostrzeżenie: materiały bez ceny", /bez ceny sprzedaży/.test(magTxt));
 // Papiery
 await p.locator("aside button:visible", { hasText: "Papiery" }).first().click(); await p.waitForTimeout(1800);
-near("Papiery · marża na sprzedanym", await cardVal("Marża na sprzedanym"), E.W.marza);
+near("Papiery · marża na sprzedanym", await cardVal("Marża zrealizowana"), E.W.marza);
 near("Papiery · wydano na skup", await cardVal("Wydano na skup"), E.papTot);
 near("Papiery · sprzedaż do huty", await cardVal("Sprzedaż do huty"), E.W.sprzedaz);
 await p.getByRole("button", { name: "Podatki" }).first().click(); await p.waitForTimeout(400);

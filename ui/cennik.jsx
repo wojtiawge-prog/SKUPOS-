@@ -49,10 +49,10 @@ export function CennikList({ materials, q, setQ, canEdit, showMargin, onOpen, on
                     onClick={() => onOpen(m)} disabled={!canEdit} className={cn("w-full flex items-center gap-3 px-4 min-h-[60px] py-2.5 text-left border-0 bg-transparent", canEdit ? "cursor-pointer hover:bg-surface2" : "cursor-default")} style={{ borderTop: i ? "1px solid var(--line)" : "none" }}>
                     <span className="flex-1 min-w-0">
                       <span className="block text-[15px] font-medium text-fg leading-snug">{m.n}</span>
-                      {showMargin && <span className="block text-[12.5px] text-muted tnum mt-0.5">huta {(+m.sell || 0).toFixed(2)} · <span style={{ color: marza >= 20 ? "rgb(var(--c-primary))" : "rgb(var(--c-warn))" }}>marża {Math.round(marza)}%</span></span>}
+                      {showMargin && <span className="block text-[12.5px] text-muted tnum mt-0.5">huta {(+m.sell || 0).toFixed(2).replace(".", ",")} · <span style={{ color: marza >= 20 ? "rgb(var(--c-primary))" : "rgb(var(--c-warn))" }}>marża {Math.round(marza)}%</span></span>}
                     </span>
                     <span className="text-right shrink-0">
-                      <span className="block text-[19px] font-semibold tnum text-fg leading-none">{(+m.buy || 0).toFixed(2)}</span>
+                      <span className="block text-[19px] font-semibold tnum text-fg leading-none">{(+m.buy || 0).toFixed(2).replace(".", ",")}</span>
                       <span className="block text-[11.5px] text-muted mt-1">zł/kg</span>
                     </span>
                     {canEdit ? <ChevronRight size={18} className="text-muted shrink-0" /> : <Lock size={15} className="text-muted shrink-0 opacity-60" />}

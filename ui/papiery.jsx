@@ -9,8 +9,10 @@ export function PapieryKpi({ tot, sprzedaz, marza, dochod, docs, fpoN, kpoN, mag
   return (
     <div className="mb-3">
       <div className="rounded-[20px] bg-gradient-to-b from-surface2 to-surface p-5 shadow-glowGold">
-        <Label className="text-gold">Marża na sprzedanym</Label>
+        <Label className="text-gold">Marża zrealizowana</Label>
+        {sprzedaz > 0 ? (
         <div className="text-[clamp(34px,9vw,44px)] font-semibold tracking-tight tnum mt-1.5 leading-none" style={{ color: marza >= 0 ? "rgb(var(--c-gold))" : "rgb(var(--c-danger))" }}><CountUp value={marza} format={zl} /></div>
+        ) : <div className="text-[20px] font-semibold text-fg mt-2 leading-snug">Pojawi się po pierwszym wywozie</div>}
         <div className="text-[13px] text-muted mt-2">sprzedaż do huty − koszt sprzedanego towaru</div>
       </div>
       <div className="grid grid-cols-2 gap-3 mt-3">
@@ -24,7 +26,7 @@ export function PapieryKpi({ tot, sprzedaz, marza, dochod, docs, fpoN, kpoN, mag
         {open && (
           <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
             <div className="grid grid-cols-2 gap-3 pt-1">
-              {[["Zysk po kosztach KUP", zl(dochod), dochod >= 0 ? "rgb(var(--c-gold))" : "rgb(var(--c-danger))"], ["Wartość magazynu", zlShort(magVal)], ["Dokumenty", `${docs} szt.`], ["FPO / KPO", `${fpoN} / ${kpoN}`]].map(([l, v, c]) => (
+              {[["Zysk po kosztach KUP", zl(dochod), dochod >= 0 ? "rgb(var(--c-fg))" : "rgb(var(--c-danger))"], ["Wartość magazynu", zlShort(magVal)], ["Dokumenty", `${docs} szt.`], ["FPO / KPO", `${fpoN} / ${kpoN}`]].map(([l, v, c]) => (
                 <Card key={l} className="py-3.5"><Label>{l}</Label><div className="text-[18px] font-semibold tnum mt-1" style={{ color: c || "rgb(var(--c-fg))" }}>{v}</div></Card>
               ))}
             </div>
