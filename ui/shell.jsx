@@ -1,7 +1,7 @@
 // SkupOS — szkielet nowego wyglądu: sidebar (desktop), dolny pasek + FAB (mobile), command palette (Ctrl+K)
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Plus, Search, ChevronsLeft, ChevronsRight, ChevronDown, CornerDownLeft, User, Receipt, Coins, MoreHorizontal } from "lucide-react";
+import { Plus, Search, ChevronsLeft, ChevronsRight, ChevronDown, CornerDownLeft, User, Receipt, Coins, MoreHorizontal, MapPin } from "lucide-react";
 import { cn, ICON, buzz, zl } from "./kit.jsx";
 import { L } from "./lib.js";
 
@@ -108,7 +108,7 @@ export function MobileNav({ items, onIntake, canIn }) {
 }
 
 /* Command palette (Ctrl+K): sekcje, klienci, przyjęcia, materiały */
-export function CommandPalette({ open, onClose, sections, tx = [], materials = [], onSection, onTx, onClient, onMaterial, showMoney = true }) {
+export function CommandPalette({ open, onClose, sections, tx = [], materials = [], onSection, onTx, onClient, onMaterial, showMoney = true, punkty = [], punktSel = "", onPunkt }) {
   const [q, setQ] = useState("");
   const [sel, setSel] = useState(0);
   const inp = useRef(null);
@@ -117,6 +117,10 @@ export function CommandPalette({ open, onClose, sections, tx = [], materials = [
   const results = useMemo(() => {
     const n = norm(q);
     const out = sections.filter((s) => !n || norm(s.label).includes(n)).map((s) => ({ type: "Sekcje", key: "s" + s.id, label: s.label, icon: s.icon, run: () => onSection(s.id) }));
+    // punkty skupu (6666): przełącz widok na punkt (właściciel); „wszystkie” wraca do całej firmy
+    const pk = onPunkt && punkty.length ? [{ id: "", nazwa: "Wszystkie punkty" }, ...punkty]
+      .filter((p) => n && (norm(p.nazwa).includes(n) || norm("punkt").includes(n) || norm(p.prefix || "").includes(n)))
+      .map((p) => ({ type: "Punkty", key: "p" + (p.id || "all"), label: p.id ? `Punkt: ${p.nazwa}` : p.nazwa, sub: p.id === punktSel || (!p.id && !punktSel) ? "teraz wybrany" : p.adres || "pokaż liczby tego punktu", icon: MapPin, run: () => onPunkt(p.id) })) : [];
     if (!n) return out;
     const seen = new Set(), cl = [];
     for (const t of tx) {
@@ -129,8 +133,8 @@ export function CommandPalette({ open, onClose, sections, tx = [], materials = [
     const tr = tx.filter((t) => norm(t.no).includes(n) || norm(L.supplierName ? L.supplierName(t) : "").includes(n)).slice(0, 6)
       .map((t) => ({ type: "Przyjęcia", key: "t" + t.id, label: `${t.no || ""} · ${L.supplierName ? L.supplierName(t) : ""}`, sub: `${new Date(t.ts).toLocaleString("pl-PL", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}${showMoney ? " · " + zl(L.txTotal(t)) : ""}`, icon: Receipt, run: () => onTx(t) }));
     const mats = materials.filter((m) => norm(m.n).includes(n)).slice(0, 5).map((m) => ({ type: "Materiały", key: "m" + m.id, label: m.n, sub: `skup ${(+m.buy || 0).toFixed(2).replace(".", ",")} zł/kg`, icon: Coins, run: () => onMaterial(m) }));
-    return [...out, ...cl, ...tr, ...mats];
-  }, [q, sections, tx, materials]);
+    return [...out, ...pk, ...cl, ...tr, ...mats];
+  }, [q, sections, tx, materials, punkty, punktSel]);
   const run = (r) => { if (!r) return; onClose(); r.run(); buzz(6); };
   const onKey = (e) => {
     if (e.key === "ArrowDown") { e.preventDefault(); setSel((s) => Math.min(results.length - 1, s + 1)); }

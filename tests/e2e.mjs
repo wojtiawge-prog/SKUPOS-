@@ -11,8 +11,8 @@ let failed = 0, passed = 0;
 const ok = (name, cond, info = "") => { if (cond) { passed++; console.log("  ✓", name); } else { failed++; console.log("  ✗", name, info); } };
 
 const browser = await chromium.launch(process.env.PW_CHROME ? { executablePath: process.env.PW_CHROME } : {});
-async function fresh(role) {
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: true });
+async function fresh(role, opt = {}) {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: true, ...opt });
   const p = await ctx.newPage();
   const errs = [];
   p.on("pageerror", (e) => errs.push(e.message));
@@ -296,6 +296,47 @@ console.log("SkupOS e2e");
   await p.locator("button").filter({ hasText: /Zapisz przyjęcie/ }).last().click(); await p.waitForTimeout(1500);
   const no = await p.evaluate(() => JSON.parse(localStorage.getItem("sk_tx_v2"))[0].no);
   ok("Podgląd: numer = najwyższy w miesiącu + 1 (0041 → 0042)", no === mm + "0042", no);
+  await ctx.close();
+}
+{ // 10. Punkty w widoku (6666): przełącznik u właściciela, liczby per punkt, suma punktów = Wszystkie, pracownik przypięty, Ctrl+K
+  const { ctx, p, errs } = await fresh(null, { reducedMotion: "reduce" }); // bez count-up: odczyt liczb od razu końcowy
+  const pz = (s) => { s = String(s || "").replace(/[\s ]/g, ""); const m = s.match(/([\d,]+)(tys\.|mln)?zł/); if (!m) return NaN; let v = parseFloat(m[1].replace(",", ".")); if (m[2] === "tys.") v *= 1e3; if (m[2] === "mln") v *= 1e6; return v; };
+  const sw = p.getByRole("group", { name: "Wybór punktu skupu" });
+  ok("Punkty: przełącznik u właściciela (Wszystkie + 4 punkty z danych pokazowych)", await sw.isVisible() && (await sw.getByRole("button").count()) === 5);
+  const h44 = await sw.getByRole("button").first().evaluate((b) => b.getBoundingClientRect().height);
+  ok("Punkty: przyciski przełącznika ≥ 44 px (rękawice)", h44 >= 44, h44 + " px");
+  await p.locator("nav button", { hasText: "Szef" }).click(); await p.waitForTimeout(300);
+  await p.locator(".sk-kat-item").filter({ hasText: "Przyjęcia" }).first().click(); await p.waitForTimeout(600);
+  const paid = async () => pz(await p.evaluate(() => (document.querySelector(".sk-main").innerText.match(/Wypłacono\s*\n\s*([^\n]+)/) || [])[1]));
+  const all = await paid();
+  const per = [];
+  for (const n of ["Kościerzyna", "Kartuzy", "Bytów", "Chojnice"]) { await sw.getByRole("button", { name: n }).click(); await p.waitForTimeout(450); per.push(await paid()); }
+  const sum = per.reduce((a, v) => a + v, 0);
+  ok("Punkty: każdy punkt ma inne liczby niż „Wszystkie”", per.every((v) => v > 0 && v < all), `${per.join(" / ")} vs ${all}`);
+  ok("Punkty: suma 4 punktów = „Wszystkie” (Przyjęcia · Wypłacono)", Math.abs(sum - all) <= 250 + all * 0.002, `${sum} vs ${all}`);
+  const raw = await p.evaluate(() => { const t = JSON.parse(localStorage.getItem("sk_tx_v2")); const v = (x) => (x.pos || []).reduce((a, q) => a + Math.round((+q.w || 0) * (+q.p || 0) * 100) / 100, 0); const o = {}; t.forEach((x) => { o[x.punkt || "-"] = (o[x.punkt || "-"] || 0) + v(x); }); return o; });
+  ok("Punkty: każde przyjęcie z danych pokazowych ma punkt (zero „bez punktu”)", !raw["-"], JSON.stringify(raw));
+  // Papiery i Wynik liczą z wybranego punktu
+  const papiery = async () => { await p.locator("nav button", { hasText: "Szef" }).click(); await p.waitForTimeout(300); await p.locator(".sk-kat-item").filter({ hasText: "Papiery" }).first().click(); await p.waitForTimeout(600); return p.evaluate(() => document.querySelector(".sk-main").innerText); };
+  await sw.getByRole("button", { name: "Kościerzyna" }).click(); await p.waitForTimeout(300);
+  const papK = await papiery();
+  await sw.getByRole("button", { name: "Wszystkie punkty" }).click(); await p.waitForTimeout(500);
+  const papA = await p.evaluate(() => document.querySelector(".sk-main").innerText);
+  ok("Punkty: Papiery (PCC/BDO) liczą z wybranego punktu", papK !== papA);
+  // Ctrl+K
+  await p.keyboard.press("Control+k"); await p.waitForTimeout(400);
+  await p.keyboard.type("Bytów"); await p.waitForTimeout(300);
+  const hit = p.getByRole("dialog", { name: "Szukaj" }).getByRole("button", { name: /Punkt: Bytów/ });
+  ok("Ctrl+K: znajduje punkt „Bytów”", await hit.isVisible());
+  await hit.click(); await p.waitForTimeout(400);
+  ok("Ctrl+K: wybór punktu przełącza widok na Bytów", (await sw.getByRole("button", { name: "Bytów" }).getAttribute("aria-pressed")) === "true");
+  // pracownik przypięty do Kartuz — widok właściciela (Bytów zapamiętany) nie może go filtrować
+  await p.evaluate(() => { const u = JSON.parse(localStorage.getItem("sk_users_v2")); u.push({ id: "u_kar", login: "kar", pass: "x", name: "Kasia", role: "pracownik", punkt: "pk_kar" }); localStorage.setItem("sk_users_v2", JSON.stringify(u)); localStorage.setItem("sk_session_v2", JSON.stringify("u_kar")); });
+  await p.reload(); await p.waitForTimeout(1400);
+  ok("Pracownik punktu: brak przełącznika, widzi „Punkt: Kartuzy”", !(await p.getByRole("group", { name: "Wybór punktu skupu" }).count()) && await p.getByLabel("Twój punkt: Kartuzy").isVisible());
+  const myTx = await p.evaluate(() => { const t = JSON.parse(localStorage.getItem("sk_tx_v2")); return t.filter((x) => x.punkt === "pk_kar").length; });
+  ok("Pracownik punktu: dane pokazowe mają przyjęcia Kartuz", myTx > 0, String(myTx));
+  ok("Punkty: brak błędów JS", errs.length === 0, errs.join(" | "));
   await ctx.close();
 }
 await browser.close();

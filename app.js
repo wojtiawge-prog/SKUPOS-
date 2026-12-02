@@ -276,11 +276,20 @@ const demoTransactions = () => {
     }
     return out.sort((a, b) => b.ts - a.ts);
 };
+// Dane pokazowe: 4 punkty jak u dużego skupu z pilotażu (Pomorze). W chmurze punkty są z bazy — to tylko podgląd.
+const DEMO_PUNKTY = [
+    { id: "pk_kos", nazwa: "Kościerzyna", adres: "ul. Przemysłowa 4, Kościerzyna", aktywny: true },
+    { id: "pk_kar", nazwa: "Kartuzy", adres: "ul. Gdańska 31, Kartuzy", aktywny: true },
+    { id: "pk_byt", nazwa: "Bytów", adres: "ul. Lęborska 12, Bytów", aktywny: true },
+    { id: "pk_cho", nazwa: "Chojnice", adres: "ul. Kolejowa 7, Chojnice", aktywny: true },
+];
+const demoPunkt = () => { const r = Math.random(); return r < 0.4 ? "pk_kos" : r < 0.65 ? "pk_kar" : r < 0.85 ? "pk_byt" : "pk_cho"; };
 const demoDispatch = (txs) => {
     const WEEK = 7 * 86400000, cut = Date.now() - 6 * 86400000, by = {};
-    txs.forEach((t) => { if (t.ts >= cut) return; const wk = Math.floor(t.ts / WEEK); t.pos.forEach((p) => { const k = wk + "|" + p.matId; by[k] = (by[k] || 0) + p.w; }); });
+    // wydanie = tygodniowy skup danego metalu Z TEGO SAMEGO PUNKTU (stan każdego punktu się zgadza, bez sztucznych minusów)
+    txs.forEach((t) => { if (t.ts >= cut) return; const wk = Math.floor(t.ts / WEEK); t.pos.forEach((p) => { const k = wk + "|" + p.matId + "|" + (t.punkt || ""); by[k] = (by[k] || 0) + p.w; }); });
     const odb = ["Cognor S.A.", "Huta \u0141ab\u0119dy", "Recykling-Metal Sp. z o.o.", "Metalco Hurt"];
-    return Object.entries(by).map(([k, w], i) => { const [wk, matId] = k.split("|"); const ts = Math.min((+wk + 1) * WEEK - 2 * 86400000, cut); const d = new Date(ts); return { id: uid(), matId, w: Math.round(w * 0.97), contractor: odb[i % odb.length], dateKey: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`, ts }; });
+    return Object.entries(by).map(([k, w], i) => { const [wk, matId, punkt] = k.split("|"); const ts = Math.min((+wk + 1) * WEEK - 2 * 86400000, cut); const d = new Date(ts); return { id: uid(), matId, ...(punkt ? { punkt } : {}), w: Math.round(w * 0.97), contractor: odb[i % odb.length], dateKey: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`, ts }; });
 };
 const demoPickups = () => {
     const t = todayStr();
@@ -494,7 +503,12 @@ export default function App() {
     const [punktSel, setPunktSelS] = useState(() => { try { return localStorage.getItem("sk_punkt_sel") || ""; } catch (e) { return ""; } });
     const setPunktSel = (v) => { setPunktSelS(v); try { localStorage.setItem("sk_punkt_sel", v || ""); } catch (e) { } };
     const savePunkty = (list) => { setPunkty(list); try { localStorage.setItem("sk_punkty", JSON.stringify(list)); } catch (e) { } };
-    const punktOk = punktSel && punkty.some((x) => x.id === punktSel) ? punktSel : "";
+    // Efektywny punkt (6666): właściciel — swój wybór („Wszystkie” = pusto); pracownik/kierownik przypisany — ZAWSZE swój punkt.
+    // Wybór właściciela zapamiętany na wspólnym telefonie nie filtruje po cichu widoku pracownika.
+    const sessUser = (users || []).find((u) => u.id === session) || null;
+    const sessOwner = !sessUser || sessUser.role === "owner";
+    const myPunkt = !sessOwner && sessUser.punkt && punkty.some((x) => x.id === sessUser.punkt) ? sessUser.punkt : "";
+    const punktOk = myPunkt || (sessOwner && punktSel && punkty.some((x) => x.id === punktSel) ? punktSel : "");
     const tx = useMemo(() => punktOk ? txAll.filter((t) => t.punkt === punktOk) : txAll, [txAll, punktOk]);
     const dispatch = useMemo(() => punktOk ? dispatchAll.filter((d) => d.punkt === punktOk) : dispatchAll, [dispatchAll, punktOk]);
     const [buyers, setBuyers] = useState([]); // odbiorcy (huty, pośrednicy) z własnymi cennikami
@@ -786,7 +800,9 @@ export default function App() {
     // Numer lokalny (podgląd / zapas): najwyższy numer w TYM miesiącu + 1, od 0001 w nowym miesiącu (wcześniej: liczba przyjęć + 8/12)
     const nextNo = (kind) => {
         const d = now();
-        const pre = `${kind}/${d.getFullYear()}/${pad(d.getMonth() + 1)}/`;
+        let perPunkt = false; try { perPunkt = localStorage.getItem("sk_num_punkt") === "1"; } catch (e) { }
+        const pk = perPunkt && punktOk ? punkty.find((x) => x.id === punktOk) : null;
+        const pre = pk ? `${kind}/${pk.prefix || autoPrefix(pk.nazwa)}/${d.getFullYear()}/${pad(d.getMonth() + 1)}/` : `${kind}/${d.getFullYear()}/${pad(d.getMonth() + 1)}/`;
         const max = txAll.reduce((a, t) => { const s = String(t.no || ""); return s.startsWith(pre) ? Math.max(a, parseInt(s.slice(pre.length), 10) || 0) : a; }, 0);
         return pre + String(max + 1).padStart(4, "0");
     };
@@ -813,7 +829,7 @@ export default function App() {
     useEffect(() => { const k = (e) => { if ((e.ctrlKey || e.metaKey) && String(e.key).toLowerCase() === "k") { e.preventDefault(); setPaletteOpen((o) => !o); } }; window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, []);
     const setBig = (b) => { setBigS(b); try { localStorage.setItem("sk_big", b ? "1" : "0"); } catch (e) { } };
     // Dane pokazowe tylko w podglądzie (APP_MODE local). W chmurze wrzuciłyby fikcyjne przyjęcia do prawdziwej bazy, a „wyczyść” kasowałoby prawdziwe.
-    const loadDemo = () => { if (!isLocalMode()) return; setMaterials(seedMaterials()); const _dt = demoTransactions(); setTx(_dt); setDispatch(demoDispatch(_dt)); setPickups(demoPickups()); setZadania(demoTasks(users)); setTab("home"); };
+    const loadDemo = () => { if (!isLocalMode()) return; setMaterials(seedMaterials()); savePunkty(DEMO_PUNKTY); const _dt = demoTransactions().map((t) => ({ ...t, punkt: demoPunkt() })); setTx(_dt); setDispatch(demoDispatch(_dt)); setPickups(demoPickups()); setZadania(demoTasks(users)); setTab("home"); };
     const clearDemo = () => { if (!isLocalMode()) return; setTx([]); setPickups([]); setZadania([]); setMaterials((prev) => prev.map((m) => ({ ...m, stock: 0 }))); };
     if (!ready) {
         return (React.createElement("div", { style: rootBase },
@@ -872,7 +888,7 @@ export default function App() {
         { id: "zadania", label: "Zadania", icon: BadgeCheck },
         ...(can("requests") ? [{ id: "req", label: "Zg\u0142oszenia", icon: Inbox }] : []),
         ...(isOwner ? [{ id: "kopia", label: "Eksport, kopia, dziennik", icon: ShieldCheck }] : []),
-        ...(isOwner && typeof window !== "undefined" && window.__cloudPunkty ? [{ id: "punkty", label: "Punkty skupu", icon: MapPin }] : []),
+        ...(isOwner && typeof window !== "undefined" && (window.__cloudPunkty || isLocalMode()) ? [{ id: "punkty", label: "Punkty skupu", icon: MapPin }] : []),
         ...((can("marketing") || can("accounting")) ? [{ id: "nadzorca", label: "Podpowiedzi", icon: AlertTriangle }] : []),
         ...((can("marketing") || can("accounting")) ? [{ id: "ai", label: "Doradca AI", icon: Sparkles }] : []),
         ...(can("pickups") ? [{ id: "wyw", label: "Wywozy", icon: Truck }] : []),
@@ -899,6 +915,7 @@ export default function App() {
                 hasMag && (activeTab === "mag" || activeTab === "wyw") && segBar([["mag", "Stan magazynu"], ["wyw", "Wywozy"]]),
                 (activeTab === "cennik" || activeTab === "konkur") && segBar([["cennik", "M\u00F3j cennik"], ["konkur", "Ceny u konkurencji"]]),
                 isOwner && punkty.length > 0 && React.createElement(PunktSwitch, { punkty, value: punktOk, onChange: setPunktSel }),
+                !isOwner && myPunkt && React.createElement(PunktBadge, { nazwa: (punkty.find((x) => x.id === myPunkt) || {}).nazwa }),
                 activeTab === "punkty" && isOwner && React.createElement(PunktyPanel, { punkty, savePunkty, users, setUsers, punktSel: punktOk, setPunktSel }),
                 activeTab === "home" && currentUser?.role === "kierowca" && React.createElement(KierowcaHome, { pickups: pickups, setPickups: setPickups, currentUser: currentUser }),
                 activeTab === "home" && currentUser?.role !== "kierowca" && React.createElement(Pulpit, { buyers, zadania, setZadania, openPalette: () => setPaletteOpen(true), tx, dispatch, mm, materials, stock, company, setCompany, openIntake: () => setIntakeOpen(true), setViewDoc, setTab, controls, setControls, settings, setSettings, reports, generateReport, currentUser, isOwner, can, onLogout: logout, openUsers: () => setUsersOpen(true), openPerms: () => setPermsOpen(true), openClient: () => setMode("client"), newReqCount, notifItems, notifCount: notifItems.length, markNotifsRead, notifOn: settings.notif, onEnableNotif: enableNotif, loadDemo, clearDemo }),
@@ -930,7 +947,7 @@ export default function App() {
                 return React.createElement(React.Fragment, null,
                     React.createElement(Sidebar, { main: sideMain, more: sideMore, activeId: sideActive, onPick: setTab, canIn, onIntake: () => setIntakeOpen(true), collapsed: sideCollapsed, setCollapsed: setSideCollapsed, onSearch: () => setPaletteOpen(true), userName: currentUser.name, userRole: ROLE_LABEL[currentUser.role] || "", onUser: () => setMoreOpen(true), badges, company: company && company.name }),
                     React.createElement(MobileNav, { items: mItems, canIn, onIntake: () => setIntakeOpen(true) }),
-                    React.createElement(CommandPalette, { open: paletteOpen, onClose: () => setPaletteOpen(false), sections: NAV.filter((n) => !MERGED.includes(n.id) || n.id === "wyw"), tx: can("transactions") ? tx : [], materials: can("cennikView") ? materials : [], showMoney: true, onSection: (id) => setTab(id), onTx: (t) => setViewDoc(t), onClient: (name) => { setTxClientFilter(name); setTab(can("transactions") ? "tx" : "home"); }, onMaterial: () => setTab("cennik") }));
+                    React.createElement(CommandPalette, { open: paletteOpen, onClose: () => setPaletteOpen(false), sections: NAV.filter((n) => !MERGED.includes(n.id) || n.id === "wyw"), tx: can("transactions") ? tx : [], materials: can("cennikView") ? materials : [], showMoney: true, onSection: (id) => setTab(id), onTx: (t) => setViewDoc(t), onClient: (name) => { setTxClientFilter(name); setTab(can("transactions") ? "tx" : "home"); }, onMaterial: () => setTab("cennik"), ...(isOwner ? { punkty, punktSel: punktOk, onPunkt: setPunktSel } : {}) }));
             })(),
             (typeof window !== "undefined" && window.APP_MODE === "local") && React.createElement("button", { onClick: () => setSwitcherOpen(true), className: "sk-switcher hidden lg:flex", style: { position: "fixed", bottom: 24, right: 24, zIndex: 46, alignItems: "center", gap: 7, padding: "9px 13px", borderRadius: 99, border: "none", background: "var(--surface2)", boxShadow: "var(--sh-lift)", color: "var(--muted)", fontSize: 13, fontWeight: 600, cursor: "pointer" } },
                 React.createElement(RefreshCw, { size: 14 }),
@@ -2526,16 +2543,27 @@ function CloudRelogin() {
     return React.createElement("div", { style: { minHeight: "100vh", display: "grid", placeItems: "center", padding: 24, textAlign: "center", color: "var(--muted)", fontSize: 15 } }, "Od\u015Bwie\u017Cam logowanie\u2026");
 }
 /* ─────────── Punkty skupu ─────────── */
+// Pracownik przypisany do punktu: nazwa punktu na górze (bez przełącznika — nic nie wybiera)
+function PunktBadge({ nazwa }) {
+    return React.createElement("div", { style: { padding: "12px 16px 0" } },
+        React.createElement("span", { "aria-label": "Twój punkt: " + nazwa, style: { display: "inline-flex", alignItems: "center", gap: 6, minHeight: 36, padding: "6px 14px", borderRadius: 99, fontSize: 14, fontWeight: 700, background: "rgba(16,185,129,.10)", color: "var(--text)", border: "1px solid var(--line2)" } },
+            React.createElement(MapPin, { size: 16, color: "var(--copper)" }), "Punkt: ", nazwa));
+}
 function PunktSwitch({ punkty, value, onChange }) {
-    return React.createElement("div", { style: { padding: "12px 16px 0", display: "flex", gap: 7, overflowX: "auto", WebkitOverflowScrolling: "touch" } },
-        [["", "Wszystkie punkty"], ...punkty.map((p) => [p.id, p.nazwa])].map(([id, n]) => React.createElement("button", { key: id || "all", onClick: () => onChange(id), style: { flex: "0 0 auto", padding: "8px 14px", borderRadius: 99, cursor: "pointer", fontSize: 13.5, fontWeight: 700, whiteSpace: "nowrap", border: value === id ? "2px solid var(--copper)" : "1px solid var(--line2)", background: value === id ? "rgba(16,185,129,.14)" : "var(--surface)", color: "var(--text)" } }, id ? "" + n : n)));
+    return React.createElement("div", { role: "group", "aria-label": "Wybór punktu skupu", style: { padding: "12px 16px 0", display: "flex", gap: 7, overflowX: "auto", WebkitOverflowScrolling: "touch" } },
+        [["", "Wszystkie punkty"], ...punkty.map((p) => [p.id, p.nazwa])].map(([id, n]) => React.createElement("button", { key: id || "all", "aria-pressed": value === id, onClick: () => onChange(id), style: { flex: "0 0 auto", minHeight: 44, padding: "8px 16px", borderRadius: 99, cursor: "pointer", fontSize: 13.5, fontWeight: 700, whiteSpace: "nowrap", border: value === id ? "2px solid var(--copper)" : "1px solid var(--line2)", background: value === id ? "rgba(16,185,129,.14)" : "var(--surface)", color: "var(--text)" } }, id ? "" + n : n)));
 }
 function PunktyPanel({ punkty, savePunkty, users, setUsers, punktSel, setPunktSel }) {
     const [nazwa, setNazwa] = useState("");
     const [adres, setAdres] = useState("");
     const [busy, setBusy] = useState(false);
     const [err, setErr] = useState("");
-    const api = typeof window !== "undefined" ? window.__cloudPunkty : null;
+    // chmura: zapis w bazie; podgląd (local): tylko w telefonie — zmiany i tak zapisuje savePunkty / setUsers
+    const api = typeof window !== "undefined" ? (window.__cloudPunkty || (isLocalMode() ? {
+        add: async (n, a) => ({ id: "pk_" + uid(), nazwa: n, adres: a || null, aktywny: true }),
+        update: async () => { }, assign: async () => { },
+        setNumeracja: async (v) => { try { localStorage.setItem("sk_num_punkt", v ? "1" : "0"); } catch (e) { } },
+    } : null)) : null;
     const staff = (users || []).filter((u) => u.role !== "owner" && u.role !== "client");
     const run = async (fn) => { setErr(""); setBusy(true); try { await fn(); } catch (e) { setErr("Nie uda\u0142o si\u0119 zapisa\u0107: " + (e && e.message || e)); } setBusy(false); };
     const add = () => { const n = nazwa.trim(); if (!n || !api) return; run(async () => { const p = await api.add(n, adres.trim()); savePunkty([...punkty, p]); setNazwa(""); setAdres(""); }); };
@@ -2546,7 +2574,7 @@ function PunktyPanel({ punkty, savePunkty, users, setUsers, punktSel, setPunktSe
     // Numeracja FPO/KPO (5555): wspólna dla firmy albo osobna w każdym punkcie (prefiks punktu w numerze). Liczy baza (0007).
     const ls = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
     const [numPer, setNumPer] = useState(() => ls("sk_num_punkt") === "1");
-    const has0007 = ls("sk_num_0007") === "1";
+    const has0007 = ls("sk_num_0007") === "1" || isLocalMode(); // podgląd liczy numery sam (oba warianty)
     const setNum = (v) => { if (!api || !api.setNumeracja || v === numPer) return; run(async () => { await api.setNumeracja(v); setNumPer(v); }); };
     const setPrefix = (id, v) => savePunkty(punkty.map((p) => p.id === id ? { ...p, prefix: v.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 5) } : p));
     const persistPrefix = (id) => { const p = punkty.find((x) => x.id === id); if (p && api) run(() => api.update(id, { prefix: p.prefix || null })); };
