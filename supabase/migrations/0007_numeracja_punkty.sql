@@ -1,5 +1,5 @@
 -- SkupOS — 0007: numeracja FPO/KPO do wyboru (wspólna dla firmy albo osobna w każdym punkcie) + numer nadaje BAZA
--- Etap 5555 (2.12.2026). Bez DROP i bez kasowania danych. NIE stosować na SKUPOS-prod bez zgody właściciela.
+-- Etap 5555 (2.12.2026). Bez DROP i bez kasowania danych. ZASTOSOWANA na SKUPOS-prod 2.12.2026 za zgodą właściciela („potwierdzam 0007”).
 --
 -- Dlaczego: do tej pory numer liczyła aplikacja na telefonie (liczba przyjęć + przesunięcie) i wysyłała go do bazy,
 -- a baza go zachowywała. Przy 4 punktach i kilku telefonach dwa urządzenia mogły nadać ten sam numer, a numer
@@ -97,3 +97,11 @@ revoke all on function public.sprawdz_punkt_firmy() from public, anon, authentic
 create or replace trigger trg_zpunkt_firma_tx  before insert or update of punkt_id on public.transakcje for each row execute function public.sprawdz_punkt_firmy();
 create or replace trigger trg_zpunkt_firma_wyd before insert or update of punkt_id on public.wydania    for each row execute function public.sprawdz_punkt_firmy();
 create or replace trigger trg_zpunkt_firma_prof before insert or update of punkt_id on public.profile   for each row execute function public.sprawdz_punkt_firmy();
+
+-- 8) Liczniki startują ZA najwyższym już wystawionym numerem (numery nadane wcześniej przez aplikację, np. FPO/2026/12/0009),
+--    żeby baza nie wydała drugi raz tego samego numeru. Tylko dopisanie/podniesienie licznika — nic nie jest kasowane.
+insert into public.numeracja(firma_id, rodzaj, rok, miesiac, ostatni)
+  select firma_id, split_part(nr, '/', 1), split_part(nr, '/', 2)::int, split_part(nr, '/', 3)::int, max(split_part(nr, '/', 4)::int)
+  from public.transakcje where nr ~ '^(FPO|KPO)/\d{4}/\d{2}/\d+$'
+  group by 1, 2, 3, 4
+  on conflict (firma_id, rodzaj, rok, miesiac) do update set ostatni = greatest(numeracja.ostatni, excluded.ostatni);

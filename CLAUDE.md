@@ -37,7 +37,7 @@ Szczegółowy plan etapów i komendy: `ROADMAP.md`. Ten plik: kontekst, zasady, 
 - `entry.js` → esbuild → `skupos.bundle.js` (commitowany; CI sprawdza, że jest aktualny).
 - `klient/` — portal klienta (ten sam kod, osobny manifest i ikona). Adres w `window.KLIENT_URL`.
 - `sw.js` — network-first, cache tylko offline. **Podbij `CACHE` przy każdym wdrożeniu.**
-- `supabase/` — migracje 0001–0007 (RLS per firma, role, numeracja FPO/KPO, zakaz kasowania przyjęć, ceny prywatne, punkty skupu, numeracja wspólna/osobna w punkcie), funkcja `agent-ai`, testy. 2.12: odtworzone w repo 1:1 migracje, które były tylko w bazie (0004a–d, 0006) — repo = baza. **0007 (`numeracja_punkty`) jest w repo, NIE na SKUPOS-prod** — stosować po zgodzie właściciela. Test schematu: `supabase/test_punkty.mjs` (PGlite, cały łańcuch, w `npm test` i CI).
+- `supabase/` — migracje 0001–0007 (RLS per firma, role, numeracja FPO/KPO, zakaz kasowania przyjęć, ceny prywatne, punkty skupu, numeracja wspólna/osobna w punkcie), funkcja `agent-ai`, testy. 2.12: odtworzone w repo 1:1 migracje, które były tylko w bazie (0004a–d, 0006) — repo = baza. **0007 (`numeracja_punkty`) zastosowana na SKUPOS-prod 2.12.2026** (zgoda właściciela); liczniki ustawione za istniejącymi numerami (FPO/2026/12/0009 → następny 0010). Test schematu: `supabase/test_punkty.mjs` (PGlite, cały łańcuch, w `npm test` i CI).
 - Numer FPO/KPO (od 2.12, po 0007): nadaje BAZA — aplikacja przy zapisie woła `rezerwuj_numer` (cloud.js `window.__cloudNumer`), bez sieci zapisuje bez numeru (`nrPoSync`, na dokumencie „numer po synchronizacji”) i numer nadaje wyzwalacz. Ustawienie `firmy.numeracja_per_punkt`: wspólna `FPO/2026/12/0001` albo osobna `FPO/KOS/2026/12/0001` (prefiks punktu, domyślnie 3 litery z nazwy). Wybór w Szef → Punkty skupu. Podgląd (local): najwyższy numer w miesiącu + 1.
 - `legal/` — szkice regulaminu, polityki prywatności, umowy powierzenia (do prawnika).
 - `ui/` — **nowy wygląd (od 30.11.2026)**: JSX + Tailwind (bez preflight, `tailwind.config.cjs`, kolory z `--c-*`) + framer-motion. `kit.jsx` (KPI, chipy, licznik, przyciski), `shell.jsx` (sidebar, dolny pasek, Ctrl+K), `home.jsx` (pulpity), `txlist.jsx` (Przyjęcia), `intake.jsx` (kreator przyjęcia), `sheet.jsx` (bottom sheet), `client.jsx`. Pomocniki z `app.js` przez rejestr `ui/lib.js` (`L`). Build: `skupos.css` + `skupos.bundle.js`.
@@ -90,7 +90,7 @@ Właściciel zatwierdził pełny brief redesignu:
 
 ## 7. Otwarte sprawy przed 22.12
 - 30.11 baza SKUPOS-prod wyczyszczona do zera na prośbę właściciela (przyjęcia, wydania, klienci, dziennik, ustawienia operacyjne). Zostały: firma, konta (w tym 6 testowych), cennik z cenami, uprawnienia ról. Kopia w schemacie `backup_20261130` — usunąć po 7.12.2026.
-- **Zastosować migrację 0007 na SKUPOS-prod** (numeracja z bazy + wybór wspólna/osobna) — czeka na zgodę właściciela. Do tego czasu aplikacja działa jak dotąd (numer z telefonu).
+- 2.12: w SKUPOS-prod są 2 prawdziwe przyjęcia z numerami nadanymi jeszcze przez stary błąd aplikacji (FPO/2026/12/0008 i 0009 — numery 0001–0007 nigdy nie istniały). Przed pilotażem: zostawić (ciągłość od 0010) albo anulować jako testowe — decyzja właściciela.
 - Repo prywatne + Cloudflare Pages + domena; tryb chmury jako domyślny (`wdrażamy`).
 - Usunąć konta testowe; niespójność enumów ról; Cloudflare Worker / `agent-ai` jako proxy Doradcy.
 - Resend SMTP, Sentry, kopie zapasowe (PITR), środowisko testowe.

@@ -21,10 +21,22 @@ create role authenticated; create role anon; grant usage on schema public to aut
 
 console.log("SkupOS — punkty i numeracja (PGlite)");
 const files = fs.readdirSync(dir).filter((f) => f.endsWith(".sql")).sort();
-let chainOk = true;
-for (const f of files) { try { await db.exec(fs.readFileSync(path.join(dir, f), "utf8")); } catch (e) { chainOk = false; console.log("   błąd w", f, e.message.slice(0, 160)); break; } }
+let chainOk = true, fPre = null;
+const ymPre = (() => { const d = new Date(); return `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, "0")}`; })();
+for (const f of files) {
+  if (f.startsWith("0007")) { // stan jak na SKUPOS-prod 2.12: przyjęcia z numerami nadanymi przez aplikację (0008, 0009)
+    const uPre = "66666666-6666-6666-6666-666666666666";
+    await db.exec(`insert into auth.users values ('${uPre}'); set test.uid='${uPre}';`);
+    fPre = (await db.query(`select public.zaloz_firme('Przed 0007','1111111111','Ktoś') as f`)).rows[0].f;
+    await db.query(`insert into public.transakcje(firma_id,rodzaj,utworzyl,nr) values ($1,'FPO',$2,$3),($1,'FPO',$2,$4)`, [fPre, uPre, `FPO/${ymPre}/0008`, `FPO/${ymPre}/0009`]);
+    await db.exec(`reset test.uid;`);
+  }
+  try { await db.exec(fs.readFileSync(path.join(dir, f), "utf8")); } catch (e) { chainOk = false; console.log("   błąd w", f, e.message.slice(0, 160)); break; }
+}
 ok(`łańcuch ${files.length} migracji (0001 → ${files[files.length - 1].slice(0, 4)}) stosuje się na czystej bazie`, chainOk);
 if (!chainOk) process.exit(1);
+{ await db.exec(`set test.uid='66666666-6666-6666-6666-666666666666';`); const r = (await db.query(`insert into public.transakcje(firma_id,rodzaj,utworzyl) values ($1,'FPO','66666666-6666-6666-6666-666666666666') returning nr`, [fPre])).rows[0].nr; await db.exec(`reset test.uid;`);
+  ok("po 0007 licznik startuje ZA istniejącymi numerami (0009 → 0010, bez duplikatu)", r === `FPO/${ymPre}/0010`, r); }
 ok("migracja 0007 bez DROP i bez DELETE", !/^\s*(drop|delete)\b/im.test(fs.readFileSync(path.join(dir, "0007_numeracja_punkty.sql"), "utf8")));
 
 const U = { o: "11111111-1111-1111-1111-111111111111", a: "22222222-2222-2222-2222-222222222222", b: "33333333-3333-3333-3333-333333333333", k: "44444444-4444-4444-4444-444444444444", o2: "55555555-5555-5555-5555-555555555555" };
