@@ -12,6 +12,7 @@ import { CennikList } from "./ui/cennik.jsx";
 import { SegTabs, zlShort } from "./ui/kit.jsx";
 import { PapieryKpi } from "./ui/papiery.jsx";
 import { MagazynView } from "./ui/magazyn.jsx";
+import { WynikView } from "./ui/wynik.jsx";
 import { Calendar, Scale, Recycle, Receipt, Banknote, Building2, User, Truck, Warehouse, Factory, Camera, ScanLine, Search, Plus, Coins, TrendingUp, FileText, ChevronRight, ChevronLeft, Check, X, Trash2, ArrowRight, MapPin, Wallet, BadgeCheck, Clock, AlertTriangle, Settings, CreditCard, Printer, Smartphone, Bell, RefreshCw, Sparkles, Calculator, LogOut, Inbox, Send, MessageSquare, ShieldCheck, Megaphone, MoreHorizontal, Users, Download } from "lucide-react";
 /* ─────────── storage ─────────── */
 const mem = new Map();
@@ -890,7 +891,7 @@ export default function App() {
                 activeTab === "home" && currentUser?.role !== "kierowca" && React.createElement(Pulpit, { buyers, zadania, setZadania, openPalette: () => setPaletteOpen(true), tx, dispatch, mm, materials, stock, company, setCompany, openIntake: () => setIntakeOpen(true), setViewDoc, setTab, controls, setControls, settings, setSettings, reports, generateReport, currentUser, isOwner, can, onLogout: logout, openUsers: () => setUsersOpen(true), openPerms: () => setPermsOpen(true), openClient: () => setMode("client"), newReqCount, notifItems, notifCount: notifItems.length, markNotifsRead, notifOn: settings.notif, onEnableNotif: enableNotif, loadDemo, clearDemo }),
                 activeTab === "tx" && can("transactions") && React.createElement(TxList, { tx, setViewDoc, isOwner, buyers, mm, clientFilter: txClientFilter, setClientFilter: setTxClientFilter, company }),
                 activeTab === "cennik" && can("cennikView") && React.createElement(Cennik, { materials, setMaterials, canEdit: can("cennikEdit"), company, showMargin: isOwner }),
-                activeTab === "intel" && isOwner && React.createElement(InteligencjaCen, { materials, setMaterials, stock }),
+                activeTab === "intel" && isOwner && React.createElement(InteligencjaCen, { materials, setMaterials, stock, tx, dispatch }),
                 activeTab === "mag" && can("magazyn") && React.createElement(Magazyn, { materials, stock, mm, dispatch, setDispatch, buyers, setBuyers, isOwner, punkt: punktOk, tx }),
                 activeTab === "mkt" && can("marketing") && React.createElement(Marketing, { requests, materials, campaigns, setCampaigns, tx, company }),
                 activeTab === "wyw" && can("pickups") && React.createElement(Wywozy, { pickups, setPickups }),
@@ -1702,8 +1703,8 @@ function KonkurencjaView({ materials }) {
                 } }, "Zapisz skup"),
             edit.id && React.createElement("button", { style: { ...btnGhost, marginTop: 8, color: "var(--red)", borderColor: "rgba(220,38,38,.3)" }, onClick: () => { save(konkurenci.filter(k => k.id !== edit.id)); setOpen(false); } }, "Usu\u0144"))))));
 }
-function InteligencjaCen({ materials, setMaterials, stock }) {
-    const [view, setView] = useState("alarmy");
+function InteligencjaCen({ materials, setMaterials, stock, tx = [], dispatch = [] }) {
+    const [view, setView] = useState(null); // null = ekran główny; reszta w arkuszu (4444)
     // Progi marży (edytowalne, zapis lokalny)
     const [progi, setProgi] = useState(() => { try {
         const s = localStorage.getItem("sk_intel_progi");
@@ -1720,13 +1721,7 @@ function InteligencjaCen({ materials, setMaterials, stock }) {
                 return JSON.parse(s);
         }
         catch { }
-        return {
-            CU: { now: 31.20, prev: 30.10, hist: [28.5, 29.2, 29.8, 30.1, 30.6, 31.2] },
-            AL: { now: 6.40, prev: 6.55, hist: [6.8, 6.7, 6.6, 6.55, 6.5, 6.4] },
-            FE: { now: 1.28, prev: 1.22, hist: [1.15, 1.18, 1.20, 1.22, 1.25, 1.28] },
-            PB: { now: 6.90, prev: 6.70, hist: [6.4, 6.5, 6.6, 6.7, 6.8, 6.9] },
-            SS: { now: 5.80, prev: 5.85, hist: [6.0, 5.95, 5.9, 5.85, 5.82, 5.8] },
-        };
+        return {}; // bez przykładowych cen — notowania wpisuje właściciel (zasada: zero zmyślonych liczb)
     });
     const saveProgi = (p) => { setProgi(p); try {
         localStorage.setItem("sk_intel_progi", JSON.stringify(p));
@@ -1747,13 +1742,10 @@ function InteligencjaCen({ materials, setMaterials, stock }) {
             const dane = Object.entries(notowania).map(([m, d]) => `${(METAL_LBL[m] || m)}: teraz ${d.now} zł/kg, ostatnie notowania: ${(d.hist || []).join(", ")}`).join("\n");
             const sys = `Jesteś analitykiem rynku metali i złomu w Polsce. Na podstawie historii notowań przewidź kierunek ceny każdego metalu w najbliższych 2-4 tygodniach i daj radę właścicielowi skupu. Bądź ostrożny — to prognoza oparta na trendzie, nie pewnik.
 Odpowiedz WYŁĄCZNIE czystym JSON (tablica, bez markdown): [{"metal":"nazwa","kierunek":"wzrost|spadek|stabilnie","pewnosc":"wysoka|średnia|niska","rada":"skupuj|sprzedaj zapas|czekaj","uzasadnienie":"1-2 zdania po polsku"}]`;
-            const res = await fetch("https://api.anthropic.com/v1/messages", {
-                method: "POST", headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ model: "claude-sonnet-4-6", max_tokens: 900, system: sys, messages: [{ role: "user", content: `Notowania:\n${dane}\n\nDaj prognozę jako JSON.` }] }),
-            });
-            const data = await res.json();
-            const txt = (data.content && data.content.map((b) => b.text || "").join("")) || "";
-            setPredykcje(JSON.parse(txt.replace(/```json|```/g, "").trim()));
+            if (!dane) { setPredykcje([{ error: true, msg: "Najpierw wpisz notowania (Narzędzia → Notowania)." }]); return; }
+            const r = await askDoradca(sys, [{ role: "user", content: `Notowania:\n${dane}\n\nDaj prognozę jako JSON.` }], 900); // ten sam kanał AI co Doradca
+            if (!r.ok) { setPredykcje([{ error: true, msg: r.text }]); return; }
+            setPredykcje(JSON.parse(r.text.replace(/```json|```/g, "").trim()));
         }
         catch (err) {
             setPredykcje([{ error: true }]);
@@ -1784,10 +1776,9 @@ Odpowiedz WYŁĄCZNIE czystym JSON (tablica, bez markdown): [{"metal":"nazwa","k
             const dane = wStanie.map(s => `${(METAL_LBL[s.metal] || s.metal)}: cena teraz ${s.now} zł/kg, ostatnie notowania ${(s.hist || []).join(", ")}, wartość zapasu ${Math.round(s.zapasMetal)} zł`).join("\n");
             const sys = `Jesteś analitykiem rynku metali i złomu w Polsce. Dla każdego metalu, który właściciel skupu MA NA STANIE, oceń czy cena ma większe szanse pójść w górę czy w dół w najbliższych 2-4 tygodniach i poradź: sprzedać teraz do huty czy poczekać. Bądź ostrożny — to prognoza z trendu, nie pewnik.
 Odpowiedz WYŁĄCZNIE czystym JSON (tablica): [{"metal":"nazwa","kierunek":"w górę|w dół|stabilnie","decyzja":"sprzedaj teraz|poczekaj|obserwuj","uzasadnienie":"1-2 zdania po polsku"}]`;
-            const res = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ model: "claude-sonnet-4-6", max_tokens: 800, system: sys, messages: [{ role: "user", content: `Mój zapas i notowania:\n${dane}\n\nDaj analizę jako JSON.` }] }) });
-            const data = await res.json();
-            const txt = (data.content && data.content.map(b => b.text || "").join("")) || "";
-            setSellAI(JSON.parse(txt.replace(/```json|```/g, "").trim()));
+            const r = await askDoradca(sys, [{ role: "user", content: `Mój zapas i notowania:\n${dane}\n\nDaj analizę jako JSON.` }], 800);
+            if (!r.ok) { setSellAI([{ error: r.text }]); return; }
+            setSellAI(JSON.parse(r.text.replace(/```json|```/g, "").trim()));
         }
         catch (e) {
             setSellAI([{ error: "Nie udało się pobrać analizy. Spróbuj ponownie." }]);
@@ -1812,7 +1803,7 @@ Odpowiedz WYŁĄCZNIE czystym JSON (tablica): [{"metal":"nazwa","kierunek":"w g�
     const krytyczne = analiza.filter(a => a.poziom === "krytyczny").sort((a, b) => a.marza - b.marza);
     const ostrzezenia = analiza.filter(a => a.poziom === "ostrzezenie").sort((a, b) => a.marza - b.marza);
     const POZIOM_KOL = { krytyczny: "var(--red)", ostrzezenie: "var(--amber)", ok: "#34D399", dobry: "var(--green)" };
-    const POZIOM_LBL = { krytyczny: "KRYTYCZNA", ostrzezenie: "Niska", ok: "OK", dobry: "Dobra" };
+    const POZIOM_LBL = { krytyczny: "Krytyczna", ostrzezenie: "Niska", ok: "OK", dobry: "Dobra" };
     // Mapowanie grup materiałów na metale notowane
     const GRUPA_METAL = { CU: "CU", AL: "AL", FE: "FE", PB: "PB", ZN: "AL", SS: "SS", KAB: "CU" };
     const METAL_LBL = { CU: "Miedź", AL: "Aluminium", FE: "Stal/Żelazo", PB: "Ołów", SS: "Nierdzewka" };
@@ -1827,17 +1818,35 @@ Odpowiedz WYŁĄCZNIE czystym JSON (tablica): [{"metal":"nazwa","kierunek":"w g�
     const fmt = v => v.toLocaleString("pl-PL", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " zł";
     // Mini wykres trendu (sparkline)
     const Spark = ({ data, color }) => {
+        if (!data || data.length < 2) return null;
         const max = Math.max(...data), min = Math.min(...data), range = max - min || 1;
         const w = 80, h = 28;
         const pts = data.map((v, i) => `${(i / (data.length - 1)) * w},${h - ((v - min) / range) * h}`).join(" ");
         return React.createElement("svg", { width: w, height: h, style: { display: "block" } },
             React.createElement("polyline", { points: pts, fill: "none", stroke: color, strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round" }));
     };
-    return (React.createElement("div", { style: { padding: "0 16px" } },
-        React.createElement("header", { style: { paddingTop: 24 } },
-            React.createElement("h1", { style: { margin: 0, fontFamily: "var(--display)", fontSize: 26, fontWeight: 600, letterSpacing: "-.02em" } }, "Wynik i mar\u017Ce"),
-            React.createElement("div", { style: { color: "var(--muted)", fontSize: 14.5, marginTop: 2 } }, "Alarm mar\u017Cy \u00B7 notowania \u00B7 sygna\u0142y sprzeda\u017Cy")),
-        React.createElement("div", { style: { display: "flex", gap: 5, marginTop: 16, overflowX: "auto", paddingBottom: 2 } }, [["alarmy", "Alarm marży"], ["notowania", "Notowania"], ["predykcje", "Prognozy AI"], ["sygnaly", "Kiedy sprzedać"]].map(([id, lbl]) => (React.createElement("button", { key: id, onClick: () => setView(id), style: { flexShrink: 0, padding: "8px 13px", borderRadius: 11, fontSize: 14, fontWeight: 700, cursor: "pointer", border: view === id ? "1.5px solid var(--copper)" : "1px solid var(--line2)", background: view === id ? "rgba(16,185,129,.1)" : "var(--surface)", color: view === id ? "var(--copper)" : "var(--muted)" } }, lbl)))),
+    // Ekran główny (4444): marża miesiąca + trend, 3 KPI, zysk per odbiorca — wszystko z calcWynik (bez zmian w obliczeniach)
+    const mk = todayStr().slice(0, 7);
+    const pd = new Date(); pd.setDate(1); pd.setMonth(pd.getMonth() - 1);
+    const mkPrev = `${pd.getFullYear()}-${String(pd.getMonth() + 1).padStart(2, "0")}`;
+    const inM = (m) => (k) => k.slice(0, 7) === m;
+    const dzien = todayStr().slice(8, 10); // trend: ten sam okres poprzedniego miesiąca (1.–dziś), nie cały miesiąc vs kilka dni
+    const W = calcWynik(tx, dispatch, materials, inM(mk)), Wprev = calcWynik(tx, dispatch, materials, (k) => k.slice(0, 7) === mkPrev && k.slice(8, 10) <= dzien);
+    const dayKey = (d) => { if (d.dateKey) return d.dateKey; const t = new Date(d.ts); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`; }; // jak w calcWynik
+    const odb = [...new Set((dispatch || []).filter((d) => dayKey(d).slice(0, 7) === mk).map((d) => d.contractor || "Bez nazwy"))]
+        .map((name) => { const w = calcWynik(tx, (dispatch || []).filter((d) => (d.contractor || "Bez nazwy") === name), materials, inM(mk)); return { name, sprzedaz: w.sprzedaz, marza: w.marza, masa: w.sprzMasa }; })
+        .sort((a, b) => b.marza - a.marza);
+    const alarmList = [...krytyczne, ...ostrzezenia];
+    const VIEW_TITLE = { alarmy: "Zdrowie marży", notowania: "Notowania", predykcje: "Prognozy AI", sygnaly: "Kiedy sprzedać" };
+    return (React.createElement("div", null,
+        React.createElement(WynikView, {
+            monthLabel: new Date().toLocaleDateString("pl-PL", { month: "long", year: "numeric" }),
+            W, Wprev, prevLabel: pd.toLocaleDateString("pl-PL", { month: "long" }), buyers: odb,
+            alarm: { n: alarmList.length, krytyczne: krytyczne.length, names: alarmList.slice(0, 3).map((a) => a.n), prog: progi.ostrzezenie },
+            notCount: Object.keys(notowania).length,
+            onOpen: setView,
+        }),
+        React.createElement(SheetV2, { open: !!view, onClose: () => setView(null), title: VIEW_TITLE[view] || "" },
         view === "alarmy" && (React.createElement("div", { style: { marginTop: 14 } },
             krytyczne.length === 0 && ostrzezenia.length === 0 ? (React.createElement(Card, { style: { background: "rgba(16,185,129,.08)", border: "1px solid rgba(16,185,129,.3)" } },
                 React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 12 } },
@@ -1853,7 +1862,7 @@ Odpowiedz WYŁĄCZNIE czystym JSON (tablica): [{"metal":"nazwa","kierunek":"w g�
                         React.createElement("span", { style: { fontSize: 24 } }, ""),
                         React.createElement("div", null,
                             React.createElement("div", { style: { fontWeight: 800, fontSize: 15, color: "var(--red)" } },
-                                "KRYTYCZNA MAR\u017BA \u2014 ",
+                                "Krytyczna mar\u017Ca \u2014 ",
                                 krytyczne.length),
                             React.createElement("div", { style: { fontSize: 13.5, color: "var(--muted)" } }, "Kupujesz za drogo! Podnie\u015B sprzeda\u017C lub obni\u017C skup."))),
                     krytyczne.map(a => (React.createElement("div", { key: a.id, style: { padding: "10px 0", borderTop: "1px solid rgba(220,38,38,.2)" } },
@@ -1914,7 +1923,7 @@ Odpowiedz WYŁĄCZNIE czystym JSON (tablica): [{"metal":"nazwa","kierunek":"w g�
                     React.createElement("div", { style: { fontFamily: "var(--mono)", fontWeight: 700, fontSize: 14, color: POZIOM_KOL[a.poziom] } },
                         a.marza.toFixed(0).replace(".", ","),
                         "%"),
-                    React.createElement("div", { style: { fontSize: 11, fontWeight: 700, color: POZIOM_KOL[a.poziom], textTransform: "uppercase" } }, POZIOM_LBL[a.poziom])))))),
+                    React.createElement("div", { style: { fontSize: 12, fontWeight: 600, color: POZIOM_KOL[a.poziom] } }, POZIOM_LBL[a.poziom])))))),
             React.createElement(Card, { style: { marginTop: 14 } },
                 React.createElement("div", { onClick: () => setProgiOpen(!progiOpen), style: { display: "flex", alignItems: "center", justifyContent: "space-between", cursor: "pointer" } },
                     React.createElement("div", { style: { fontWeight: 700, fontSize: 14 } }, "Progi alarmu mar\u017Cy"),
@@ -1972,7 +1981,7 @@ Odpowiedz WYŁĄCZNIE czystym JSON (tablica): [{"metal":"nazwa","kierunek":"w g�
                 React.createElement(Sparkles, { size: 17 }),
                 " Prognozuj ceny (AI)")),
             predykcje && predykcje[0] && predykcje[0].error && (React.createElement(Card, { style: { background: "rgba(217,119,6,.08)", border: "1px solid rgba(217,119,6,.3)" } },
-                React.createElement("div", { style: { fontSize: 14, color: "var(--muted)", lineHeight: 1.5 } }, "Nie uda\u0142o si\u0119 pobra\u0107 prognozy. Spr\u00F3buj ponownie za chwil\u0119."))),
+                React.createElement("div", { style: { fontSize: 14, color: "var(--muted)", lineHeight: 1.5 } }, predykcje[0].msg || "Nie uda\u0142o si\u0119 pobra\u0107 prognozy. Spr\u00F3buj ponownie za chwil\u0119."))),
             predykcje && !predykcje[0]?.error && predykcje.map((p, i) => {
                 const kol = p.kierunek === "wzrost" ? "var(--green)" : p.kierunek === "spadek" ? "var(--red)" : "var(--muted)";
                 const ic = p.kierunek === "wzrost" ? "▲" : p.kierunek === "spadek" ? "▼" : "●";
@@ -2022,8 +2031,8 @@ Odpowiedz WYŁĄCZNIE czystym JSON (tablica): [{"metal":"nazwa","kierunek":"w g�
             sellAI && !sellAI[0]?.error && React.createElement("div", { style: { fontSize: 12.5, color: "var(--faint)", marginBottom: 10, textAlign: "center", lineHeight: 1.5 } }, "Prognoza orientacyjna z trendu \u2014 nie gwarancja. Decyzje podejmuj z rozwag\u0105."),
             sygnalySprzedazy.length === 0 ? (React.createElement(Card, null,
                 React.createElement("div", { style: { color: "var(--muted)", fontSize: 15, textAlign: "center", padding: "10px 0" } }, "Brak sygna\u0142\u00F3w \u2014 uzupe\u0142nij notowania i stany magazynu."))) : sygnalySprzedazy.sort((a, b) => b.zapasMetal - a.zapasMetal).map(s => {
-                const sygnal = s.trend === "wzrost" && s.zapasMetal > 0 ? "SPRZEDAJ" : s.trend === "spadek" ? "TRZYMAJ/SKUPUJ" : "OBSERWUJ";
-                const kol = sygnal === "SPRZEDAJ" ? "var(--green)" : sygnal === "TRZYMAJ/SKUPUJ" ? "var(--amber)" : "var(--muted)";
+                const sygnal = s.trend === "wzrost" && s.zapasMetal > 0 ? "Sprzedaj" : s.trend === "spadek" ? "Trzymaj / skupuj" : "Obserwuj";
+                const kol = sygnal === "Sprzedaj" ? "var(--green)" : sygnal === "Trzymaj / skupuj" ? "var(--amber)" : "var(--muted)";
                 return (React.createElement(Card, { key: s.metal, style: { marginBottom: 10 } },
                     React.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 8 } },
                         React.createElement("div", null,
@@ -2040,11 +2049,11 @@ Odpowiedz WYŁĄCZNIE czystym JSON (tablica): [{"metal":"nazwa","kierunek":"w g�
                     React.createElement("div", { style: { paddingTop: 8, borderTop: "1px solid var(--line)", display: "flex", justifyContent: "space-between", fontSize: 14 } },
                         React.createElement("span", { style: { color: "var(--muted)" } }, "Warto\u015B\u0107 Twojego zapasu:"),
                         React.createElement("span", { style: { fontFamily: "var(--mono)", fontWeight: 700 } }, fmt(s.zapasMetal))),
-                    sygnal === "SPRZEDAJ" && s.zapasMetal > 0 && React.createElement("div", { style: { marginTop: 8, fontSize: 13.5, color: "var(--green)", lineHeight: 1.5 } },
+                    sygnal === "Sprzedaj" && s.zapasMetal > 0 && React.createElement("div", { style: { marginTop: 8, fontSize: 13.5, color: "var(--green)", lineHeight: 1.5 } },
                         "Cena ro\u015Bnie i masz zapas wart ",
                         fmt(s.zapasMetal),
                         " \u2014 dobry moment na sprzeda\u017C do huty.")));
-            })))));
+            }))))));
 }
 /* ─────────── Generator grafiki cennika (Canvas → PNG) ─────────── */
 // Format 1080×1350 (4:5 — Facebook/Instagram, druk A4 bez przycinania). Cały cennik zawsze na jednej grafice:

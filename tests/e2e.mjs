@@ -171,6 +171,36 @@ console.log("SkupOS e2e");
   ok("Magazyn: „Kiedy wywozić” = konsolidacja transportu", await p.getByRole("dialog").getByText("Konsolidacja transportu do huty").isVisible());
   await ctx.close();
 }
+{ // 7. Wynik (4444): marża miesiąca + 3 KPI, zysk per odbiorca sumuje się do marży, alarm jako 1 karta, bez WIELKICH liter
+  const { ctx, p } = await fresh();
+  await p.evaluate(() => { // wydania z cenami w bieżącym miesiącu u 2 odbiorców
+    const m = JSON.parse(localStorage.getItem("sk_mat_v2")), d = JSON.parse(localStorage.getItem("sk_disp_v2") || "[]");
+    const t = new Date(), k = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
+    const ex = m.slice(0, 4).map((x, i) => ({ id: "e2e_w" + i, matId: x.id, w: 500 + i * 250, contractor: i % 2 ? "Huta A" : "Pośrednik B", price: +(x.sell * 1.02).toFixed(2), dateKey: k, ts: Date.now() - i * 3600e3 }));
+    localStorage.setItem("sk_disp_v2", JSON.stringify([...ex, ...d]));
+  });
+  await p.reload(); await p.waitForTimeout(1300);
+  await p.locator("nav button", { hasText: "Szef" }).click(); await p.waitForTimeout(400);
+  await p.locator(".sk-kat-item").filter({ hasText: "Wynik" }).first().click(); await p.waitForTimeout(800);
+  const txt = await p.evaluate(() => document.querySelector(".sk-main").innerText);
+  ok("Wynik: hero „Marża zrealizowana” + Sprzedaż / Koszt / Niesprzedane", /Marża zrealizowana/.test(txt) && /Sprzedaż/.test(txt) && /Koszt/.test(txt) && /Niesprzedane/.test(txt));
+  const pz = (s) => { s = s.replace(/[\s ]/g, ""); const m = s.match(/([+−-]?)([\d,]+)(tys\.)?zł/); if (!m) return NaN; let v = parseFloat(m[2].replace(",", ".")); if (m[3]) v *= 1000; return m[1] === "−" || m[1] === "-" ? -v : v; };
+  const hero = pz((txt.match(/Marża zrealizowana\s*\n\s*([^\n]+)/) || [])[1] || "");
+  const buyers = [...txt.matchAll(/(Huta A|Pośrednik B)\s*\n\s*([^\n]+)/g)].map((m) => pz(m[2]));
+  const sum = buyers.reduce((a, v) => a + v, 0);
+  ok("Wynik: zysk per odbiorca (2 karty) sumuje się do marży miesiąca", buyers.length >= 2 && Math.abs(sum - hero) <= 120, `odbiorcy ${buyers.join(" + ")} = ${sum} vs ${hero}`);
+  const shouty = (txt.match(/\b[A-ZĄĆĘŁŃÓŚŹŻ]{5,}\b/g) || []).filter((w) => !/^(BLIK|PLN)$/.test(w));
+  ok("Wynik: bez WIELKICH liter na wejściu", !shouty.length, shouty.join(", "));
+  const sh = await p.evaluate(() => document.documentElement.scrollHeight);
+  ok("Wynik: ≤ 1,5 ekranu przewijania na 390 px", sh - 844 <= 1.5 * 844, `${sh} px`);
+  await p.locator('[aria-label="Alarm marży — szczegóły"]').click(); await p.waitForTimeout(500);
+  ok("Wynik: alarm marży otwiera arkusz „Zdrowie marży”", await p.getByRole("dialog").getByText("Zdrowie marży — wszystkie materiały").isVisible());
+  await p.keyboard.press("Escape"); await p.waitForTimeout(300);
+  await p.getByRole("button", { name: /Prognozy AI/ }).click(); await p.waitForTimeout(400);
+  await p.getByRole("dialog").getByText("Prognozuj ceny (AI)").click(); await p.waitForTimeout(600);
+  ok("Wynik: prognoza bez notowań mówi, co zrobić (nie wysyła pustego zapytania)", await p.getByRole("dialog").getByText(/Najpierw wpisz notowania/).isVisible());
+  await ctx.close();
+}
 await browser.close();
 console.log(`\n${passed} OK, ${failed} błędów`);
 process.exit(failed ? 1 : 0);
