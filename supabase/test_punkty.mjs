@@ -31,6 +31,8 @@ for (const f of files) {
     await db.query(`insert into public.transakcje(firma_id,rodzaj,utworzyl,nr) values ($1,'FPO',$2,$3),($1,'FPO',$2,$4)`, [fPre, uPre, `FPO/${ymPre}/0008`, `FPO/${ymPre}/0009`]);
     await db.exec(`reset test.uid;`);
   }
+  if (f.startsWith("0008")) // stan uprawnień jak na SKUPOS-prod 2.12: punkty bez SELECT/INSERT/UPDATE, TRUNCATE dla anon i zalogowanych
+    await db.exec(`revoke all on public.punkty from authenticated; grant truncate on public.punkty to anon; grant truncate on all tables in schema public to authenticated;`);
   try { await db.exec(fs.readFileSync(path.join(dir, f), "utf8")); } catch (e) { chainOk = false; console.log("   błąd w", f, e.message.slice(0, 160)); break; }
 }
 ok(`łańcuch ${files.length} migracji (0001 → ${files[files.length - 1].slice(0, 4)}) stosuje się na czystej bazie`, chainOk);
@@ -38,6 +40,15 @@ if (!chainOk) process.exit(1);
 { await db.exec(`set test.uid='66666666-6666-6666-6666-666666666666';`); const r = (await db.query(`insert into public.transakcje(firma_id,rodzaj,utworzyl) values ($1,'FPO','66666666-6666-6666-6666-666666666666') returning nr`, [fPre])).rows[0].nr; await db.exec(`reset test.uid;`);
   ok("po 0007 licznik startuje ZA istniejącymi numerami (0009 → 0010, bez duplikatu)", r === `FPO/${ymPre}/0010`, r); }
 ok("migracja 0007 bez DROP i bez DELETE", !/^\s*(drop|delete)\b/im.test(fs.readFileSync(path.join(dir, "0007_numeracja_punkty.sql"), "utf8")));
+
+ok("migracja 0008 bez DROP i bez DELETE", !/^\s*(drop|delete)\b/im.test(fs.readFileSync(path.join(dir, "0008_uprawnienia_punkty_truncate.sql"), "utf8")));
+const priv = async (role, t, p) => (await db.query(`select has_table_privilege($1, $2, $3) as v`, [role, t, p])).rows[0].v;
+ok("0008: zalogowani mają SELECT/INSERT/UPDATE na punkty (RLS pilnuje firmy)", (await priv("authenticated", "public.punkty", "SELECT")) && (await priv("authenticated", "public.punkty", "INSERT")) && (await priv("authenticated", "public.punkty", "UPDATE")));
+ok("0008: zalogowani nie kasują punktów (DELETE) — tylko archiwizacja", !(await priv("authenticated", "public.punkty", "DELETE")));
+ok("0008: anon bez żadnych praw do punktów", !(await priv("anon", "public.punkty", "SELECT")) && !(await priv("anon", "public.punkty", "TRUNCATE")));
+{ const t = (await db.query(`select c.relname from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind='r'`)).rows.map((r) => r.relname);
+  const zle = []; for (const x of t) for (const r of ["anon", "authenticated"]) if (await priv(r, "public." + x, "TRUNCATE")) zle.push(r + ":" + x);
+  ok("0008: TRUNCATE (omija RLS i zakaz kasowania przyjęć) zabrany na wszystkich tabelach", zle.length === 0, zle.join(", ")); }
 
 const U = { o: "11111111-1111-1111-1111-111111111111", a: "22222222-2222-2222-2222-222222222222", b: "33333333-3333-3333-3333-333333333333", k: "44444444-4444-4444-4444-444444444444", o2: "55555555-5555-5555-5555-555555555555" };
 await db.exec(`insert into auth.users values ${Object.values(U).map((u) => `('${u}')`).join(",")};`);
@@ -104,6 +115,13 @@ await as(U.a);
 ok("pracownik punktu widzi tylko swój punkt i stare przyjęcia bez punktu (RLS)", (await db.query(`select count(*)::int n from public.transakcje where punkt_id is not null and punkt_id <> $1`, [p1])).rows[0].n === 0);
 await as(U.a);
 ok("pracownik nie widzi liczników numeracji", !!(await throws(() => db.query(`select * from public.numeracja_punkty`))));
+await as(U.o);
+ok("właściciel (zalogowany, nie superużytkownik) dodaje punkt w aplikacji", !(await throws(async () => { await db.query(`insert into public.punkty(firma_id,nazwa) values ($1,'Chojnice')`, [f]); })));
+ok("właściciel widzi swoje punkty (SELECT)", (await db.query(`select id from public.punkty`)).rows.length >= 3);
+await as(U.a);
+ok("pracownik nie doda punktu (RLS: tylko właściciel)", !!(await throws(async () => { await db.query(`insert into public.punkty(firma_id,nazwa) values ($1,'Lewy punkt')`, [f]); })));
+ok("pracownik nie wykona TRUNCATE przyjęć", !!(await throws(async () => { await db.query(`truncate public.transakcje cascade`); })));
+await as(U.o, null);
 
 console.log(`\n${passed} ✓  ${failed} ✗`);
 process.exit(failed ? 1 : 0);
