@@ -10,8 +10,15 @@ export const klientKey = (t) => t.firma
   ? ((n) => n.length === 10 ? "F:" + n : "F:" + String(t.firma.nazwa || "").toUpperCase().trim())(String(t.firma.nip || "").replace(/\D/g, ""))
   : "O:" + String((t.osoba && (t.osoba.dowod || (t.osoba.nazwisko + "|" + t.osoba.adres))) || t.plate || "").toUpperCase().replace(/\s/g, "");
 
+// 0009 (cennik: widoczność, warianty, migawka ceny specjalnej): nowe kolumny wysyłamy dopiero, gdy baza je ma
+// (cloud.js sprawdza przy starcie) — inaczej PostgREST odrzuci cały zapis i stanie synchronizacja.
+let V0009 = false;
+export const setV0009 = (b) => { V0009 = !!b; };
+export const hasV0009 = () => V0009;
+
 // ── aplikacja → wiersze ──
-export const matToRow = (m, firma_id) => ({ firma_id, app_id: m.id, kod: m.code || null, nazwa: m.n, grupa: m.g || "FE", cena_skup: r2(m.buy), cena_sprzedaz: r2(m.sell), aktywny: m.active !== false });
+export const matToRow = (m, firma_id) => ({ firma_id, app_id: m.id, kod: m.code || null, nazwa: m.n, grupa: m.g || "FE", cena_skup: r2(m.buy), cena_sprzedaz: r2(m.sell), aktywny: m.active !== false,
+  ...(V0009 ? { publiczny: m.pub !== false, wariant_od: m.wariantOd || null } : {}) });
 
 export const klientToRow = (t, firma_id) => t.firma
   ? { firma_id, app_id: klientKey(t), typ: "firma", nazwa: t.firma.nazwa || "", nip: t.firma.nip || null, rejestracje: t.plate ? [t.plate] : [] }
@@ -19,13 +26,15 @@ export const klientToRow = (t, firma_id) => t.firma
 
 export const txToRows = (t, firma_id, klient_id, matIdByApp) => ({
   tx: { firma_id, app_id: t.id, ...(t.punkt ? { punkt_id: t.punkt } : {}), nr: t.no || null, rodzaj: t.kind === "KPO" ? "KPO" : "FPO", klient_id, rejestracja: t.plate || null, platnosc: ["gotowka", "przelew", "blik"].includes(t.payment) ? t.payment : "gotowka", pochodzenie: t.zrodlo || null, produkt: t.produkt || null, uwagi: t.uwagi || null, oswiadczenie: !!(t.osw || t.kind === "KPO"), suma: r2((t.pos || []).reduce((a, p) => a + r2((+p.w || 0) * (+p.price || 0)), 0)), masa: r1((t.pos || []).reduce((a, p) => a + (+p.w || 0), 0)), created_at: new Date(t.ts).toISOString() },
-  pozycje: (t.pos || []).filter((p) => +p.w > 0).map((p) => ({ firma_id, towar_id: matIdByApp[p.matId] || null, nazwa: p.n, masa: r1(p.w), cena: r2(p.price) })),
+  pozycje: (t.pos || []).filter((p) => +p.w > 0).map((p) => ({ firma_id, towar_id: matIdByApp[p.matId] || null, nazwa: p.n, masa: r1(p.w), cena: r2(p.price),
+    ...(V0009 ? { wariant_ukryty: !!p.ukryty, cena_bazowa: p.bazowa != null ? r2(p.bazowa) : null, cena_cennik: p.cennik != null ? r2(p.cennik) : null } : {}) })),
 });
 
 export const dispToRow = (d, firma_id, matIdByApp) => ({ firma_id, app_id: d.id, ...(d.punkt ? { punkt_id: d.punkt } : {}), towar_id: matIdByApp[d.matId] || null, masa: r1(d.w), cena: d.price != null ? r2(d.price) : null, odbiorca: d.contractor || null, data: d.dateKey || new Date(d.ts).toISOString().slice(0, 10) });
 
 // ── wiersze → aplikacja ──
-export const rowToMat = (r) => ({ id: r.app_id || r.id, code: r.kod || undefined, n: r.nazwa, g: r.grupa, buy: +r.cena_skup, sell: +r.cena_sprzedaz, stock: 0, _dbId: r.id });
+export const rowToMat = (r) => ({ id: r.app_id || r.id, code: r.kod || undefined, n: r.nazwa, g: r.grupa, buy: +r.cena_skup, sell: +r.cena_sprzedaz, stock: 0, _dbId: r.id,
+  ...(r.publiczny === false ? { pub: false } : {}), ...(r.wariant_od ? { wariantOd: r.wariant_od } : {}) });
 export const rowsToTx = (txRows, pozRows, klienci, appIdByMatId, grupaByMatId = {}) => {
   const byTx = {}; pozRows.forEach((p) => { (byTx[p.transakcja_id] = byTx[p.transakcja_id] || []).push(p); });
   const kl = {}; klienci.forEach((k) => { kl[k.id] = k; });
@@ -33,7 +42,9 @@ export const rowsToTx = (txRows, pozRows, klienci, appIdByMatId, grupaByMatId = 
     const k = kl[t.klient_id] || {};
     const base = { id: t.app_id || t.id, ...(t.punkt_id ? { punkt: t.punkt_id } : {}), no: t.nr, ts: Date.parse(t.created_at), kind: t.rodzaj, payment: t.platnosc, plate: t.rejestracja || "", zrodlo: t.pochodzenie || "", _dbId: t.id,
       ...(t.produkt ? { produkt: t.produkt } : {}), ...(t.uwagi ? { uwagi: t.uwagi } : {}),
-      pos: (byTx[t.id] || []).map((p) => ({ matId: appIdByMatId[p.towar_id] || p.towar_id, n: p.nazwa, g: grupaByMatId[p.towar_id] || "FE", w: +p.masa, price: +p.cena })) };
+      ...(t.utworzyl ? { kto: t.utworzyl } : {}), // autor z bazy (auth.uid przy zapisie — nie do podmiany z telefonu)
+      pos: (byTx[t.id] || []).map((p) => ({ matId: appIdByMatId[p.towar_id] || p.towar_id, n: p.nazwa, g: grupaByMatId[p.towar_id] || "FE", w: +p.masa, price: +p.cena,
+        ...(p.wariant_ukryty ? { ukryty: true } : {}), ...(p.cena_bazowa != null ? { bazowa: +p.cena_bazowa } : {}), ...(p.cena_cennik != null ? { cennik: +p.cena_cennik } : {}) })) };
     if (t.rodzaj === "KPO") base.firma = { nazwa: k.nazwa || "", nip: k.nip || "" };
     else base.osoba = { imie: k.imie || "", nazwisko: k.nazwisko || "", adres: k.adres || "", dowod: k.dowod_nr || "" };
     return base;
@@ -82,7 +93,7 @@ export async function saveKey(sb, firma_id, key, next, prev) {
   next = next || []; prev = prev || [];
   const pIds = new Map(prev.map((x) => [x.id, x])), nIds = new Set(next.map((x) => x.id));
   if (key === "sk_mat_v2") {
-    const changed = next.filter((m) => { const o = pIds.get(m.id); return !o || o.buy !== m.buy || o.sell !== m.sell || o.n !== m.n || o.g !== m.g; });
+    const changed = next.filter((m) => { const o = pIds.get(m.id); return !o || o.buy !== m.buy || o.sell !== m.sell || o.n !== m.n || o.g !== m.g || (o.pub !== false) !== (m.pub !== false) || (o.wariantOd || "") !== (m.wariantOd || ""); });
     if (changed.length) { const { error } = await sb.from("cennik").upsert(changed.map((m) => matToRow(m, firma_id)), { onConflict: "firma_id,app_id" }); if (error) throw error; }
     const gone = prev.filter((m) => !nIds.has(m.id));
     if (gone.length) { const { error } = await sb.from("cennik").update({ aktywny: false }).in("app_id", gone.map((m) => m.id)); if (error) throw error; }

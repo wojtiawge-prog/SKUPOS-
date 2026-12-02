@@ -26,7 +26,8 @@ export function IntakeWizard({ materials, mm, company, onClose, commitIntake, tx
   const [payment, setPayment] = useState("gotowka");
   const [photo, setPhoto] = useState(false);
   const [zrodlo, setZrodlo] = useState("");
-  const [zrodloZ, setZrodloZ] = useState(false); // 8888: źródło podpowiedziane z poprzedniego przyjęcia stałego klienta (widoczne, do zmiany; oświadczenie i tak zaznacza się za każdym razem)
+  const [zrodloZ, setZrodloZ] = useState(false);
+  const [lastTx, setLastTx] = useState(null); // ostatnie przyjęcie wybranego stałego klienta — podpowiedź wariantu („jak ostatnio”) // 8888: źródło podpowiedziane z poprzedniego przyjęcia stałego klienta (widoczne, do zmiany; oświadczenie i tak zaznacza się za każdym razem)
   const [oswOk, setOswOk] = useState(false);
   const [produkt, setProdukt] = useState("");
   const [uwagi, setUwagi] = useState("");
@@ -57,6 +58,7 @@ export function IntakeWizard({ materials, mm, company, onClose, commitIntake, tx
   const prevVisits = prevTx ? (tx || []).filter((t) => (t.plate || "").replace(/\s/g, "").toUpperCase() === plateKey).length : 0;
   const fillPrev = () => {
     if (!prevTx) return;
+    setLastTx(prevTx);
     if (prevTx.osoba) { setKind("FPO"); setOsoba({ imie: prevTx.osoba.imie || "", nazwisko: prevTx.osoba.nazwisko || "", adres: prevTx.osoba.adres || "", dowod: prevTx.osoba.dowod || "", scanned: false }); if (prevTx.zrodlo && !zrodlo) { setZrodlo(prevTx.zrodlo); setZrodloZ(true); } }
     else if (prevTx.firma) { setKind("KPO"); setFirma({ nazwa: prevTx.firma.nazwa || "", nip: prevTx.firma.nip || "" }); }
     if (!pos.length) {
@@ -118,8 +120,9 @@ export function IntakeWizard({ materials, mm, company, onClose, commitIntake, tx
       if (!name) return;
       const key = (t.firma && t.firma.nip ? "n" + t.firma.nip : "o" + name.toLowerCase());
       const c = m.get(key);
-      if (!c) m.set(key, { key, name, t, visits: 1, firma: !!t.firma });
-      else { c.visits++; if (t.ts > c.t.ts) c.t = t; }
+      const hasVar = (t.pos || []).some((p) => p.ukryty || String(p.matId || "").startsWith("m_w_"));
+      if (!c) m.set(key, { key, name, t, visits: 1, firma: !!t.firma, tVar: hasVar ? t : null });
+      else { c.visits++; if (t.ts > c.t.ts) c.t = t; if (hasVar && (!c.tVar || t.ts > c.tVar.ts)) c.tVar = t; }
     });
     return [...m.values()].sort((a, b) => b.visits - a.visits || b.t.ts - a.t.ts);
   })();
@@ -127,6 +130,7 @@ export function IntakeWizard({ materials, mm, company, onClose, commitIntake, tx
   const clientsShown = clients.filter((c) => !cn2 || fnorm(c.name).replace(/\s/g, "").includes(cn2) || fnorm(c.t.plate || "").replace(/\s/g, "").includes(cn2)).slice(0, 40);
   const pickClient = (c) => {
     const t = c.t;
+    setLastTx(c.tVar || t); // ostatnie przyjęcie z wariantem (cena specjalna), a gdy nie było — ostatnia wizyta
     if (t.osoba) { setKind("FPO"); setOsoba({ imie: t.osoba.imie || "", nazwisko: t.osoba.nazwisko || "", adres: t.osoba.adres || "", dowod: t.osoba.dowod || "", scanned: false }); if (t.zrodlo && !zrodlo) { setZrodlo(t.zrodlo); setZrodloZ(true); } }
     else if (t.firma) { setKind("KPO"); setFirma({ nazwa: t.firma.nazwa || "", nip: t.firma.nip || "" }); }
     setPlate(t.plate || "");
@@ -192,7 +196,7 @@ export function IntakeWizard({ materials, mm, company, onClose, commitIntake, tx
                       <Search {...ICON} size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color: "var(--muted)" }} />
                       <input value={cq} onChange={(e) => setCq(e.target.value)} placeholder="Nazwisko lub tablica, np. GKS 4F21" className={cn(field, "h-14 pl-11")} style={fieldStyle} />
                     </div>
-                    <button onClick={() => { setFormMode(true); const v = cq.trim(); if (v) { if (/\d/.test(v) && v.replace(/\s/g, "").length <= 9) setPlate(v.toUpperCase()); else { const [a, ...b] = v.split(" "); setOsoba({ ...osoba, imie: a, nazwisko: b.join(" ") }); } } buzz(6); }} className="press w-full min-h-[56px] mt-2.5 rounded-card px-4 flex items-center gap-3.5 text-left border-0 cursor-pointer font-semibold text-[15px]" style={{ color: "var(--copper)", background: "rgba(16,185,129,.08)", boxShadow: "inset 0 0 0 1px rgba(16,185,129,.25)" }}>
+                    <button onClick={() => { setFormMode(true); setLastTx(null); const v = cq.trim(); if (v) { if (/\d/.test(v) && v.replace(/\s/g, "").length <= 9) setPlate(v.toUpperCase()); else { const [a, ...b] = v.split(" "); setOsoba({ ...osoba, imie: a, nazwisko: b.join(" ") }); } } buzz(6); }} className="press w-full min-h-[56px] mt-2.5 rounded-card px-4 flex items-center gap-3.5 text-left border-0 cursor-pointer font-semibold text-[15px]" style={{ color: "var(--copper)", background: "rgba(16,185,129,.08)", boxShadow: "inset 0 0 0 1px rgba(16,185,129,.25)" }}>
                       <div className="h-10 w-10 rounded-full grid place-items-center shrink-0" style={{ background: "rgba(16,185,129,.15)" }}><UserPlus {...ICON} size={18} /></div>{cq.trim() ? `Nowy klient: „${cq.trim()}”` : "Nowy klient"}
                     </button>
                     <div className="text-[13px] mt-4 mb-2 px-1" style={{ color: "var(--muted)" }}>{cq ? "Wyniki" : "Najczęściej przyjeżdżają"}</div>
@@ -266,12 +270,30 @@ export function IntakeWizard({ materials, mm, company, onClose, commitIntake, tx
                     </div>
                   )}
                   <div className="flex-1 overflow-y-auto px-4 pb-4 grid grid-cols-2 gap-2.5 content-start" style={{ overscrollBehavior: "contain" }}>
+                    {(() => { // stały klient: wariant (cena specjalna) użyty u niego ostatnio — na górze, żeby pracownik nie musiał pamiętać
+                      const ids = [...new Set(((lastTx && lastTx.pos) || []).map((p) => p.matId))];
+                      const jak = ids.map((id) => materials.find((m) => m.id === id)).filter((m) => m && (m.pub === false || m.wariantOd));
+                      if (!jak.length || q || fam) return null;
+                      return (
+                        <div className="col-span-2 rounded-card p-3" style={{ background: "var(--surface)", border: "1px solid rgb(var(--c-warn) / .45)" }}>
+                          <div className="text-[13px] font-semibold mb-2" style={{ color: "var(--amber)" }}>Jak ostatnio u tego klienta</div>
+                          <div className="flex flex-col gap-2">
+                            {jak.map((m) => (
+                              <button key={m.id} onClick={() => addPos(m)} aria-label={`Jak ostatnio: ${m.n}`} className="press w-full min-h-[52px] rounded-ctl px-3.5 flex items-center justify-between gap-3 border-0 cursor-pointer text-left" style={{ background: "var(--surface2)" }}>
+                                <span className="text-[15px] font-semibold" style={{ color: "var(--text)" }}>{m.n}</span>
+                                <span className="text-[15px] font-semibold tnum" style={{ color: "var(--text)" }}>{pl2(m.buy)} zł/kg</span>
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      );
+                    })()}
                     {matsShown.map((m, i) => (
                       <motion.button key={m.id} initial={reduce ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i, 14) * 0.02 }} onClick={() => addPos(m)}
                         className="press relative min-h-[84px] rounded-card p-3.5 text-left overflow-hidden border-0 cursor-pointer" style={{ background: "var(--surface)", boxShadow: pos.some((p) => p.matId === m.id) ? "0 0 0 1.5px rgba(16,185,129,.55)" : "none" }}>
                         <span className="absolute left-0 top-3 bottom-3 w-1 rounded-r-full" style={{ background: C[m.g] ? C[m.g].color : "#888" }} />
                         <div className="text-[15px] font-semibold leading-snug pl-1.5 pr-3" style={{ color: "var(--text)" }}>{m.n}</div>
-                        <div className="text-[13px] tnum mt-1.5 pl-1.5" style={{ color: "var(--muted)" }}>{pl2(m.buy)} zł/kg</div>
+                        <div className="text-[13px] tnum mt-1.5 pl-1.5" style={{ color: "var(--muted)" }}>{pl2(m.buy)} zł/kg{m.pub === false && <span className="ml-1.5 font-semibold" style={{ color: "var(--amber)" }}>· tylko u nas</span>}</div>
                       </motion.button>
                     ))}
                     {!matsShown.length && <div className="col-span-2 text-center py-8 text-[14px]" style={{ color: "var(--muted)" }}>Nic nie pasuje.</div>}

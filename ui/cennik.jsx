@@ -1,11 +1,11 @@
 // SkupOS — Cennik: karty zamiast tabeli, chipy grup metali; edycja (arkusz) zostaje w app.js
 import React, { useState } from "react";
 import { motion } from "framer-motion";
-import { Search, Printer, ChevronRight, Lock } from "lucide-react";
+import { Search, Printer, ChevronRight, Lock, Plus, EyeOff } from "lucide-react";
 import { Card, MetalDot, FilterChip, Screen, EmptyState, ICON, cn } from "./kit.jsx";
 import { L } from "./lib.js";
 
-export function CennikList({ materials, q, setQ, canEdit, showMargin, onOpen, onGfx }) {
+export function CennikList({ materials, q, setQ, canEdit, showMargin, onOpen, onGfx, onAdd }) {
   const { C, fnorm } = L;
   const [fam, setFam] = useState(null);
   const groups = Object.keys(C).filter((g) => materials.some((m) => m.g === g));
@@ -30,9 +30,18 @@ export function CennikList({ materials, q, setQ, canEdit, showMargin, onOpen, on
           <button key={g} onClick={() => setFam(fam === g ? null : g)} className={cn("press h-12 px-4 rounded-full text-[15px] font-medium whitespace-nowrap inline-flex items-center gap-2 border-0 cursor-pointer", fam === g ? "bg-fg text-bg" : "bg-surface2 text-fg hover:bg-surface3")}><MetalDot g={g} />{C[g].label.split(",")[0]}</button>
         ))}
       </div>
+      {canEdit && onAdd && (
+        <button onClick={onAdd} className="press mt-3 w-full h-12 rounded-ctl bg-transparent border border-dashed border-primary/60 text-primary text-[15px] font-semibold inline-flex items-center justify-center gap-2 cursor-pointer" style={{ fontFamily: "inherit" }}>
+          <Plus size={18} /> Dodaj pozycję lub wariant
+        </button>
+      )}
       {!any && <Card className="mt-5"><EmptyState icon={Search} title="Nic nie pasuje" sub="Zmień wyszukiwanie albo filtr metalu." /></Card>}
       {Object.keys(C).map((g) => {
-        const items = materials.filter((m) => m.g === g && matches(m));
+        // warianty („Żeliwo — jakość”) zaraz pod swoją pozycją bazową
+        const inG = materials.filter((m) => m.g === g && matches(m));
+        const ids = new Set(inG.map((m) => m.id));
+        const items = [];
+        inG.filter((m) => !m.wariantOd || !ids.has(m.wariantOd)).forEach((m) => { items.push(m); inG.filter((v) => v.wariantOd === m.id).forEach((v) => items.push(v)); });
         if (!items.length) return null;
         return (
           <section key={g}>
@@ -48,7 +57,11 @@ export function CennikList({ materials, q, setQ, canEdit, showMargin, onOpen, on
                   <motion.button key={m.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i, 8) * 0.025 }}
                     onClick={() => onOpen(m)} disabled={!canEdit} className={cn("w-full flex items-center gap-3 px-4 min-h-[60px] py-2.5 text-left border-0 bg-transparent", canEdit ? "cursor-pointer hover:bg-surface2" : "cursor-default")} style={{ borderTop: i ? "1px solid var(--line)" : "none" }}>
                     <span className="flex-1 min-w-0">
-                      <span className="block text-[15px] font-medium text-fg leading-snug">{m.n}</span>
+                      <span className="flex items-center gap-2 flex-wrap">
+                        {m.wariantOd && <span aria-hidden className="text-muted">↳</span>}
+                        <span className="text-[15px] font-medium text-fg leading-snug">{m.n}</span>
+                        {m.pub === false && <span className="inline-flex items-center gap-1 h-6 px-2 rounded-full text-[12px] font-semibold" style={{ background: "rgb(var(--c-warn) / .14)", color: "var(--amber)" }}><EyeOff size={12} /> tylko u nas</span>}
+                      </span>
                       {showMargin && <span className="block text-[12.5px] text-muted tnum mt-0.5">huta {(+m.sell || 0).toFixed(2).replace(".", ",")} · <span style={{ color: marza >= 20 ? "rgb(var(--c-primary))" : "rgb(var(--c-warn))" }}>marża {Math.round(marza)}%</span></span>}
                     </span>
                     <span className="text-right shrink-0">

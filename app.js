@@ -14,6 +14,7 @@ import { PapieryKpi } from "./ui/papiery.jsx";
 import { MagazynView } from "./ui/magazyn.jsx";
 import { WynikView } from "./ui/wynik.jsx";
 import { Onboarding, onbState, onbLeft } from "./ui/onboarding.jsx";
+import { CenySpecjalne, specjalneWpisy } from "./ui/specjalne.jsx";
 import { Calendar, Scale, Recycle, Receipt, Banknote, Building2, User, Truck, Warehouse, Factory, Camera, ScanLine, Search, Plus, Coins, TrendingUp, FileText, ChevronRight, ChevronLeft, Check, X, Trash2, ArrowRight, MapPin, Wallet, BadgeCheck, Clock, AlertTriangle, Settings, CreditCard, Printer, Smartphone, Bell, RefreshCw, Sparkles, Calculator, LogOut, Inbox, Send, MessageSquare, ShieldCheck, Megaphone, MoreHorizontal, Users, Download } from "lucide-react";
 /* ─────────── storage ─────────── */
 const mem = new Map();
@@ -517,7 +518,11 @@ export default function App() {
     const myPunkt = !sessOwner && sessUser.punkt && punkty.some((x) => x.id === sessUser.punkt) ? sessUser.punkt : "";
     const punktOk = myPunkt || (sessOwner && punktSel && punkty.some((x) => x.id === punktSel) ? punktSel : "");
     const tx = useMemo(() => punktOk ? txAll.filter((t) => t.punkt === punktOk) : txAll, [txAll, punktOk]);
-    const dispatch = useMemo(() => punktOk ? dispatchAll.filter((d) => d.punkt === punktOk) : dispatchAll, [dispatchAll, punktOk]);
+    // warianty („Żeliwo — jakość”) = fizycznie ten sam metal: magazyn, średni koszt, marża i pulpit liczą je jako metal bazowy
+    // (inaczej wywóz żeliwa nie zdejmie wariantu ze stanu, a średni koszt żeliwa byłby zaniżony). Nazwy pozycji zostają (dokumenty, lista).
+    const baseOf = useMemo(() => { const o = {}; (materials || []).forEach((m) => { if (m.wariantOd) o[m.id] = m.wariantOd; }); return o; }, [materials]);
+    const txV = useMemo(() => Object.keys(baseOf).length ? tx.map((t) => (t.pos || []).some((p) => baseOf[p.matId]) ? { ...t, pos: t.pos.map((p) => baseOf[p.matId] ? { ...p, matId: baseOf[p.matId], wariant: p.matId } : p) } : t) : tx, [tx, baseOf]);
+    const dispatch = useMemo(() => { const d0 = punktOk ? dispatchAll.filter((d) => d.punkt === punktOk) : dispatchAll; return Object.keys(baseOf).length ? d0.map((d) => baseOf[d.matId] ? { ...d, matId: baseOf[d.matId] } : d) : d0; }, [dispatchAll, punktOk, baseOf]);
     const [buyers, setBuyers] = useState([]); // odbiorcy (huty, pośrednicy) z własnymi cennikami
     const buyersLoaded = useRef(false);
     const ownerRef = useRef(false);
@@ -704,13 +709,13 @@ export default function App() {
     const mm = useMemo(() => matMap(materials), [materials]);
     const stock = useMemo(() => {
         const s = {};
-        if (!punktOk) materials.forEach((m) => { s[m.id] = +m.stock || 0; });
-        tx.forEach((t) => t.pos.forEach((p) => { s[p.matId] = (s[p.matId] || 0) + (+p.w || 0); }));
+        if (!punktOk) materials.forEach((m) => { const k = baseOf[m.id] || m.id; s[k] = (s[k] || 0) + (+m.stock || 0); });
+        txV.forEach((t) => t.pos.forEach((p) => { s[p.matId] = (s[p.matId] || 0) + (+p.w || 0); }));
         dispatch.forEach((d) => { s[d.matId] = (s[d.matId] || 0) - (+d.w || 0); });
         return s;
-    }, [materials, tx, dispatch, punktOk]);
+    }, [materials, txV, dispatch, punktOk, baseOf]);
     const buildReport = (dayKey) => {
-        const list = tx.filter((x) => fmtDateKey(x.ts) === dayKey);
+        const list = txV.filter((x) => fmtDateKey(x.ts) === dayKey);
         const disp = dispatch.filter((d) => d.dateKey === dayKey);
         const byMat = {};
         let totMass = 0, totVal = 0;
@@ -824,7 +829,16 @@ export default function App() {
             if (r && r.nr) no = r.nr;
             else if (r && r.offline) { no = ""; extra = { nrPoSync: true }; }
         }
-        const t = { id: uid(), no, ...extra, ts: Date.now(), ...(punktOk ? { punkt: punktOk } : {}), ...data };
+        // cennik (decyzja 2.12): pozycja po ukrytym wariancie dostaje migawkę — znacznik + cena bazowa z chwili przyjęcia; autor przyjęcia
+        const mById = {}; (materials || []).forEach((m) => { mById[m.id] = m; });
+        const pos = (data.pos || []).map((p) => {
+            const m = mById[p.matId]; if (!m) return p;
+            const q = { ...p, cennik: +m.buy }; // cena z cennika w chwili przyjęcia → wykrywa ręczną zmianę ceny przy wadze
+            if (m.pub !== false) return q;
+            const b = m.wariantOd && mById[m.wariantOd];
+            return { ...q, ukryty: true, ...(b ? { bazowa: +b.buy } : {}) };
+        });
+        const t = { id: uid(), no, ...extra, ts: Date.now(), ...(punktOk ? { punkt: punktOk } : {}), kto: currentUser.id, ...data, pos };
         setTx((p) => [t, ...p]);
         try { localStorage.setItem("sk_pierwsze_" + currentUser.id, "1"); } catch (e) { } // koniec powitania „Twoje pierwsze przyjęcie”
         return t;
@@ -839,7 +853,24 @@ export default function App() {
     useEffect(() => { const k = (e) => { if ((e.ctrlKey || e.metaKey) && String(e.key).toLowerCase() === "k") { e.preventDefault(); setPaletteOpen((o) => !o); } }; window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, []);
     const setBig = (b) => { setBigS(b); try { localStorage.setItem("sk_big", b ? "1" : "0"); } catch (e) { } };
     // Dane pokazowe tylko w podglądzie (APP_MODE local). W chmurze wrzuciłyby fikcyjne przyjęcia do prawdziwej bazy, a „wyczyść” kasowałoby prawdziwe.
-    const loadDemo = () => { if (!isLocalMode()) return; setMaterials(seedMaterials()); savePunkty(DEMO_PUNKTY); const _dt = demoTransactions().map((t) => ({ ...t, punkt: demoPunkt() })); setTx(_dt); setDispatch(demoDispatch(_dt)); setPickups(demoPickups()); setZadania(demoTasks(users)); setTab("home"); };
+    const loadDemo = () => { if (!isLocalMode()) return;
+        // cennik pokazowy + ukryty wariant (decyzja 2.12); przyjęcia z autorem i migawką ceny z cennika — żeby „Ceny specjalne” miały co pokazać
+        const _m = [...seedMaterials(), { id: "m_w_zel_j", n: "Żeliwo — jakość", g: "FE", buy: 1.45, sell: 1.55, stock: 0, pub: false, wariantOd: "m_fe4" }];
+        setMaterials(_m); savePunkty(DEMO_PUNKTY);
+        const _ludzie = [{ id: "u_demo_ania", login: "ania", pass: "1234", name: "Ania", role: "pracownik", punkt: "pk_kos" }, { id: "u_demo_bartek", login: "bartek", pass: "1234", name: "Bartek", role: "pracownik", punkt: "pk_kar" }];
+        setUsers((u) => [...u, ..._ludzie.filter((x) => !u.some((y) => y.id === x.id))]);
+        const _byId = {}; _m.forEach((m) => { _byId[m.id] = m; });
+        const _dt = demoTransactions().map((t, i) => {
+            const kto = i % 5 === 0 ? "u_owner" : i % 3 === 0 ? "u_demo_bartek" : "u_demo_ania";
+            const pos = t.pos.map((p) => {
+                const m = _byId[p.matId]; const q = { ...p, cennik: +p.price }; // cena z cennika w chwili zakupu = zapłacona (bez ręcznej zmiany)
+                if (p.matId === "m_fe2" && (kto === "u_demo_bartek" ? i % 2 === 0 : i % 13 === 0)) return { ...q, matId: "m_w_zel_j", n: "Żeliwo — jakość", price: 1.45, cennik: 1.45, ukryty: true, bazowa: 1.30 };
+                if (kto === "u_demo_bartek" && i % 7 === 0 && m) return { ...q, price: Math.round((+p.price * 1.08) * 100) / 100 }; // ręczna podwyżka przy wadze
+                return q;
+            });
+            return { ...t, kto, pos, punkt: demoPunkt() };
+        });
+        setTx(_dt); setDispatch(demoDispatch(_dt)); setPickups(demoPickups()); setZadania(demoTasks(users)); setTab("home"); };
     const clearDemo = () => { if (!isLocalMode()) return; setTx([]); setPickups([]); setZadania([]); setMaterials((prev) => prev.map((m) => ({ ...m, stock: 0 }))); };
     if (!ready) {
         return (React.createElement("div", { style: rootBase },
@@ -870,13 +901,13 @@ export default function App() {
     if (currentUser.role === "client") {
         return (React.createElement("div", { style: rootBase },
             React.createElement("style", null, CSS),
-            React.createElement(ClientApp, { materials: materials, tx: tx, clientProfile: clientProfile, setClientProfile: setClientProfile, requests: requests, setRequests: setRequests, account: currentUser, onLogout: logout, notifSeen: notifSeen, setNotifSeen: setNotifSeen, notifOn: settings.notif, onEnableNotif: enableNotif })));
+            React.createElement(ClientApp, { materials: materials.filter((m) => m.pub !== false), /* ukryte warianty nie wychodzą do klienta (w chmurze pilnuje też RLS 0009) */ tx: tx, clientProfile: clientProfile, setClientProfile: setClientProfile, requests: requests, setRequests: setRequests, account: currentUser, onLogout: logout, notifSeen: notifSeen, setNotifSeen: setNotifSeen, notifOn: settings.notif, onEnableNotif: enableNotif })));
     }
     // podgląd panelu klienta (tylko właściciel)
     if (mode === "client") {
         return (React.createElement("div", { style: rootBase },
             React.createElement("style", null, CSS),
-            React.createElement(ClientApp, { materials: materials, tx: tx, clientProfile: clientProfile, setClientProfile: setClientProfile, requests: requests, setRequests: setRequests, preview: true, onExit: () => setMode("operator"), notifSeen: notifSeen, setNotifSeen: setNotifSeen, notifOn: settings.notif, onEnableNotif: enableNotif })));
+            React.createElement(ClientApp, { materials: materials.filter((m) => m.pub !== false), /* ukryte warianty nie wychodzą do klienta (w chmurze pilnuje też RLS 0009) */ tx: tx, clientProfile: clientProfile, setClientProfile: setClientProfile, requests: requests, setRequests: setRequests, preview: true, onExit: () => setMode("operator"), notifSeen: notifSeen, setNotifSeen: setNotifSeen, notifOn: settings.notif, onEnableNotif: enableNotif })));
     }
     const isOwner = currentUser.role === "owner";
     ownerRef.current = isOwner;
@@ -932,20 +963,20 @@ export default function App() {
                 !isOwner && myPunkt && React.createElement(PunktBadge, { nazwa: (punkty.find((x) => x.id === myPunkt) || {}).nazwa }),
                 activeTab === "punkty" && isOwner && React.createElement(PunktyPanel, { punkty, savePunkty, users, setUsers, punktSel: punktOk, setPunktSel }),
                 activeTab === "home" && currentUser?.role === "kierowca" && React.createElement(KierowcaHome, { pickups: pickups, setPickups: setPickups, currentUser: currentUser }),
-                activeTab === "home" && currentUser?.role !== "kierowca" && React.createElement(Pulpit, { buyers, zadania, setZadania, openPalette: () => setPaletteOpen(true), tx, dispatch, mm, materials, stock, company, setCompany, openIntake: () => setIntakeOpen(true), setViewDoc, setTab, controls, setControls, settings, setSettings, reports, generateReport, currentUser, isOwner, can, onLogout: logout, openUsers: () => setUsersOpen(true), openPerms: () => setPermsOpen(true), openClient: () => setMode("client"), newReqCount, notifItems, notifCount: notifItems.length, markNotifsRead, notifOn: settings.notif, onEnableNotif: enableNotif, loadDemo, clearDemo, onbLeft: onbCan ? onbLeft(settings) : 0, openOnb: () => setOnbOpen(true) }),
+                activeTab === "home" && currentUser?.role !== "kierowca" && React.createElement(Pulpit, { buyers, zadania, setZadania, openPalette: () => setPaletteOpen(true), tx: txV, dispatch, mm, materials, stock, company, setCompany, openIntake: () => setIntakeOpen(true), setViewDoc, setTab, controls, setControls, settings, setSettings, reports, generateReport, currentUser, isOwner, can, onLogout: logout, openUsers: () => setUsersOpen(true), openPerms: () => setPermsOpen(true), openClient: () => setMode("client"), newReqCount, notifItems, notifCount: notifItems.length, markNotifsRead, notifOn: settings.notif, onEnableNotif: enableNotif, loadDemo, clearDemo, onbLeft: onbCan ? onbLeft(settings) : 0, openOnb: () => setOnbOpen(true) }),
                 activeTab === "tx" && can("transactions") && React.createElement(TxList, { tx, setViewDoc, isOwner, buyers, mm, clientFilter: txClientFilter, setClientFilter: setTxClientFilter, company, onNew: (isOwner || can("intake") || currentUser.role === "operator") ? () => setIntakeOpen(true) : null }),
                 activeTab === "cennik" && onbCan && !onbState(settings).cennik && React.createElement("div", { style: { padding: "12px 16px 0" } }, React.createElement("button", { onClick: () => setOnbOpen(true), className: "press", style: { width: "100%", display: "flex", alignItems: "center", gap: 12, textAlign: "left", padding: "12px 14px", minHeight: 56, borderRadius: 14, border: "1px solid rgba(245,158,11,.4)", background: "rgba(245,158,11,.10)", color: "var(--text)", cursor: "pointer", fontFamily: "inherit" } },
                     React.createElement(AlertTriangle, { size: 20, color: "var(--amber)", style: { flexShrink: 0 } }),
                     React.createElement("span", { style: { flex: 1, fontSize: 14.5, lineHeight: 1.35 } }, React.createElement("b", null, "Ceny przyk\u0142adowe."), " Zatwierd\u017A swoje \u2014 od nich liczy si\u0119 ka\u017Cde przyj\u0119cie."),
                     React.createElement(ChevronRight, { size: 18, color: "var(--muted)" }))),
                 activeTab === "cennik" && can("cennikView") && React.createElement(Cennik, { materials, setMaterials, canEdit: can("cennikEdit"), company, showMargin: isOwner }),
-                activeTab === "intel" && isOwner && React.createElement(InteligencjaCen, { materials, setMaterials, stock, tx, dispatch, onNew: () => setIntakeOpen(true) }),
-                activeTab === "mag" && can("magazyn") && React.createElement(Magazyn, { materials, stock, mm, dispatch, setDispatch, buyers, setBuyers, isOwner, punkt: punktOk, tx, onNew: (isOwner || can("intake") || currentUser.role === "operator") ? () => setIntakeOpen(true) : null }),
+                activeTab === "intel" && isOwner && React.createElement(InteligencjaCen, { materials, setMaterials, stock, tx: txV, dispatch, onNew: () => setIntakeOpen(true), users }),
+                activeTab === "mag" && can("magazyn") && React.createElement(Magazyn, { materials, stock, mm, dispatch, setDispatch, buyers, setBuyers, isOwner, punkt: punktOk, tx: txV, onNew: (isOwner || can("intake") || currentUser.role === "operator") ? () => setIntakeOpen(true) : null }),
                 activeTab === "mkt" && can("marketing") && React.createElement(Marketing, { requests, materials, campaigns, setCampaigns, tx, company }),
                 activeTab === "wyw" && can("pickups") && React.createElement(Wywozy, { pickups, setPickups }),
-                activeTab === "ksieg" && can("accounting") && React.createElement(Ksiegowosc, { tx, dispatch, materials, stock, company, onNew: (isOwner || can("intake") || currentUser.role === "operator") ? () => setIntakeOpen(true) : null }),
+                activeTab === "ksieg" && can("accounting") && React.createElement(Ksiegowosc, { tx: txV, dispatch, materials, stock, company, onNew: (isOwner || can("intake") || currentUser.role === "operator") ? () => setIntakeOpen(true) : null }),
                 activeTab === "ai" && (can("marketing") || can("accounting")) && React.createElement(DoradcaBiznesowy, { materials: materials.map((m) => ({ ...m, stock: stock[m.id] ?? 0 })), company, tx, isOwner }),
-                activeTab === "nadzorca" && (can("marketing") || can("accounting")) && React.createElement(NadzorcaAI, { tx: tx, materials: materials, isOwner }),
+                activeTab === "nadzorca" && (can("marketing") || can("accounting")) && React.createElement(NadzorcaAI, { tx: tx, materials: materials, isOwner, users }),
                 activeTab === "social" && can("marketing") && React.createElement(SocialAuto, { materials: materials, company: company }),
                 activeTab === "konkur" && can("cennikView") && React.createElement(KonkurencjaView, { materials: materials }),
                 activeTab === "kopia" && isOwner && React.createElement(KopiaDziennik, { tx: txAll, materials, stock, dispatch: dispatchAll }),
@@ -1057,7 +1088,7 @@ function KopiaDziennik({ tx, materials, stock, dispatch }) {
     const matN = (id) => ((materials || []).find((m) => m.id === id) || {}).n || id;
     const expTx = () => { const rows = []; (tx || []).slice().sort((a, b) => a.ts - b.ts).forEach((t) => (t.pos || []).forEach((p) => rows.push([t.no, new Date(t.ts).toLocaleString("pl-PL"), t.kind, t.osoba ? `${t.osoba.imie || ""} ${t.osoba.nazwisko || ""}`.trim() : (t.firma ? t.firma.nazwa : ""), t.firma ? t.firma.nip : "", t.plate || "", p.n, numPL(p.w, 1), numPL(p.price), numPL(lineVal(p)), t.payment || ""]))); csvDownload(`SkupOS_przyjecia_${today}.csv`, ["Nr dokumentu", "Data", "Rodzaj", "Klient", "NIP", "Rejestracja", "Towar", "Masa kg", "Cena zł/kg", "Wartość zł", "Płatność"], rows); setMsg(`Pobrano ${rows.length} pozycji przyjęć.`); };
     const expKlienci = () => { const by = {}; (tx || []).forEach((t) => { const k = t.firma ? "F:" + (t.firma.nip || t.firma.nazwa) : "O:" + ((t.osoba && t.osoba.dowod) || (t.osoba && t.osoba.nazwisko) || t.plate); const r = by[k] || (by[k] = { n: t.firma ? t.firma.nazwa : `${(t.osoba || {}).imie || ""} ${(t.osoba || {}).nazwisko || ""}`.trim(), typ: t.firma ? "Firma" : "Osoba", nip: t.firma ? t.firma.nip : "", plate: t.plate || "", wiz: 0, kg: 0, zl: 0, last: 0 }); r.wiz++; r.kg += txMass(t); r.zl += txTotal(t); r.last = Math.max(r.last, t.ts); }); const rows = Object.values(by).sort((a, b) => b.zl - a.zl).map((r) => [r.n, r.typ, r.nip, r.plate, r.wiz, numPL(r.kg, 1), numPL(r.zl), new Date(r.last).toLocaleDateString("pl-PL")]); csvDownload(`SkupOS_klienci_${today}.csv`, ["Klient", "Typ", "NIP", "Ostatnia rejestracja", "Wizyty", "Masa kg", "Wartość zł", "Ostatnia wizyta"], rows); setMsg(`Pobrano ${rows.length} klientów.`); };
-    const expMag = () => { const rows = (materials || []).map((m) => [m.n, m.g, numPL(stock[m.id] || 0, 1), numPL(m.buy), numPL(m.sell), numPL((stock[m.id] || 0) * m.buy), numPL((stock[m.id] || 0) * (m.sell || 0))]); csvDownload(`SkupOS_magazyn_${today}.csv`, ["Towar", "Grupa", "Stan kg", "Cena skupu", "Cena sprzedaży", "Wartość (skup)", "Wartość (sprzedaż)"], rows); setMsg(`Pobrano stan ${rows.length} towarów.`); };
+    const expMag = () => { const rows = (materials || []).filter((m) => !m.wariantOd).map((m) => [m.n, m.g, numPL(stock[m.id] || 0, 1), numPL(m.buy), numPL(m.sell), numPL((stock[m.id] || 0) * m.buy), numPL((stock[m.id] || 0) * (m.sell || 0))]); csvDownload(`SkupOS_magazyn_${today}.csv`, ["Towar", "Grupa", "Stan kg", "Cena skupu", "Cena sprzedaży", "Wartość (skup)", "Wartość (sprzedaż)"], rows); setMsg(`Pobrano stan ${rows.length} towarów.`); };
     const expWyd = () => { const rows = (dispatch || []).slice().sort((a, b) => a.ts - b.ts).map((d) => [d.dateKey, matN(d.matId), numPL(d.w, 1), d.contractor || ""]); csvDownload(`SkupOS_wydania_${today}.csv`, ["Data", "Towar", "Masa kg", "Odbiorca"], rows); setMsg(`Pobrano ${rows.length} wydań.`); };
     const expLog = () => { csvDownload(`SkupOS_dziennik_zmian_${today}.csv`, ["Data i godzina", "Kto", "Zdarzenie", "Szczegóły"], log.map((e) => [new Date(e.ts).toLocaleString("pl-PL"), e.who, e.a, e.d])); setMsg(`Pobrano ${log.length} wpisów dziennika.`); };
     const backup = () => {
@@ -1752,7 +1783,7 @@ function KonkurencjaView({ materials }) {
                 } }, "Zapisz skup"),
             edit.id && React.createElement("button", { style: { ...btnGhost, marginTop: 8, color: "var(--red)", borderColor: "rgba(220,38,38,.3)" }, onClick: () => { save(konkurenci.filter(k => k.id !== edit.id)); setOpen(false); } }, "Usu\u0144"))))));
 }
-function InteligencjaCen({ materials, setMaterials, stock, tx = [], dispatch = [], onNew }) {
+function InteligencjaCen({ materials, setMaterials, stock, tx = [], dispatch = [], onNew, users = [] }) {
     const [view, setView] = useState(null); // null = ekran główny; reszta w arkuszu (4444)
     const [mOff, setMOff] = useState(0); // miesiąc w Wyniku: 0 = bieżący
     // Progi marży (edytowalne, zapis lokalny)
@@ -1891,7 +1922,7 @@ Odpowiedz WYŁĄCZNIE czystym JSON (tablica): [{"metal":"nazwa","kierunek":"w g�
         .map((name) => { const w = calcWynik(tx, (dispatch || []).filter((d) => (d.contractor || "Bez nazwy") === name), materials, inM(mk)); return { name, sprzedaz: w.sprzedaz, marza: w.marza, masa: w.sprzMasa }; })
         .sort((a, b) => b.marza - a.marza);
     const alarmList = [...krytyczne, ...ostrzezenia];
-    const VIEW_TITLE = { alarmy: "Zdrowie marży", notowania: "Notowania", predykcje: "Prognozy AI", sygnaly: "Kiedy sprzedać" };
+    const VIEW_TITLE = { alarmy: "Zdrowie marży", notowania: "Notowania", predykcje: "Prognozy AI", sygnaly: "Kiedy sprzedać", specjalne: "Ceny specjalne" };
     return (React.createElement("div", null,
         React.createElement(WynikView, {
             monthLabel: lblOf(mOff, { month: "long", year: "numeric" }),
@@ -1901,8 +1932,10 @@ Odpowiedz WYŁĄCZNIE czystym JSON (tablica): [{"metal":"nazwa","kierunek":"w g�
             notCount: Object.keys(notowania).length,
             onOpen: setView,
             pusty: !(tx || []).length && !(dispatch || []).length, onNew,
+            specN: specjalneWpisy((tx || []).filter((t) => t.ts >= Date.now() - 30 * 864e5)).length,
         }),
         React.createElement(SheetV2, { open: !!view, onClose: () => setView(null), title: VIEW_TITLE[view] || "" },
+        view === "specjalne" && React.createElement(CenySpecjalne, { tx, users, ludzie: (() => { try { return JSON.parse(localStorage.getItem("sk_ludzie") || "{}"); } catch (e) { return {}; } })() }),
         view === "alarmy" && (React.createElement("div", { style: { marginTop: 14 } },
             krytyczne.length === 0 && ostrzezenia.length === 0 ? (React.createElement(Card, { style: { background: "rgba(16,185,129,.08)", border: "1px solid rgba(16,185,129,.3)" } },
                 React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 12 } },
@@ -2265,40 +2298,104 @@ function CennikGrafika({ materials, company, onClose }) {
             React.createElement("div", { style: { fontSize: 12.5, color: "var(--faint)", marginTop: 8, textAlign: "center" } }, "Format 4:5 — do druku, wywieszenia w punkcie, na Facebooka i Google."))))));
 }
 function Cennik({ materials, setMaterials, canEdit = true, company, showMargin = true }) {
+    // decyzja 2.12: lista standardowa + własne pozycje + warianty jakości („Żeliwo — jakość”) + „Pokazuj klientom”
     const [q, setQ] = useState("");
     const [gfxOpen, setGfxOpen] = useState(false);
     const [edit, setEdit] = useState(null);
     const [b, setB] = useState("");
     const [s, setS] = useState("");
+    const [pub, setPub] = useState(true);
+    const [nm, setNm] = useState("");
+    const [add, setAdd] = useState(null); // { typ: "wariant"|"nowy", baseId, n, g, b, s, pub }
+    const [err, setErr] = useState("");
     const groups = Object.keys(C);
-    const open = (m) => { if (!canEdit)
-        return; setEdit(m); setB(String(m.buy)); setS(String(m.sell)); };
-    const saveEdit = () => { setMaterials((p) => p.map((m) => m.id === edit.id ? { ...m, buy: parseFloat(b) || 0, sell: parseFloat(s) || 0 } : m)); setEdit(null); };
-    const matches = (m) => !q.trim() || fnorm(m.n).includes(fnorm(q)) || C[m.g].code.includes(q.trim());
+    const num = (v) => { const n = parseFloat(String(v == null ? "" : v).replace(/\s/g, "").replace(",", ".")); return isFinite(n) ? n : NaN; };
+    const own = (m) => String(m.id).startsWith("m_w_");
+    const bazy = (materials || []).filter((m) => !m.wariantOd);
+    const open = (m) => { if (!canEdit) return; setEdit(m); setB(String(m.buy).replace(".", ",")); setS(String(m.sell || "").replace(".", ",")); setPub(m.pub !== false); setNm(m.n); setErr(""); };
+    const saveEdit = () => {
+        const nb = num(b), ns = num(s);
+        if (!(nb >= 0)) return setErr("Wpisz cenę skupu.");
+        if (own(edit) && !nm.trim()) return setErr("Wpisz nazwę.");
+        setMaterials((p) => p.map((m) => m.id === edit.id ? { ...m, buy: nb, ...(showMargin ? { sell: ns > 0 ? ns : 0 } : {}), ...(own(m) ? { n: nm.trim() } : {}), pub } : m));
+        setEdit(null);
+    };
+    const archiwizuj = () => { setMaterials((p) => p.filter((m) => m.id !== edit.id && m.wariantOd !== edit.id)); setEdit(null); };
+    const startAdd = () => { const base = bazy.find((m) => m.g === "FE") || bazy[0]; setErr(""); setAdd({ typ: "wariant", baseId: base ? base.id : "", n: base ? `${base.n} — jakość` : "", g: base ? base.g : "FE", b: base ? (Math.round((+base.buy + 0.1) * 100) / 100).toFixed(2).replace(".", ",") : "", s: "", pub: false, auto: true }); };
+    const pickBase = (id) => { const base = bazy.find((m) => m.id === id); if (!base) return; setAdd((a) => ({ ...a, baseId: id, g: base.g, ...(a.auto ? { n: `${base.n} — jakość` } : {}), b: (Math.round((+base.buy + 0.1) * 100) / 100).toFixed(2).replace(".", ",") })); };
+    const saveAdd = () => {
+        const nb = num(add.b), ns = num(add.s), name = add.n.trim();
+        if (!name) return setErr("Wpisz nazwę pozycji.");
+        if (!(nb > 0)) return setErr("Wpisz cenę skupu.");
+        if ((materials || []).some((m) => fnorm(m.n) === fnorm(name))) return setErr("Taka pozycja już jest w cenniku.");
+        const m = { id: "m_w_" + uid(), n: name, g: add.g, buy: nb, sell: showMargin && ns > 0 ? ns : 0, stock: 0, ...(add.pub ? {} : { pub: false }), ...(add.typ === "wariant" && add.baseId ? { wariantOd: add.baseId } : {}) };
+        setMaterials((p) => [...p, m]);
+        setAdd(null);
+    };
+    const inp = { ...inputStyle, fontFamily: "var(--mono)", fontWeight: 700, fontSize: 18 };
+    const Przelacznik = ({ on, set }) => React.createElement("button", { type: "button", role: "switch", "aria-checked": on, onClick: () => set(!on), style: { width: "100%", display: "flex", alignItems: "center", gap: 12, textAlign: "left", marginTop: 14, padding: "12px 14px", minHeight: 56, borderRadius: 14, border: "1px solid var(--line2)", background: "var(--surface2)", color: "var(--text)", cursor: "pointer", fontFamily: "inherit" } },
+        React.createElement("span", { style: { flex: 1 } },
+            React.createElement("span", { style: { display: "block", fontSize: 15, fontWeight: 700 } }, "Pokazuj klientom"),
+            React.createElement("span", { style: { display: "block", fontSize: 13.5, color: "var(--muted)", marginTop: 2, lineHeight: 1.4 } }, on ? "Na grafice cennika i w portalu klienta." : "Ukryta: tylko obsługa przy wadze. Ty widzisz, kto i komu jej użył.")),
+        React.createElement("span", { "aria-hidden": true, style: { width: 50, height: 30, borderRadius: 99, background: on ? "var(--copper)" : "var(--line2)", position: "relative", flexShrink: 0, transition: "background .2s" } },
+            React.createElement("span", { style: { position: "absolute", top: 3, left: on ? 23 : 3, width: 24, height: 24, borderRadius: 99, background: "#fff", transition: "left .2s", boxShadow: "0 1px 3px rgba(0,0,0,.3)" } })));
+    const baza = edit && edit.wariantOd ? (materials || []).find((m) => m.id === edit.wariantOd) : null;
     return (React.createElement("div", null,
-        gfxOpen && React.createElement(CennikGrafika, { materials: materials, company: company, onClose: () => setGfxOpen(false) }),
-        React.createElement(CennikList, { materials, q, setQ, canEdit, showMargin, onOpen: open, onGfx: () => setGfxOpen(true) }),
+        gfxOpen && React.createElement(CennikGrafika, { materials: materials.filter((m) => m.pub !== false), company: company, onClose: () => setGfxOpen(false) }),
+        React.createElement(CennikList, { materials, q, setQ, canEdit, showMargin, onOpen: open, onGfx: () => setGfxOpen(true), onAdd: startAdd }),
         React.createElement(Sheet, { open: !!edit, onClose: () => setEdit(null), title: edit ? edit.n : "" },
-            edit && React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 8, marginBottom: 6 } },
+            edit && React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 8, marginBottom: 6, flexWrap: "wrap" } },
                 codeChip(edit.g),
-                React.createElement("span", { style: { fontSize: 14, color: "var(--muted)" } }, C[edit.g].label)),
+                React.createElement("span", { style: { fontSize: 14, color: "var(--muted)" } }, baza ? `wariant: ${baza.n}` : C[edit.g].label)),
+            edit && own(edit) && React.createElement("div", { style: { marginBottom: 10 } },
+                React.createElement("label", { style: label }, "Nazwa"),
+                React.createElement("input", { style: inputStyle, value: nm, onChange: (e) => setNm(e.target.value) })),
             React.createElement("div", { style: { display: "flex", gap: 10 } },
                 React.createElement("div", { style: { flex: 1 } },
                     React.createElement("label", { style: label }, "Cena skupu (z\u0142/kg)"),
-                    React.createElement(NumIn, { style: { ...inputStyle, fontFamily: "var(--mono)", fontWeight: 700, fontSize: 18 }, inputMode: "decimal", value: b, onChange: (e) => setB(e.target.value) })),
-                React.createElement("div", { style: { flex: 1 } },
+                    React.createElement(NumIn, { style: inp, inputMode: "decimal", value: b, onChange: (e) => setB(e.target.value) })),
+                showMargin && React.createElement("div", { style: { flex: 1 } },
                     React.createElement("label", { style: label }, "Cena sprzeda\u017Cy"),
-                    React.createElement(NumIn, { style: { ...inputStyle, fontFamily: "var(--mono)", fontWeight: 700, fontSize: 18 }, inputMode: "decimal", value: s, onChange: (e) => setS(e.target.value) }))),
-            priceIssue(parseFloat(s), parseFloat(b)) && React.createElement("div", { style: { fontSize: 13.5, color: "var(--red)", fontWeight: 600, margin: "10px 2px 0" } }, priceIssue(parseFloat(s), parseFloat(b)) === "high" ? "Sprawdź cenę sprzedaży — jest ponad 2,5× wyższa od skupu. Taka cena nie wejdzie do zysku na pulpicie." : "Cena sprzedaży poniżej ceny skupu — na tym metalu tracisz."),
-            React.createElement("div", { style: { fontSize: 14, color: "var(--muted)", margin: "12px 2px 0" } },
+                    React.createElement(NumIn, { style: inp, inputMode: "decimal", value: s, onChange: (e) => setS(e.target.value) }))),
+            showMargin && priceIssue(num(s), num(b)) && React.createElement("div", { style: { fontSize: 13.5, color: "var(--red)", fontWeight: 600, margin: "10px 2px 0" } }, priceIssue(num(s), num(b)) === "high" ? "Sprawdź cenę sprzedaży — wygląda na pomyłkę (np. przecinek). Nie wejdzie do zysku." : "Cena sprzedaży niższa od skupu — tracisz na każdym kilogramie."),
+            showMargin && React.createElement("div", { style: { fontSize: 14, color: "var(--muted)", margin: "12px 2px 0" } },
                 "Mar\u017Ca: ",
-                React.createElement("b", { style: { color: "var(--text)" } },
-                    b && parseFloat(s) > 0 ? Math.round(((parseFloat(s) - parseFloat(b)) / parseFloat(s)) * 100) : 0,
-                    "%"),
+                React.createElement("b", { style: { color: "var(--text)" } }, num(s) > 0 && num(b) >= 0 ? Math.round(((num(s) - num(b)) / num(s)) * 100) : 0, "%"),
                 " \u00B7 ",
-                b && s ? pln(parseFloat(s) - parseFloat(b)) : "—",
+                num(s) > 0 && num(b) >= 0 ? pln(num(s) - num(b)) : "\u2014",
                 " / kg"),
-            React.createElement("button", { style: { ...btnCopper, marginTop: 16 }, onClick: saveEdit }, "Zapisz ceny"))));
+            baza && React.createElement("div", { style: { fontSize: 14, color: "var(--muted)", margin: "10px 2px 0" } }, "Dopłata ponad ", baza.n, ": ", React.createElement("b", { style: { color: "var(--text)" } }, isFinite(num(b)) ? pln(num(b) - baza.buy) : "\u2014"), " / kg"),
+            React.createElement(Przelacznik, { on: pub, set: setPub }),
+            err && React.createElement("div", { role: "alert", style: { fontSize: 14, color: "var(--red)", fontWeight: 600, marginTop: 10 } }, err),
+            React.createElement("button", { style: { ...btnCopper, marginTop: 16 }, onClick: saveEdit }, "Zapisz"),
+            edit && own(edit) && React.createElement("button", { style: { ...btnGhost, marginTop: 10, color: "var(--red)" }, onClick: archiwizuj }, "Usu\u0144 z cennika (przyjęcia zostają)")),
+        React.createElement(Sheet, { open: !!add, onClose: () => setAdd(null), title: "Nowa pozycja w cenniku" },
+            add && React.createElement(React.Fragment, null,
+                React.createElement("div", { role: "radiogroup", "aria-label": "Rodzaj pozycji", style: { display: "flex", gap: 8, marginBottom: 14 } },
+                    [["wariant", "Wariant metalu", "np. lepsza jakość"], ["nowy", "Nowy metal", "spoza listy"]].map(([k, l, d]) => React.createElement("button", { key: k, role: "radio", "aria-checked": add.typ === k, onClick: () => { setErr(""); setAdd((a) => ({ ...a, typ: k, ...(k === "nowy" ? { n: "", auto: false, pub: true } : { pub: false }) })); if (k === "wariant") pickBase(add.baseId); }, style: { flex: 1, textAlign: "left", padding: "10px 12px", minHeight: 60, borderRadius: 14, cursor: "pointer", fontFamily: "inherit", border: add.typ === k ? "2px solid var(--copper)" : "1px solid var(--line2)", background: add.typ === k ? "var(--copperSoft)" : "var(--surface2)", color: "var(--text)" } },
+                        React.createElement("span", { style: { display: "block", fontSize: 15, fontWeight: 700 } }, l),
+                        React.createElement("span", { style: { display: "block", fontSize: 13, color: "var(--muted)", marginTop: 2 } }, d)))),
+                add.typ === "wariant" ? React.createElement("div", { style: { marginBottom: 10 } },
+                    React.createElement("label", { style: label }, "Wariant metalu"),
+                    React.createElement("select", { "aria-label": "Metal bazowy", style: inputStyle, value: add.baseId, onChange: (e) => pickBase(e.target.value) },
+                        groups.map((g) => React.createElement("optgroup", { key: g, label: C[g].label }, bazy.filter((m) => m.g === g).map((m) => React.createElement("option", { key: m.id, value: m.id }, `${m.n} — ${String((+m.buy).toFixed(2)).replace(".", ",")} zł/kg`)))))) :
+                    React.createElement("div", { style: { marginBottom: 10 } },
+                        React.createElement("label", { style: label }, "Grupa"),
+                        React.createElement("select", { "aria-label": "Grupa metalu", style: inputStyle, value: add.g, onChange: (e) => setAdd((a) => ({ ...a, g: e.target.value })) }, groups.map((g) => React.createElement("option", { key: g, value: g }, C[g].label)))),
+                React.createElement("div", { style: { marginBottom: 10 } },
+                    React.createElement("label", { style: label }, "Nazwa (na dokumencie FPO/KPO)"),
+                    React.createElement("input", { "aria-label": "Nazwa pozycji", style: inputStyle, value: add.n, onChange: (e) => setAdd((a) => ({ ...a, n: e.target.value, auto: false })) })),
+                React.createElement("div", { style: { display: "flex", gap: 10 } },
+                    React.createElement("div", { style: { flex: 1 } },
+                        React.createElement("label", { style: label }, "Cena skupu (z\u0142/kg)"),
+                        React.createElement(NumIn, { "aria-label": "Cena skupu nowej pozycji", style: inp, inputMode: "decimal", value: add.b, onChange: (e) => setAdd((a) => ({ ...a, b: e.target.value })) })),
+                    showMargin && React.createElement("div", { style: { flex: 1 } },
+                        React.createElement("label", { style: label }, "Cena sprzeda\u017Cy"),
+                        React.createElement(NumIn, { style: inp, inputMode: "decimal", value: add.s, placeholder: "\u2014", onChange: (e) => setAdd((a) => ({ ...a, s: e.target.value })) }))),
+                add.typ === "wariant" && (() => { const base = bazy.find((m) => m.id === add.baseId); const d = base ? num(add.b) - base.buy : NaN; return base && isFinite(d) ? React.createElement("div", { style: { fontSize: 14, color: "var(--muted)", margin: "10px 2px 0" } }, "Dop\u0142ata ponad ", base.n, ": ", React.createElement("b", { style: { color: "var(--text)" } }, pln(d)), " / kg") : null; })(),
+                React.createElement(Przelacznik, { on: add.pub, set: (v) => setAdd((a) => ({ ...a, pub: v })) }),
+                err && React.createElement("div", { role: "alert", style: { fontSize: 14, color: "var(--red)", fontWeight: 600, marginTop: 10 } }, err),
+                React.createElement("button", { style: { ...btnCopper, marginTop: 16 }, onClick: saveAdd }, "Dodaj do cennika")))));
 }
 /* ─────────── Magazyn ─────────── */
 /* ─────────── Konsolidacja transportu do huty ─────────── */
@@ -2532,7 +2629,7 @@ function Magazyn({ materials, stock, mm, dispatch, setDispatch, buyers = [], set
         isOwner && buyersOpen && React.createElement(OdbiorcyPanel, { buyers, setBuyers, materials, onClose: () => setBuyersOpen(false) }),
         React.createElement(Sheet, { open: wyd, onClose: () => setWyd(false), title: "Wydanie do kontrahenta" },
             React.createElement("label", { style: label }, "Surowiec"),
-            React.createElement("select", { value: wMat, onChange: (e) => setWMat(e.target.value), style: { ...inputStyle } }, materials.map((m) => React.createElement("option", { key: m.id, value: m.id },
+            React.createElement("select", { value: wMat, onChange: (e) => setWMat(e.target.value), style: { ...inputStyle } }, materials.filter((m) => !m.wariantOd).map((m) => React.createElement("option", { key: m.id, value: m.id },
                 m.n,
                 " (",
                 C[m.g].code,
@@ -3571,7 +3668,7 @@ function Zadania({ zadania, setZadania, users, currentUser, isOwner }) {
 }
 /* ─────────── Doradca Biznesowy AI (3 specjalistów) ─────────── */
 /* ─────────── #6 Nadzorca AI (skan regułowy zawsze + głęboki skan AI) ─────────── */
-function NadzorcaAI({ tx, materials, isOwner = false }) {
+function NadzorcaAI({ tx, materials, isOwner = false, users = [] }) {
     // 8888: odchudzone — grupy zamiast ściany kart, 1 krótka linia na sygnał, czerwień tylko dla realnego ryzyka (strata, limit gotówki).
     // Cena sprzedaży (alert „Strata”, cennik w skanie AI) tylko dla właściciela — marketing i księgowa jej tu nie widzą.
     const txx = tx || [];
@@ -3589,6 +3686,7 @@ function NadzorcaAI({ tx, materials, isOwner = false }) {
         Cena: { sev: "amber", opis: "Zapłacono wyraźnie więcej niż w cenniku." },
         Waga: { sev: "amber", opis: "Ładunki powyżej 3 t — sprawdź wagę i dokumenty." },
         "Duża gotówka": { sev: "amber", opis: "Wypłaty gotówką powyżej 10 000 zł — pilnuj dokumentów." },
+        "Ceny specjalne": { sev: "amber", opis: "Jedna osoba robi większość dopłat ponad cennik. Szczegóły: Wynik → Ceny specjalne." },
     };
     const alerts = useMemo(() => {
         const a = [];
@@ -3608,8 +3706,19 @@ function NadzorcaAI({ tx, materials, isOwner = false }) {
             if (t.payment === "gotowka" && t.firma && total > 15000) a.push({ kat: "Gotówka", sev: "red", t: `${z(total)} gotówką · ${sup}`, meta: when });
             else if (t.payment === "gotowka" && total > 10000) a.push({ kat: "Duża gotówka", sev: "amber", t: `${z(total)} · ${sup}`, meta: when });
         });
+        // ceny specjalne (decyzja 2.12): 30 dni, jedna osoba > 60% dopłat przy < 40% przyjęć — tylko właściciel
+        if (isOwner) {
+            const od = Date.now() - 30 * 864e5, t30 = txx.filter((t) => t.ts >= od), w = specjalneWpisy(t30);
+            const suma = w.reduce((s0, x) => s0 + (x.dopl || 0), 0);
+            if (suma > 200) {
+                const per = {}; w.forEach((x) => { const k = x.t.kto || ""; per[k] = (per[k] || 0) + (x.dopl || 0); });
+                const ile = {}; t30.forEach((t) => { const k = t.kto || ""; ile[k] = (ile[k] || 0) + 1; });
+                let ludzie = {}; try { ludzie = JSON.parse(localStorage.getItem("sk_ludzie") || "{}"); } catch (e) { }
+                Object.keys(per).forEach((k) => { if (Object.keys(per).length > 1 && per[k] / suma > 0.6 && (ile[k] || 0) / (t30.length || 1) < 0.4) a.push({ kat: "Ceny specjalne", sev: "amber", t: `${(ludzie[k] && ludzie[k].imie) || (users.find((u) => u.id === k) || {}).name || "brak autora"} · ${Math.round((per[k] / suma) * 100)}% dopłat`, meta: `${Math.round(((ile[k] || 0) / (t30.length || 1)) * 100)}% przyjęć · ${z(per[k])} w 30 dni` }); });
+            }
+        }
         return a;
-    }, [txx, mats, isOwner]);
+    }, [txx, mats, isOwner, users]);
     const grupy = Object.keys(KAT).map((k) => ({ k, items: alerts.filter((x) => x.kat === k) })).filter((g) => g.items.length);
     const skanAI = async () => {
         setAiBusy(true);

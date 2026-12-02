@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { createClient } from "@supabase/supabase-js";
 import App from "./app.js";
-import { loadAll, saveKey, TABLE_KEYS, rowToMat } from "./datalayer.js";
+import { loadAll, saveKey, TABLE_KEYS, rowToMat, setV0009 } from "./datalayer.js";
 // kod QR: lokalny plik vendor/qrcode.js (bez CDN — zasada CSP), ładowany dopiero przy otwarciu zaproszeń
 function loadQR() {
     if (window.QRCodeLib) return Promise.resolve(window.QRCodeLib);
@@ -332,6 +332,10 @@ async function przygotuj(prof) {
             } catch (e) { return { offline: true }; }
         },
     };
+    // 0009 (cennik: warianty, widoczność, migawka ceny specjalnej): wysyłaj nowe pola dopiero, gdy baza ma kolumny
+    try { const { error } = await getSupa().from("cennik").select("publiczny").limit(1); setV0009(!error); } catch (e) { setV0009(false); }
+    // imiona ludzi z firmy (kto przyjął — zestawienie cen specjalnych); właściciel/kierownik widzi profile całej firmy (RLS)
+    try { const { data } = await getSupa().from("profile").select("id,imie,rola"); if (data) localStorage.setItem("sk_ludzie", JSON.stringify(Object.fromEntries(data.map((p) => [p.id, { imie: p.imie || "", rola: p.rola }])))); } catch (e) { }
     await pull(prof.firma_id);
     await pullZgloszenia(prof);
     let users = [];

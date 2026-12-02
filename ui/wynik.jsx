@@ -2,7 +2,7 @@
 // Hero: marża zrealizowana (złoto) + trend m/m; 3 KPI; zysk per odbiorca jako karty; alarm marży jako 1 karta;
 // narzędzia (zdrowie marży, notowania, prognozy, kiedy sprzedać) w arkuszach. Liczby z app.js (calcWynik) — bez zmian.
 import React from "react";
-import { TrendingUp, TrendingDown, ShieldCheck, AlertTriangle, ChevronRight, ChevronLeft, Activity, LineChart, Sparkles, Clock, Factory } from "lucide-react";
+import { TrendingUp, TrendingDown, ShieldCheck, AlertTriangle, ChevronRight, ChevronLeft, Activity, LineChart, Sparkles, Clock, Factory, Eye } from "lucide-react";
 import { Card, Label, CountUp, SectionTitle, ICON, Button, zl, zlShort, kgShort, cn } from "./kit.jsx";
 
 const pct1 = (v) => `${Math.abs(v).toFixed(1).replace(".", ",")}%`;
@@ -32,7 +32,7 @@ function Row({ icon: Ic, title, sub, onClick, tone }) {
   );
 }
 
-export function WynikView({ monthLabel, W, Wprev, prevLabel, buyers, alarm, notCount, onOpen, isCurrent = true, canPrev = false, onPrev, onNext, onToday, pusty = false, onNew }) {
+export function WynikView({ monthLabel, W, Wprev, prevLabel, buyers, alarm, notCount, onOpen, isCurrent = true, canPrev = false, onPrev, onNext, onToday, pusty = false, onNew, specN = 0 }) {
   const sold = W.sprzedaz > 0;
   const maxB = buyers.length ? Math.max(...buyers.map((b) => Math.abs(b.marza))) || 1 : 1;
   return (
@@ -123,6 +123,8 @@ export function WynikView({ monthLabel, W, Wprev, prevLabel, buyers, alarm, notC
         <Row icon={Sparkles} title="Prognozy AI" sub="kierunek cen na 2–4 tygodnie" onClick={() => onOpen("predykcje")} />
         <div style={{ height: 1, background: "var(--line)", margin: "0 14px" }} />
         <Row icon={Clock} title="Kiedy sprzedać" sub="co z zapasu sprzedać teraz" onClick={() => onOpen("sygnaly")} />
+        <div style={{ height: 1, background: "var(--line)", margin: "0 14px" }} />
+        <Row icon={Eye} title="Ceny specjalne" sub={specN ? `${specN} ${specN === 1 ? "pozycja" : specN < 5 ? "pozycje" : "pozycji"} w 30 dni — kto, komu, ile` : "kto kupił drożej niż cennik i komu"} onClick={() => onOpen("specjalne")} />
       </Card>
     </div>
   );

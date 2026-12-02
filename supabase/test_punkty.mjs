@@ -50,7 +50,7 @@ ok("0008: anon bez żadnych praw do punktów", !(await priv("anon", "public.punk
   const zle = []; for (const x of t) for (const r of ["anon", "authenticated"]) if (await priv(r, "public." + x, "TRUNCATE")) zle.push(r + ":" + x);
   ok("0008: TRUNCATE (omija RLS i zakaz kasowania przyjęć) zabrany na wszystkich tabelach", zle.length === 0, zle.join(", ")); }
 
-const U = { o: "11111111-1111-1111-1111-111111111111", a: "22222222-2222-2222-2222-222222222222", b: "33333333-3333-3333-3333-333333333333", k: "44444444-4444-4444-4444-444444444444", o2: "55555555-5555-5555-5555-555555555555" };
+const U = { o: "11111111-1111-1111-1111-111111111111", a: "22222222-2222-2222-2222-222222222222", b: "33333333-3333-3333-3333-333333333333", k: "44444444-4444-4444-4444-444444444444", o2: "55555555-5555-5555-5555-555555555555", c: "77777777-7777-7777-7777-777777777777" };
 await db.exec(`insert into auth.users values ${Object.values(U).map((u) => `('${u}')`).join(",")};`);
 const as = async (u, role = "authenticated") => { await db.exec(`reset role; set test.uid='${u}'; ${role ? `set role ${role};` : ""}`); };
 const q1 = async (sql, p = []) => (await db.query(sql, p)).rows[0];
@@ -61,7 +61,7 @@ await as(U.o, null);
 const f = (await q1(`select public.zaloz_firme('Złom-Met','1234567890','Wojtek') as f`)).f;
 const p1 = (await q1(`insert into public.punkty(firma_id,nazwa) values ($1,'Kościerzyna') returning id`, [f])).id;
 const p2 = (await q1(`insert into public.punkty(firma_id,nazwa,prefix) values ($1,'Kartuzy','KAR') returning id`, [f])).id;
-for (const [u, rola, imie] of [[U.a, "pracownik", "Ania"], [U.b, "pracownik", "Bartek"], [U.k, "kierowca", "Kuba"]]) {
+for (const [u, rola, imie] of [[U.a, "pracownik", "Ania"], [U.b, "pracownik", "Bartek"], [U.k, "kierowca", "Kuba"], [U.c, "client", "Klient Jan"]]) {
   await as(U.o, null); const k = (await q1(`select public.utworz_zaproszenie('${rola}') k`)).k;
   await as(u, null); await db.query(`select public.przyjmij_zaproszenie($1,$2)`, [k, imie]);
 }
@@ -121,6 +121,30 @@ ok("właściciel widzi swoje punkty (SELECT)", (await db.query(`select id from p
 await as(U.a);
 ok("pracownik nie doda punktu (RLS: tylko właściciel)", !!(await throws(async () => { await db.query(`insert into public.punkty(firma_id,nazwa) values ($1,'Lewy punkt')`, [f]); })));
 ok("pracownik nie wykona TRUNCATE przyjęć", !!(await throws(async () => { await db.query(`truncate public.transakcje cascade`); })));
+await as(U.o, null);
+
+// ── 0009: cennik — warianty, widoczność dla klientów, migawka ceny specjalnej ──
+ok("migracja 0009 bez kasowania danych (DROP tylko reguły odczytu)", !/^\s*(delete|truncate|drop\s+(table|column))\b/im.test(fs.readFileSync(path.join(dir, "0009_cennik_warianty.sql"), "utf8")));
+await as(U.o, null);
+await db.query(`insert into public.cennik(firma_id,app_id,nazwa,grupa,cena_skup) values ($1,'m_zel','Żeliwo','FE',1.10)`, [f]);
+await db.query(`insert into public.cennik(firma_id,app_id,nazwa,grupa,cena_skup,publiczny,wariant_od) values ($1,'m_zel_j','Żeliwo — jakość','FE',1.20,false,'m_zel')`, [f]);
+const def = await q1(`select publiczny from public.cennik where app_id='m_zel'`);
+ok("0009: nowa pozycja domyślnie publiczna", def.publiczny === true);
+await as(U.a);
+const prac = (await db.query(`select app_id from public.cennik where app_id like 'm_zel%' order by app_id`)).rows.map((r) => r.app_id).join(",");
+ok("0009: pracownik widzi wariant ukryty (przyjmuje po nim)", prac === "m_zel,m_zel_j", prac);
+await as(U.c);
+const kl = (await db.query(`select app_id from public.cennik where app_id like 'm_zel%' order by app_id`)).rows.map((r) => r.app_id).join(",");
+ok("0009: klient NIE widzi wariantu ukrytego (tylko publiczne)", kl === "m_zel", kl);
+await as(U.o, null);
+const tz = await insTx(U.a, "FPO", p1);
+await as(U.a);
+const txId = (await q1(`select id from public.transakcje where nr=$1`, [tz.nr])).id;
+await db.query(`insert into public.pozycje(firma_id,transakcja_id,nazwa,masa,cena,wariant_ukryty,cena_bazowa,cena_cennik) values ($1,$2,'Żeliwo — jakość',100,1.25,true,1.10,1.20)`, [f, txId]);
+const poz = await q1(`select wariant_ukryty, cena_bazowa::float8 cb, cena_cennik::float8 cc from public.pozycje where transakcja_id=$1`, [txId]);
+ok("0009: pozycja zapamiętuje cenę specjalną (migawka), cenę bazową i cenę z cennika", poz.wariant_ukryty === true && poz.cb === 1.1 && poz.cc === 1.2, JSON.stringify(poz));
+const autor = await q1(`select utworzyl from public.transakcje where id=$1`, [txId]);
+ok("0009: autor przyjęcia zapisany przez bazę (kto użył ceny specjalnej)", autor.utworzyl === U.a);
 await as(U.o, null);
 
 console.log(`\n${passed} ✓  ${failed} ✗`);

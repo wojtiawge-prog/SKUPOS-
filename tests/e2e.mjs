@@ -507,6 +507,66 @@ console.log("SkupOS e2e");
   ok("Stały klient FPO: brak błędów JS", errs.length === 0, errs.join(" | "));
   await ctx.close();
 }
+{ // 14. Cennik (decyzja 2.12): wariant ukryty, „Pokazuj klientom”, „jak ostatnio”, migawka + autor, ręczna zmiana ceny, Ceny specjalne, magazyn
+  const { ctx, p, errs } = await fresh();
+  await p.locator("nav button", { hasText: "Ceny" }).first().click(); await p.waitForTimeout(400);
+  await p.getByRole("button", { name: /Dodaj pozycję lub wariant/ }).click(); await p.waitForTimeout(400);
+  await p.getByLabel("Metal bazowy").selectOption("m_fe5"); // Blacha mieszana
+  await p.getByLabel("Nazwa pozycji").fill("Blacha — czysta"); await p.getByLabel("Cena skupu nowej pozycji").fill("1,15");
+  ok("Cennik: wariant domyślnie ukryty przed klientami", (await p.getByRole("switch").getAttribute("aria-checked")) === "false");
+  await p.getByRole("button", { name: "Dodaj do cennika" }).click(); await p.waitForTimeout(500);
+  const m = await p.evaluate(() => JSON.parse(localStorage.getItem("sk_mat_v2")).find((x) => x.n === "Blacha — czysta"));
+  ok("Cennik: wariant zapisany (cena z przecinkiem, wariant od, ukryty)", m && m.buy === 1.15 && m.wariantOd === "m_fe5" && m.pub === false && m.id.startsWith("m_w_"), JSON.stringify(m));
+  ok("Cennik: wariant stoi pod metalem bazowym ze znacznikiem „tylko u nas”", await p.locator(".sk-main").getByText("Blacha — czysta").isVisible() && (await p.locator(".sk-main").getByText("tylko u nas").count()) >= 1);
+  // portal klienta (podgląd): ukrytych wariantów nie ma
+  const pub = await p.evaluate(() => JSON.parse(localStorage.getItem("sk_mat_v2")).filter((x) => x.pub === false).map((x) => x.n));
+  await p.evaluate(() => { localStorage.setItem("sk_session_v2", JSON.stringify("u_klient")); }); await p.reload(); await p.waitForTimeout(1500);
+  const txtKl = await p.evaluate(() => document.body.innerText);
+  await p.getByText(/Cennik|Ceny/).first().click().catch(() => {}); await p.waitForTimeout(500);
+  const txtKl2 = await p.evaluate(() => document.body.innerText);
+  ok("Portal klienta: brak ukrytych wariantów (żeliwo — jakość, blacha — czysta)", pub.length >= 2 && pub.every((n) => !txtKl.includes(n) && !txtKl2.includes(n)), pub.join(", "));
+  // pracownik: przyjęcie po wariancie + ręczna podwyżka; autor i migawka
+  await p.evaluate(() => { const u = JSON.parse(localStorage.getItem("sk_users_v2")); u.push({ id: "u_e2e_k", login: "kasia", pass: "x", name: "Kasia Test", role: "pracownik" }); localStorage.setItem("sk_users_v2", JSON.stringify(u)); localStorage.setItem("sk_session_v2", JSON.stringify("u_e2e_k")); });
+  await p.reload(); await p.waitForTimeout(1500);
+  const kl = await p.evaluate(() => { const t = JSON.parse(localStorage.getItem("sk_tx_v2")).find((x) => x.pos.some((q) => q.matId === "m_w_zel_j")); return t.firma ? t.firma.nazwa : t.osoba.nazwisko; });
+  await p.locator("nav button", { hasText: "Przyjęcie" }).click(); await p.waitForTimeout(400);
+  await p.getByPlaceholder(/Nazwisko lub tablica/).fill(kl); await p.waitForTimeout(300); await p.locator("button", { hasText: /wizyt/ }).first().click(); await p.waitForTimeout(400);
+  ok("Przyjęcie: „Jak ostatnio u tego klienta” podsuwa wariant", await p.getByRole("button", { name: "Jak ostatnio: Żeliwo — jakość" }).isVisible());
+  await p.getByRole("button", { name: "Jak ostatnio: Żeliwo — jakość" }).click(); await p.waitForTimeout(300);
+  for (const d of ["2", "0", "0"]) await p.getByRole("button", { name: "Cyfra " + d }).click();
+  await p.getByRole("button", { name: /^\+?\s*Metal$/ }).click(); await p.waitForTimeout(300);
+  const metalBtn = p.locator(".fixed.inset-0 button").filter({ hasText: /^Blacha mieszana/ }).first(); await metalBtn.click(); await p.waitForTimeout(300);
+  for (const d of ["1", "0", "0"]) await p.getByRole("button", { name: "Cyfra " + d }).click();
+  await p.getByTitle("Zmień cenę dla tej pozycji").click(); await p.waitForTimeout(200);
+  await p.locator('input[inputmode="decimal"]').first().fill("1,10"); await p.keyboard.press("Enter").catch(() => {}); await p.waitForTimeout(200);
+  await p.getByRole("button", { name: "Dalej", exact: true }).click(); await p.waitForTimeout(400);
+  if (await p.getByRole("button", { name: "Własne gospodarstwo domowe" }).count()) { if (!(await p.getByText(/jak ostatnio/).count())) await p.getByRole("button", { name: "Własne gospodarstwo domowe" }).click(); await p.evaluate(() => [...document.querySelectorAll("input[type=checkbox]")].forEach((x) => { if (!x.checked) x.click(); })); }
+  await p.locator("button").filter({ hasText: /Zapisz przyjęcie/ }).last().click(); await p.waitForTimeout(1500);
+  const t0 = await p.evaluate(() => JSON.parse(localStorage.getItem("sk_tx_v2"))[0]);
+  const pw = t0.pos.find((q) => q.matId === "m_w_zel_j"), pr = t0.pos.find((q) => q.matId === "m_fe5");
+  ok("Zapis: autor przyjęcia = zalogowany pracownik", t0.kto === "u_e2e_k", t0.kto);
+  ok("Zapis: wariant ukryty z migawką (cena bazowa żeliwa 1,30, cennik 1,45)", pw && pw.ukryty === true && pw.bazowa === 1.3 && pw.cennik === 1.45, JSON.stringify(pw));
+  ok("Zapis: ręczna zmiana ceny wykrywalna (zapłacono 1,10 przy cenniku 1,00)", pr && pr.price === 1.1 && pr.cennik === 1, JSON.stringify(pr));
+  // właściciel: Ceny specjalne — Kasia z obiema pozycjami i niezależnie przeliczoną dopłatą
+  await p.keyboard.press("Escape"); await p.evaluate(() => localStorage.setItem("sk_session_v2", JSON.stringify("u_owner"))); await p.reload(); await p.waitForTimeout(1500);
+  await p.locator("nav button", { hasText: "Szef" }).click(); await p.waitForTimeout(300); await p.locator(".sk-kat-item").filter({ hasText: "Wynik" }).first().click(); await p.waitForTimeout(500);
+  await p.getByText("Ceny specjalne").click(); await p.waitForTimeout(500);
+  const dlg = p.getByRole("dialog", { name: "Ceny specjalne" });
+  const kasia = dlg.getByRole("button", { name: /Kasia Test/ });
+  ok("Ceny specjalne: pracownik widoczny z imienia", await kasia.isVisible());
+  await kasia.click(); await p.waitForTimeout(300);
+  const oczek = (200 * (1.45 - 1.3) + 100 * (1.1 - 1.0)).toFixed(2).replace(".", ",");
+  const tk = await dlg.innerText();
+  ok("Ceny specjalne: dopłata Kasi = 200×(1,45−1,30) + 100×(1,10−1,00) = " + oczek + " zł", tk.includes("30,00 zł") && tk.includes("10,00 zł") && tk.includes("ukryty wariant") && tk.includes("ręczna zmiana ceny"), oczek);
+  // magazyn: wariant liczy się jako żeliwo (jedna kupa), nie osobny materiał
+  const st = await p.evaluate(() => { const t = JSON.parse(localStorage.getItem("sk_tx_v2")); const w = (id) => t.reduce((a, x) => a + x.pos.filter((q) => q.matId === id).reduce((b, q) => b + q.w, 0), 0); return { zel: w("m_fe4"), war: w("m_w_zel_j") }; });
+  await p.keyboard.press("Escape"); await p.locator("nav button", { hasText: "Magazyn" }).first().click(); await p.waitForTimeout(500);
+  const mag = await p.evaluate(() => document.querySelector(".sk-main").innerText);
+  const ix = mag.indexOf("Żeliwo — jakość");
+  ok("Magazyn: wariant nie jest osobnym materiałem na placu", ix < 0 && st.war > 0, JSON.stringify(st) + " | " + mag.slice(0, 200).replace(/\n/g, " / ") + " …" + mag.slice(Math.max(0, ix - 150), ix + 40).replace(/\n/g, " / "));
+  ok("Cennik: brak błędów JS", errs.length === 0, errs.join(" | "));
+  await ctx.close();
+}
 if (przywrocono) console.log(`  (Chrome file:// zgubił pamięć przy przeładowaniu ${przywrocono}× — przywrócona przez test, nie przez aplikację)`);
 await browser.close();
 console.log(`\n${passed} OK, ${failed} błędów`);
