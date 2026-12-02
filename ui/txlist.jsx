@@ -7,7 +7,7 @@ import { L } from "./lib.js";
 
 const norm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ł/g, "l");
 
-export function TxList({ tx, setViewDoc, isOwner, buyers, mm, clientFilter, setClientFilter, company }) {
+export function TxList({ tx, setViewDoc, isOwner, buyers, mm, clientFilter, setClientFilter, company, onNew }) {
   const [period, setPeriod] = useState("7");
   const [det, setDet] = useState(null);
   const [kind, setKind] = useState("all");
@@ -41,6 +41,7 @@ export function TxList({ tx, setViewDoc, isOwner, buyers, mm, clientFilter, setC
         <div className="text-[13px] text-muted truncate">{(company && company.name) || "SkupOS"}</div>
         <h1 className="m-0 text-[26px] md:text-[30px] font-semibold tracking-tight leading-tight text-fg">Przyjęcia</h1>
       </header>
+      {!tx.length ? <Card className="mt-5"><EmptyState icon={Receipt} title="Jeszcze żadnego przyjęcia" sub="Każde FPO i KPO trafi tu samo, z numerem i godziną." action={onNew ? "Nowe przyjęcie" : null} onAction={onNew} /></Card> : <>
       <div className="mt-4 grid grid-cols-2 gap-3">
         <Card className="py-3.5"><Label>{metal ? `Wypłacono · ${mLabel}` : "Wypłacono"}</Label><div className="text-kpi tnum mt-1 text-fg"><CountUp value={sum} format={zlShort} /></div></Card>
         <Card className="py-3.5"><Label>{metal ? `Zważono · ${mLabel}` : "Zważono"}</Label><div className="text-kpi tnum mt-1 text-fg"><CountUp value={kgs} format={kgShort} /></div></Card>
@@ -73,6 +74,7 @@ export function TxList({ tx, setViewDoc, isOwner, buyers, mm, clientFilter, setC
       })}
       {list.length > lim && <Button variant="secondary" className="w-full mt-3" onClick={() => setLim(lim + 60)}>Pokaż kolejne (zostało {list.length - lim})</Button>}
       <TxDetail t={det} onClose={() => setDet(null)} isOwner={isOwner} buyers={buyers} mm={mm} setViewDoc={setViewDoc} />
+      </>}
     </Screen>
   );
 }

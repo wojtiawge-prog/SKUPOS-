@@ -2,6 +2,18 @@ import React, { useState, useEffect } from "react";
 import { createClient } from "@supabase/supabase-js";
 import App from "./app.js";
 import { loadAll, saveKey, TABLE_KEYS, rowToMat } from "./datalayer.js";
+// kod QR: lokalny plik vendor/qrcode.js (bez CDN — zasada CSP), ładowany dopiero przy otwarciu zaproszeń
+function loadQR() {
+    if (window.QRCodeLib) return Promise.resolve(window.QRCodeLib);
+    return new Promise((res, rej) => {
+        const me = document.querySelector('script[src*="skupos.bundle.js"]');
+        const s = document.createElement("script");
+        s.src = me ? me.src.replace(/skupos\.bundle\.js.*$/, "vendor/qrcode.js") : "vendor/qrcode.js";
+        s.onload = () => (window.QRCodeLib ? res(window.QRCodeLib) : rej(new Error("qr")));
+        s.onerror = rej;
+        document.head.appendChild(s);
+    });
+}
 // klucze, które nigdy nie idą do chmury (konta lokalne, hasła, sesja) — konta są w Supabase Auth
 const NIE_DO_CHMURY = ["sk_users_v2", "sk_session_v2", "sk_cloud_prof", "sk_pending_setup", "sk_req_synced"];
 const TRYB_TABEL = () => typeof window !== "undefined" && window.SKUPOS_DB === "tables";
@@ -298,6 +310,8 @@ async function loguj(email, haslo) {
 // ── Po zalogowaniu: przygotuj stan lokalny, by apka wstała zalogowana ──
 async function przygotuj(prof) {
     _rola = prof.rola || null;
+    // kod zaproszenia dla kreatora pierwszego uruchomienia (7777) — ta sama funkcja bazy co „Zaproś do skupu”
+    window.__cloudZapros = async (rola) => { const { data, error } = await getSupa().rpc("utworz_zaproszenie", { p_rola: rola }); if (error) throw error; return data; };
     window.__cloudPunkty = {
         add: async (nazwa, adres) => { const { data, error } = await getSupa().from("punkty").insert({ firma_id: prof.firma_id, nazwa, adres: adres || null }).select("id,nazwa,adres,aktywny").single(); if (error) throw error; return data; },
         update: async (id, patch) => { const { error } = await getSupa().from("punkty").update(patch).eq("id", id); if (error) throw error; },
@@ -674,7 +688,7 @@ function InviteButton({ firmaId }) {
     const [kod, setKod] = useState("");
     const [busy, setBusy] = useState(false);
     const [err, setErr] = useState("");
-    useEffect(() => { window.__cloudInvite = () => setOpen(true); return () => { try { delete window.__cloudInvite; } catch (e) { } }; }, []);
+    useEffect(() => { window.__cloudInvite = (t) => { if (t === "klient" || t === "pracownik") setTab(t); setOpen(true); }; return () => { try { delete window.__cloudInvite; } catch (e) { } }; }, []);
     const base = (window.KLIENT_URL && String(window.KLIENT_URL).trim()) ? String(window.KLIENT_URL).trim() : (location.origin + location.pathname);
     const link = base + (base.indexOf("?") >= 0 ? "&" : "?") + "firma=" + firmaId;
     const appUrl = location.origin + location.pathname;
@@ -683,9 +697,8 @@ function InviteButton({ firmaId }) {
         if (!open || tab !== "klient" || qr) return;
         (async () => {
             try {
-                const m = await import("https://esm.sh/qrcode@1.5.3");
-                const fn = m.toDataURL || (m.default && m.default.toDataURL);
-                setQr(await fn(link, { width: 260, margin: 1, color: { dark: "#0b0e12", light: "#ffffff" } }));
+                // lokalna paczka (bez CDN — zasada CSP); wersja przeglądarkowa przez pole „browser”
+                setQr(await (await loadQR()).toDataURL(link, { width: 260, margin: 1, color: { dark: "#0b0e12", light: "#ffffff" } }));
             } catch (e) { }
         })();
     }, [open, tab]);
@@ -817,6 +830,7 @@ export default function CloudGate() {
         })();
     }, []);
     if (window.APP_MODE === "local") return h(App); // tryb podglądu bez logowania
+    if (window.__atrapaChmury) return h(App); // testy e2e: aplikacja jak w chmurze (APP_MODE ≠ local), bez prawdziwej bazy
     if (stan === "loading") return h(Info, { tytul: "\u0141adowanie\u2026", opis: "\u0141\u0105cz\u0119 z baz\u0105 i sprawdzam logowanie." });
     if (stan === "config") return h(Info, { tytul: "Skonfiguruj baz\u0119", opis: "Otw\u00F3rz plik config.js i wpisz Project URL oraz anon key ze swojego projektu Supabase (Project Settings \u2192 API)." });
     if (stan === "confirm") return h(ConfirmScreen, { email: confirmEmail, onBack: authHome });

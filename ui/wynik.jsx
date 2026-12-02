@@ -3,7 +3,7 @@
 // narzędzia (zdrowie marży, notowania, prognozy, kiedy sprzedać) w arkuszach. Liczby z app.js (calcWynik) — bez zmian.
 import React from "react";
 import { TrendingUp, TrendingDown, ShieldCheck, AlertTriangle, ChevronRight, ChevronLeft, Activity, LineChart, Sparkles, Clock, Factory } from "lucide-react";
-import { Card, Label, CountUp, SectionTitle, ICON, zl, zlShort, kgShort, cn } from "./kit.jsx";
+import { Card, Label, CountUp, SectionTitle, ICON, Button, zl, zlShort, kgShort, cn } from "./kit.jsx";
 
 const pct1 = (v) => `${Math.abs(v).toFixed(1).replace(".", ",")}%`;
 
@@ -32,7 +32,7 @@ function Row({ icon: Ic, title, sub, onClick, tone }) {
   );
 }
 
-export function WynikView({ monthLabel, W, Wprev, prevLabel, buyers, alarm, notCount, onOpen, isCurrent = true, canPrev = false, onPrev, onNext, onToday }) {
+export function WynikView({ monthLabel, W, Wprev, prevLabel, buyers, alarm, notCount, onOpen, isCurrent = true, canPrev = false, onPrev, onNext, onToday, pusty = false, onNew }) {
   const sold = W.sprzedaz > 0;
   const maxB = buyers.length ? Math.max(...buyers.map((b) => Math.abs(b.marza))) || 1 : 1;
   return (
@@ -64,19 +64,23 @@ export function WynikView({ monthLabel, W, Wprev, prevLabel, buyers, alarm, notC
               </div>
             </>
           ) : (
-            <div className="text-[20px] font-semibold text-fg mt-2 leading-snug">{isCurrent ? "Pojawi się po pierwszym wywozie" : "W tym miesiącu nie było sprzedaży"}</div>
+            <>
+              <div className="text-[20px] font-semibold text-fg mt-2 leading-snug">{isCurrent ? "Pojawi się po pierwszym wywozie" : "W tym miesiącu nie było sprzedaży"}</div>
+              {pusty && <div className="text-[14px] text-muted mt-1.5 leading-snug">Najpierw przyjęcia, potem wydanie do huty — marża policzy się sama.</div>}
+              {pusty && onNew && <Button className="mt-4 w-full sm:w-auto" onClick={onNew}>Nowe przyjęcie</Button>}
+            </>
           )}
         </div>
       </div>
 
-      <div className="grid grid-cols-3 gap-2.5 mt-3">
+      {!pusty && <div className="grid grid-cols-3 gap-2.5 mt-3">
         {[["Sprzedaż", W.sprzedaz], ["Koszt", W.koszt], ["Niesprzedane", W.naMagazyn]].map(([l, v]) => (
           <Card key={l} className="py-3 px-2.5 min-w-0">
             <Label className="truncate text-[12px]">{l}</Label>
             <div className="text-[15px] font-semibold tnum mt-1 text-fg whitespace-nowrap">{zlShort(v)}</div>
           </Card>
         ))}
-      </div>
+      </div>}
 
       {/* alarm marży: 1 karta, szczegóły w arkuszu */}
       <Card interactive onClick={() => onOpen("alarmy")} className="mt-3 py-3.5" aria-label="Alarm marży — szczegóły">
@@ -92,8 +96,8 @@ export function WynikView({ monthLabel, W, Wprev, prevLabel, buyers, alarm, notC
         </div>
       </Card>
 
-      <SectionTitle>Zysk per odbiorca</SectionTitle>
-      {buyers.length === 0 ? (
+      {!pusty && <SectionTitle>Zysk per odbiorca</SectionTitle>}
+      {pusty ? null : buyers.length === 0 ? (
         <Card className="py-4"><div className="text-[14px] text-muted">{isCurrent ? "W tym miesiącu nie było jeszcze wydań do odbiorców." : "W tym miesiącu nie było wydań do odbiorców."}</div></Card>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-2.5">

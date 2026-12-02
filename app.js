@@ -9,10 +9,11 @@ import { Sheet as SheetV2 } from "./ui/sheet.jsx";
 import { IntakeWizard } from "./ui/intake.jsx";
 import { ClientHero } from "./ui/client.jsx";
 import { CennikList } from "./ui/cennik.jsx";
-import { SegTabs, zlShort } from "./ui/kit.jsx";
+import { SegTabs, zlShort, EmptyState, Card as CardV2 } from "./ui/kit.jsx";
 import { PapieryKpi } from "./ui/papiery.jsx";
 import { MagazynView } from "./ui/magazyn.jsx";
 import { WynikView } from "./ui/wynik.jsx";
+import { Onboarding, onbState, onbLeft } from "./ui/onboarding.jsx";
 import { Calendar, Scale, Recycle, Receipt, Banknote, Building2, User, Truck, Warehouse, Factory, Camera, ScanLine, Search, Plus, Coins, TrendingUp, FileText, ChevronRight, ChevronLeft, Check, X, Trash2, ArrowRight, MapPin, Wallet, BadgeCheck, Clock, AlertTriangle, Settings, CreditCard, Printer, Smartphone, Bell, RefreshCw, Sparkles, Calculator, LogOut, Inbox, Send, MessageSquare, ShieldCheck, Megaphone, MoreHorizontal, Users, Download } from "lucide-react";
 /* ─────────── storage ─────────── */
 const mem = new Map();
@@ -468,6 +469,7 @@ function NotifList({ items, notifOn, onEnable, onItem }) {
 /* ─────────── App ─────────── */
 export default function App() {
     const [ready, setReady] = useState(false);
+    const [loaded, setLoaded] = useState(false); // dane NAPRAWDĘ wczytane (ready może przyjść z bezpiecznika 1,5 s, z pustym stanem)
     const [tab, setTab] = useState("home");
     const [materials, setMaterials] = useState(seedMaterials);
     const [txAll, setTx] = useState([]);
@@ -478,6 +480,7 @@ export default function App() {
     const [controls, setControls] = useState([]);
     const [reports, setReports] = useState([]);
     const [settings, setSettings] = useState({ reportHour: "20:00", reportOn: true, notif: false });
+    const [onbOpen, setOnbOpen] = useState(null); // kreator pierwszego uruchomienia: null = sam (nowa firma bez przyjęć), true = otwarty ręcznie, false = „Później” w tej sesji
     const [toast, setToast] = useState(null);
     const [notifSeen, setNotifSeen] = useState({});
     const [mode, setMode] = useState("operator");
@@ -604,8 +607,10 @@ export default function App() {
             }
             catch (e) { }
             finally {
-                if (!cancelled)
+                if (!cancelled) {
                     setReady(true);
+                    setLoaded(true);
+                }
             }
         })();
         const safety = setTimeout(() => { if (!cancelled)
@@ -817,6 +822,7 @@ export default function App() {
         }
         const t = { id: uid(), no, ...extra, ts: Date.now(), ...(punktOk ? { punkt: punktOk } : {}), ...data };
         setTx((p) => [t, ...p]);
+        try { localStorage.setItem("sk_pierwsze_" + currentUser.id, "1"); } catch (e) { } // koniec powitania „Twoje pierwsze przyjęcie”
         return t;
     };
     const [theme, setThemeS] = useState(() => { try { return localStorage.getItem("sk_theme") || "dark"; } catch (e) { return "dark"; } });
@@ -870,6 +876,10 @@ export default function App() {
     }
     const isOwner = currentUser.role === "owner";
     ownerRef.current = isOwner;
+    // 7777: kreator tylko w chmurze, tylko właściciel, aż do ukończenia (settings.onb.done idzie do bazy)
+    // firmy sprzed 7777 (mają przyjęcia, nigdy nie widziały kreatora) — bez przypomnień; nowa firma: od pierwszego otwarcia aż do „Gotowe”
+    const onbCan = loaded && isOwner && !isLocalMode() && !onbState(settings).done && (txAll.length === 0 || !!settings.onb);
+    const showOnb = onbCan && (onbOpen === true || (onbOpen === null && txAll.length === 0));
     const rolePerms = perms[currentUser.role] || {};
     const can = (k) => isOwner ? true : !!rolePerms[k];
     const newReqCount = requests.filter((r) => r.status === "new").length;
@@ -918,14 +928,18 @@ export default function App() {
                 !isOwner && myPunkt && React.createElement(PunktBadge, { nazwa: (punkty.find((x) => x.id === myPunkt) || {}).nazwa }),
                 activeTab === "punkty" && isOwner && React.createElement(PunktyPanel, { punkty, savePunkty, users, setUsers, punktSel: punktOk, setPunktSel }),
                 activeTab === "home" && currentUser?.role === "kierowca" && React.createElement(KierowcaHome, { pickups: pickups, setPickups: setPickups, currentUser: currentUser }),
-                activeTab === "home" && currentUser?.role !== "kierowca" && React.createElement(Pulpit, { buyers, zadania, setZadania, openPalette: () => setPaletteOpen(true), tx, dispatch, mm, materials, stock, company, setCompany, openIntake: () => setIntakeOpen(true), setViewDoc, setTab, controls, setControls, settings, setSettings, reports, generateReport, currentUser, isOwner, can, onLogout: logout, openUsers: () => setUsersOpen(true), openPerms: () => setPermsOpen(true), openClient: () => setMode("client"), newReqCount, notifItems, notifCount: notifItems.length, markNotifsRead, notifOn: settings.notif, onEnableNotif: enableNotif, loadDemo, clearDemo }),
-                activeTab === "tx" && can("transactions") && React.createElement(TxList, { tx, setViewDoc, isOwner, buyers, mm, clientFilter: txClientFilter, setClientFilter: setTxClientFilter, company }),
+                activeTab === "home" && currentUser?.role !== "kierowca" && React.createElement(Pulpit, { buyers, zadania, setZadania, openPalette: () => setPaletteOpen(true), tx, dispatch, mm, materials, stock, company, setCompany, openIntake: () => setIntakeOpen(true), setViewDoc, setTab, controls, setControls, settings, setSettings, reports, generateReport, currentUser, isOwner, can, onLogout: logout, openUsers: () => setUsersOpen(true), openPerms: () => setPermsOpen(true), openClient: () => setMode("client"), newReqCount, notifItems, notifCount: notifItems.length, markNotifsRead, notifOn: settings.notif, onEnableNotif: enableNotif, loadDemo, clearDemo, onbLeft: onbCan ? onbLeft(settings) : 0, openOnb: () => setOnbOpen(true) }),
+                activeTab === "tx" && can("transactions") && React.createElement(TxList, { tx, setViewDoc, isOwner, buyers, mm, clientFilter: txClientFilter, setClientFilter: setTxClientFilter, company, onNew: (isOwner || can("intake") || currentUser.role === "operator") ? () => setIntakeOpen(true) : null }),
+                activeTab === "cennik" && onbCan && !onbState(settings).cennik && React.createElement("div", { style: { padding: "12px 16px 0" } }, React.createElement("button", { onClick: () => setOnbOpen(true), className: "press", style: { width: "100%", display: "flex", alignItems: "center", gap: 12, textAlign: "left", padding: "12px 14px", minHeight: 56, borderRadius: 14, border: "1px solid rgba(245,158,11,.4)", background: "rgba(245,158,11,.10)", color: "var(--text)", cursor: "pointer", fontFamily: "inherit" } },
+                    React.createElement(AlertTriangle, { size: 20, color: "var(--amber)", style: { flexShrink: 0 } }),
+                    React.createElement("span", { style: { flex: 1, fontSize: 14.5, lineHeight: 1.35 } }, React.createElement("b", null, "Ceny przyk\u0142adowe."), " Zatwierd\u017A swoje \u2014 od nich liczy si\u0119 ka\u017Cde przyj\u0119cie."),
+                    React.createElement(ChevronRight, { size: 18, color: "var(--muted)" }))),
                 activeTab === "cennik" && can("cennikView") && React.createElement(Cennik, { materials, setMaterials, canEdit: can("cennikEdit"), company, showMargin: isOwner }),
-                activeTab === "intel" && isOwner && React.createElement(InteligencjaCen, { materials, setMaterials, stock, tx, dispatch }),
-                activeTab === "mag" && can("magazyn") && React.createElement(Magazyn, { materials, stock, mm, dispatch, setDispatch, buyers, setBuyers, isOwner, punkt: punktOk, tx }),
+                activeTab === "intel" && isOwner && React.createElement(InteligencjaCen, { materials, setMaterials, stock, tx, dispatch, onNew: () => setIntakeOpen(true) }),
+                activeTab === "mag" && can("magazyn") && React.createElement(Magazyn, { materials, stock, mm, dispatch, setDispatch, buyers, setBuyers, isOwner, punkt: punktOk, tx, onNew: (isOwner || can("intake") || currentUser.role === "operator") ? () => setIntakeOpen(true) : null }),
                 activeTab === "mkt" && can("marketing") && React.createElement(Marketing, { requests, materials, campaigns, setCampaigns, tx, company }),
                 activeTab === "wyw" && can("pickups") && React.createElement(Wywozy, { pickups, setPickups }),
-                activeTab === "ksieg" && can("accounting") && React.createElement(Ksiegowosc, { tx, dispatch, materials, stock, company }),
+                activeTab === "ksieg" && can("accounting") && React.createElement(Ksiegowosc, { tx, dispatch, materials, stock, company, onNew: (isOwner || can("intake") || currentUser.role === "operator") ? () => setIntakeOpen(true) : null }),
                 activeTab === "ai" && (can("marketing") || can("accounting")) && React.createElement(DoradcaBiznesowy, { materials: materials.map((m) => ({ ...m, stock: stock[m.id] ?? 0 })), company, tx, isOwner }),
                 activeTab === "nadzorca" && (can("marketing") || can("accounting")) && React.createElement(NadzorcaAI, { tx: tx, materials: materials }),
                 activeTab === "social" && can("marketing") && React.createElement(SocialAuto, { materials: materials, company: company }),
@@ -976,6 +990,7 @@ export default function App() {
                         React.createElement("div", { style: { fontSize: 13.5, color: "var(--muted)" } }, "Aplikacja dla klienta skupu (demo)")))),
             backHint && (React.createElement("div", { style: { position: "fixed", bottom: 90, left: "50%", transform: "translateX(-50%)", zIndex: 100, background: "rgba(20,24,30,.96)", color: "#fff", padding: "11px 18px", borderRadius: 99, fontSize: 14.5, fontWeight: 600, border: "1px solid var(--line2)", boxShadow: "0 8px 24px rgba(0,0,0,.45)" } }, "Naci\u015Bnij wstecz ponownie, aby wyj\u015B\u0107")),
             moreOpen && React.createElement(KategoriePanel, { nav: moreTabs, activeTab: activeTab, onPick: setTab, onClose: () => setMoreOpen(false), isOwner, theme, setTheme, big, setBig, onLogout: logout, onSwitch: (typeof window !== "undefined" && window.APP_MODE === "local") ? () => setSwitcherOpen(true) : null }),
+            showOnb && React.createElement(Onboarding, { company, setCompany, materials, setMaterials, settings, setSettings, invite: typeof window !== "undefined" ? window.__cloudZapros : null, onClose: () => { setOnbOpen(false); setSettings((x) => ({ ...x, onb: { ...onbState(x), start: onbState(x).start || Date.now() } })); }, onFirstIntake: () => { setOnbOpen(false); setTab("home"); setIntakeOpen(true); } }),
             intakeOpen && React.createElement(IntakeWizard, { materials, mm, company, tx, onClose: () => setIntakeOpen(false), commitIntake }),
             viewDoc && React.createElement(DocOverlay, { tx: viewDoc, company: company, onClose: () => setViewDoc(null), onDelete: (id) => { setTx((p) => p.filter((t) => t.id !== id)); setViewDoc(null); } }))));
 }
@@ -1254,7 +1269,7 @@ function LiveFeed({ tx, setViewDoc, setTab }) {
                     React.createElement("div", { style: { fontFamily: "var(--mono)", fontWeight: 800, fontSize: 15, whiteSpace: "nowrap" } }, plnShort(txTotal(x))));
             })));
 }
-function Pulpit({ buyers, zadania, setZadania, openPalette, tx, dispatch, mm, materials, stock, company, setCompany, openIntake, setViewDoc, setTab, controls, setControls, settings, setSettings, reports, generateReport, openClient, currentUser, isOwner, can, onLogout, openUsers, openPerms, newReqCount, notifItems, notifCount, markNotifsRead, notifOn, onEnableNotif, loadDemo, clearDemo }) {
+function Pulpit({ buyers, zadania, setZadania, openPalette, tx, dispatch, mm, materials, stock, company, setCompany, openIntake, setViewDoc, setTab, controls, setControls, settings, setSettings, reports, generateReport, openClient, currentUser, isOwner, can, onLogout, openUsers, openPerms, newReqCount, notifItems, notifCount, markNotifsRead, notifOn, onEnableNotif, loadDemo, clearDemo, onbLeft: onbN = 0, openOnb }) {
     can = can || (() => true);
     notifItems = notifItems || [];
     const [notifOpen, setNotifOpen] = useState(false);
@@ -1303,7 +1318,7 @@ function Pulpit({ buyers, zadania, setZadania, openPalette, tx, dispatch, mm, ma
                 React.createElement(Sparkles, { size: 17 }),
                 " Za\u0142aduj dane pokazowe"),
             React.createElement("div", { style: { fontSize: 12.5, color: "var(--faint)", marginTop: 9, textAlign: "center" } }, "Wyczy\u015Bcisz je p\u00F3\u017Aniej w Ustawieniach (z\u0119batka u g\u00F3ry)."))),
-        isOwner ? React.createElement(OwnerHome, { tx, dispatch, materials, mm, buyers, settings, setSettings, setViewDoc, setTab, controls, newReqCount, Sheet: SheetV2 })
+        isOwner ? React.createElement(OwnerHome, { tx, dispatch, materials, mm, buyers, settings, setSettings, setViewDoc, setTab, controls, newReqCount, Sheet: SheetV2, openIntake, onbLeft: onbN, openOnb })
             : React.createElement(WorkerHome, { tx, setViewDoc, openIntake, zadania, setZadania, currentUser, canIntake: can("intake") || (currentUser && currentUser.role === "operator"), setTab }),
         isOwner && (React.createElement(React.Fragment, null,
             React.createElement("div", { style: sectionTitle }, "Zesp\u00F3\u0142"),
@@ -1314,7 +1329,7 @@ function Pulpit({ buyers, zadania, setZadania, openPalette, tx, dispatch, mm, ma
                     React.createElement("div", { style: { fontFamily: "var(--display)", fontWeight: 700, fontSize: 15 } }, "Pracownicy i konta"),
                     React.createElement("div", { style: { fontSize: 14, color: "var(--muted)", marginTop: 2 } }, "Dodaj pracownika, nadaj rol\u0119 i uprawnienia")),
                 React.createElement(ChevronRight, { size: 20, color: "var(--faint)" })))),
-        can("reports") && (React.createElement(React.Fragment, null,
+        can("reports") && tx.length > 0 && (React.createElement(React.Fragment, null,
             React.createElement("div", { style: sectionTitle }, "Raport dnia"),
             React.createElement(Card, null,
                 React.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center" } },
@@ -1733,7 +1748,7 @@ function KonkurencjaView({ materials }) {
                 } }, "Zapisz skup"),
             edit.id && React.createElement("button", { style: { ...btnGhost, marginTop: 8, color: "var(--red)", borderColor: "rgba(220,38,38,.3)" }, onClick: () => { save(konkurenci.filter(k => k.id !== edit.id)); setOpen(false); } }, "Usu\u0144"))))));
 }
-function InteligencjaCen({ materials, setMaterials, stock, tx = [], dispatch = [] }) {
+function InteligencjaCen({ materials, setMaterials, stock, tx = [], dispatch = [], onNew }) {
     const [view, setView] = useState(null); // null = ekran główny; reszta w arkuszu (4444)
     const [mOff, setMOff] = useState(0); // miesiąc w Wyniku: 0 = bieżący
     // Progi marży (edytowalne, zapis lokalny)
@@ -1881,6 +1896,7 @@ Odpowiedz WYŁĄCZNIE czystym JSON (tablica): [{"metal":"nazwa","kierunek":"w g�
             alarm: { n: alarmList.length, krytyczne: krytyczne.length, names: alarmList.slice(0, 3).map((a) => a.n), prog: progi.ostrzezenie },
             notCount: Object.keys(notowania).length,
             onOpen: setView,
+            pusty: !(tx || []).length && !(dispatch || []).length, onNew,
         }),
         React.createElement(SheetV2, { open: !!view, onClose: () => setView(null), title: VIEW_TITLE[view] || "" },
         view === "alarmy" && (React.createElement("div", { style: { marginTop: 14 } },
@@ -2460,7 +2476,7 @@ function KonsolidacjaTransportu({ materials, stock, isOwner = true, cost = {} })
                 React.createElement(NumIn, { value: param[k], onChange: e => upd(k, e.target.value), style: { width: "100%", padding: "10px 12px", borderRadius: 10, border: "1px solid var(--line2)", background: "var(--surface2)", color: "var(--text)", fontSize: 15, fontFamily: "var(--mono)", fontWeight: 700, outline: "none", boxSizing: "border-box" } })))),
             React.createElement("div", { style: { fontSize: 13, color: "var(--faint)", lineHeight: 1.5, marginTop: 4 } }, "Parametry zapisuj\u0105 si\u0119 lokalnie. Ustaw raz pod swoje auto i tras\u0119 do huty.")))));
 }
-function Magazyn({ materials, stock, mm, dispatch, setDispatch, buyers = [], setBuyers, isOwner = true, punkt = "", tx = [] }) {
+function Magazyn({ materials, stock, mm, dispatch, setDispatch, buyers = [], setBuyers, isOwner = true, punkt = "", tx = [], onNew }) {
     const cost = useMemo(() => avgCostMap(tx, materials), [tx, materials]);
     const [wyd, setWyd] = useState(false);
     const [wMat, setWMat] = useState("");
@@ -2497,7 +2513,7 @@ function Magazyn({ materials, stock, mm, dispatch, setDispatch, buyers = [], set
     const today = todayStr();
     return (React.createElement("div", null,
         React.createElement(MagazynView, {
-            isOwner, rows, totMass, totCost, totSell, profit, bezCeny,
+            onNew, isOwner, rows, totMass, totCost, totSell, profit, bezCeny,
             minus: minus.map((m) => ({ n: m.n, st: stock[m.id] })),
             ready,
             recent: recentDisp.slice(0, 4).map((d) => ({ ...d, matName: mm[d.matId] ? mm[d.matId].n : d.matId })),
@@ -3291,7 +3307,8 @@ function RequestsInbox({ requests, setRequests, mm }) {
             React.createElement("h1", { style: { margin: 0, fontFamily: "var(--display)", fontSize: 26, fontWeight: 600, letterSpacing: "-.02em" } }, "Zg\u0142oszenia"),
             React.createElement("div", { style: { color: "var(--muted)", fontSize: 14.5, marginTop: 2 } }, "Wyceny i wiadomo\u015Bci od klient\u00F3w")),
         list.length === 0 && React.createElement(Card, { style: { marginTop: 18 } },
-            React.createElement("div", { style: { textAlign: "center", color: "var(--muted)", fontSize: 15, padding: "16px 8px" } }, "Brak zg\u0142osze\u0144. Gdy klient wy\u015Ble zdj\u0119cie z pro\u015Bb\u0105 o wycen\u0119, pojawi si\u0119 tutaj.")),
+            React.createElement("div", { style: { textAlign: "center", color: "var(--muted)", fontSize: 15, padding: "16px 8px" } }, "Brak zg\u0142osze\u0144. Gdy klient wy\u015Ble zdj\u0119cie z pro\u015Bb\u0105 o wycen\u0119, pojawi si\u0119 tutaj."),
+            typeof window !== "undefined" && window.__cloudInvite && React.createElement("button", { onClick: () => window.__cloudInvite("klient"), style: { ...btnCopper, marginTop: 4 } }, React.createElement(Send, { size: 17 }), " Wy\u015Blij klientom link do cennika")),
         React.createElement("div", { style: { marginTop: 16 } }, list.map((r) => (React.createElement(Card, { key: r.id, style: { marginBottom: 11 } },
             React.createElement("div", { style: { display: "flex", gap: 12 } },
                 r.photo
@@ -3612,7 +3629,7 @@ function NadzorcaAI({ tx, materials }) {
         React.createElement("header", { style: { paddingTop: 26 } },
             React.createElement("h1", { style: { margin: 0, fontFamily: "var(--display)", fontSize: 26, fontWeight: 600, letterSpacing: "-.02em" } }, "Podpowiedzi"),
             React.createElement("div", { style: { fontSize: 14.5, color: "var(--muted)", marginTop: 3 } }, "Pilnuje Twojego skupu \u2014 wy\u0142apuje nieprawid\u0142owo\u015Bci i ryzyka.")),
-        React.createElement("div", { style: { display: "flex", gap: 10, marginTop: 18 } },
+        txx.length > 0 && React.createElement("div", { style: { display: "flex", gap: 10, marginTop: 18 } },
             React.createElement(Card, { pad: 14, style: { flex: 1, textAlign: "center" } },
                 React.createElement("div", { style: { fontFamily: "var(--mono)", fontWeight: 800, fontSize: 24, color: "var(--red)" } }, red.length),
                 React.createElement("div", { style: { fontSize: 13.5, color: "var(--muted)" } }, "pilne")),
@@ -3622,7 +3639,7 @@ function NadzorcaAI({ tx, materials }) {
             React.createElement(Card, { pad: 14, style: { flex: 1, textAlign: "center" } },
                 React.createElement("div", { style: { fontFamily: "var(--mono)", fontWeight: 800, fontSize: 24, color: "var(--green)" } }, txx.length),
                 React.createElement("div", { style: { fontSize: 13.5, color: "var(--muted)" } }, "transakcji"))),
-        React.createElement("button", { onClick: skanAI, disabled: aiBusy, style: { ...btnCopper, marginTop: 16, opacity: aiBusy ? .7 : 1 } }, aiBusy ? React.createElement(React.Fragment, null,
+        txx.length > 0 && React.createElement("button", { onClick: skanAI, disabled: aiBusy, style: { ...btnCopper, marginTop: 16, opacity: aiBusy ? .7 : 1 } }, aiBusy ? React.createElement(React.Fragment, null,
             React.createElement(RefreshCw, { size: 17, className: "spin" }),
             " Analizuj\u0119\u2026") : React.createElement(React.Fragment, null,
             React.createElement(Sparkles, { size: 17 }),
@@ -3635,7 +3652,7 @@ function NadzorcaAI({ tx, materials }) {
         alerts.length === 0 ? (React.createElement(Card, { style: { textAlign: "center", padding: 40, marginTop: 16, color: "var(--muted)" } },
             React.createElement("div", { style: { fontSize: 40, marginBottom: 8 } }, ""),
             React.createElement("div", { style: { fontSize: 15, fontWeight: 700, color: "var(--text)" } }, "Brak sygna\u0142\u00F3w"),
-            React.createElement("div", { style: { fontSize: 14.5, marginTop: 3 } }, "Nie wykryto nieprawid\u0142owo\u015Bci. Za\u0142aduj dane pokazowe, by zobaczy\u0107 dzia\u0142anie."))) : (React.createElement(React.Fragment, null,
+            React.createElement("div", { style: { fontSize: 14.5, marginTop: 3 } }, isLocalMode() ? "Nie wykryto nieprawid\u0142owo\u015Bci. Za\u0142aduj dane pokazowe, by zobaczy\u0107 dzia\u0142anie." : "Nic nie odstaje. Odezwiemy si\u0119, gdy co\u015B b\u0119dzie nie tak z cenami, wag\u0105 albo kas\u0105."))) : (React.createElement(React.Fragment, null,
             red.length > 0 && (React.createElement(React.Fragment, null,
                 React.createElement("div", { style: { ...sectionTitle, marginTop: 22 } }, "Pilne"),
                 red.map(AlertCard))),
@@ -3761,8 +3778,9 @@ function DorAnaliza({ tx, materials, akcent }) {
         React.createElement("div", { style: { width: Math.max(3, frac * 100) + "%", height: "100%", background: color, borderRadius: 99 } })));
     const maxMat = topMat[0] ? topMat[0][1].val : 1;
     const maxSup = topSup[0] ? topSup[0][1] : 1;
+    const maDane = cur > 0 || prv > 0 || stockVal > 0; // 7777: pusta firma — bez kart z samymi zerami
     return (React.createElement("div", { className: "dorMin", style: { paddingBottom: 6 } },
-        React.createElement("div", { style: card },
+        maDane && React.createElement("div", { style: card },
             React.createElement("div", { style: { ...lab, marginBottom: 12 } }, "Wydatki na skup"),
             React.createElement("div", { style: { display: "flex", gap: 12 } },
                 React.createElement("div", { style: { flex: 1 } },
@@ -3778,7 +3796,7 @@ function DorAnaliza({ tx, materials, akcent }) {
                     React.createElement("span", { style: { color: DOR_PAPER, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, n),
                     React.createElement("span", { style: { fontFamily: "var(--mono)", color: DOR_STEEL, flexShrink: 0 } }, z(d.val))),
                 React.createElement(Bar, { frac: d.val / maxMat, color: akcent })))))),
-        React.createElement("div", { style: { display: "flex", gap: 12 } },
+        maDane && React.createElement("div", { style: { display: "flex", gap: 12 } },
             React.createElement("div", { style: { ...card, flex: 1 } },
                 React.createElement("div", { style: lab }, "Warto\u015B\u0107 magazynu"),
                 React.createElement("div", { style: { fontFamily: "var(--mono)", fontWeight: 700, fontSize: 19, color: DOR_PAPER, marginTop: 8 } }, z(stockVal))),
@@ -4978,7 +4996,7 @@ function PCC4Export({ tx, company, month, setMonth }) {
         React.createElement("div", { style: { fontSize: 12.5, color: "var(--faint)", marginTop: 10, lineHeight: 1.5, textAlign: "center" } }, "Dokument pomocniczy \u2014 zweryfikuj z ksi\u0119gowym przed wys\u0142aniem do US.")));
 }
 /* ─────────── Księgowość ─────────── */
-function Ksiegowosc({ tx, materials, stock, company, dispatch }) {
+function Ksiegowosc({ tx, materials, stock, company, dispatch, onNew }) {
     const [month, setMonth] = useState(todayStr().slice(0, 7));
     const [activeTab, setActiveTab] = useState("rozliczenie");
     const [grupa, setGrupa] = useState("finanse");
@@ -5084,7 +5102,8 @@ function Ksiegowosc({ tx, materials, stock, company, dispatch }) {
             React.createElement("div", { style: { color: "var(--muted)", fontSize: 14.5, marginTop: 2 } }, "Zestawienia \u00B7 Podatki \u00B7 Optymalizacja")),
         React.createElement("div", { style: { display: "flex", gap: 6, marginTop: 14 } }, GROUPS.map(([gid, glbl, views]) => (React.createElement("button", { key: gid, onClick: () => { setGrupa(gid); setActiveTab(views[0][0]); }, style: { flex: 1, padding: "9px 8px", borderRadius: 11, fontSize: 14, fontWeight: 800, cursor: "pointer", border: grupa === gid ? "1.5px solid var(--copper)" : "1px solid var(--line2)", background: grupa === gid ? "rgba(16,185,129,.12)" : "var(--surface)", color: grupa === gid ? "var(--copper)" : "var(--muted)" } }, glbl)))),
         React.createElement("div", { style: { display: "flex", gap: 5, marginTop: 8, overflowX: "auto", paddingBottom: 2 } }, (GROUPS.find(g => g[0] === grupa) || GROUPS[0])[2].map(([id, lbl]) => (React.createElement("button", { key: id, onClick: () => setActiveTab(id), style: { flexShrink: 0, padding: "7px 12px", borderRadius: 9, fontSize: 13.5, fontWeight: 700, cursor: "pointer", border: "none", background: activeTab === id ? "var(--copper)" : "var(--surface2)", color: activeTab === id ? "#fff" : "var(--muted)" } }, lbl)))),
-        activeTab === "rozliczenie" && (React.createElement("div", { style: { marginTop: 14 } },
+        activeTab === "rozliczenie" && !(tx || []).length && React.createElement(CardV2, { className: "mt-4" }, React.createElement(EmptyState, { icon: FileText, title: "Papiery wypełnią się same", sub: "PCC, BDO i zestawienia liczą się z przyjęć — nic nie przepisujesz.", action: onNew ? "Nowe przyjęcie" : null, onAction: onNew })),
+        activeTab === "rozliczenie" && (tx || []).length > 0 && (React.createElement("div", { style: { marginTop: 14 } },
             React.createElement("div", { style: { display: "flex", gap: 8, alignItems: "center", marginBottom: 12 } },
                 React.createElement("label", { style: { fontSize: 14, color: "var(--muted)", fontWeight: 600 } }, "Miesi\u0105c:"),
                 React.createElement("input", { type: "month", value: month, onChange: (e) => setMonth(e.target.value), style: { ...inputStyle, flex: 1, fontFamily: "var(--mono)", fontWeight: 700 } })),

@@ -1,7 +1,7 @@
 // SkupOS — pulpit „Dziś”: właściciel (moment pieniądza) i pracownik (szybkie przyjęcie)
 import React, { useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Scale, Wallet, TrendingUp, ChevronRight, Sparkles, AlertTriangle, Plus, Inbox, Clock, CheckCircle2, Circle, Receipt, Pencil, Banknote, FileText, Printer, User, Building2 } from "lucide-react";
+import { Scale, Wallet, TrendingUp, ChevronRight, Sparkles, AlertTriangle, Plus, Inbox, Clock, CheckCircle2, Circle, Receipt, Pencil, Banknote, FileText, Printer, User, Building2, Settings2 } from "lucide-react";
 import { Sheet as SheetV } from "./sheet.jsx";
 import { Card, Label, CountUp, Trend, KpiCard, MetalDot, SectionTitle, EmptyState, Button, Screen, ICON, cn, zl, zlShort, kgShort, pctChange, ago, dayKeysBack, buzz } from "./kit.jsx";
 import { L } from "./lib.js";
@@ -138,7 +138,8 @@ function MetalMixToday({ todayTx }) {
 }
 
 /* ─────────── WŁAŚCICIEL ─────────── */
-export function OwnerHome({ tx, dispatch, materials, mm, buyers, settings, setSettings, setViewDoc, setTab, controls, newReqCount, Sheet }) {
+export function OwnerHome({ tx, dispatch, materials, mm, buyers, settings, setSettings, setViewDoc, setTab, controls, newReqCount, Sheet, openIntake, onbLeft = 0, openOnb }) {
+  const empty = !(tx || []).length;
   const [profitOpen, setProfitOpen] = useState(false);
   const [det, setDet] = useState(null);
   const [cashOpen, setCashOpen] = useState(false);
@@ -184,6 +185,21 @@ export function OwnerHome({ tx, dispatch, materials, mm, buyers, settings, setSe
   const saveCash = () => { const v = parseFloat(String(cashVal).replace(/\s/g, "").replace(",", ".")); if (isNaN(v)) return; setSettings({ ...settings, cashStart: v, cashDay: today }); setCashOpen(false); buzz(8); };
   return (
     <Screen>
+      {onbLeft > 0 && (
+        <Card interactive onClick={openOnb} className="mt-5 flex items-center gap-3.5 py-3.5">
+          <div className="h-10 w-10 rounded-ctl grid place-items-center shrink-0 bg-primary/15 text-primary"><Settings2 {...ICON} /></div>
+          <div className="flex-1 min-w-0"><div className="text-[15px] font-semibold text-fg">Dokończ ustawienia</div><div className="text-[13px] text-muted">{onbLeft === 1 ? "został 1 krok" : `zostały ${onbLeft} kroki`} · dane FPO, cennik, zespół</div></div>
+          <ChevronRight size={18} className="text-muted shrink-0" />
+        </Card>
+      )}
+      {empty ? (
+        <Card className="mt-5 py-8 px-5 flex flex-col items-center text-center gap-3">
+          <div className="h-14 w-14 rounded-card bg-primary/15 text-primary grid place-items-center"><Scale {...ICON} size={26} /></div>
+          <div className="text-[20px] font-semibold text-fg leading-tight">Zacznij od pierwszego przyjęcia</div>
+          <div className="text-[14px] text-muted max-w-xs leading-snug">Licznik zarobku ruszy od razu po zapisie.</div>
+          <Button size="lg" className="mt-1 w-full max-w-xs" onClick={openIntake}><Plus size={20} /> Nowe przyjęcie</Button>
+        </Card>
+      ) : <>
       {/* HERO: dzisiejszy zysk */}
       <motion.div whileTap={{ scale: 0.99 }} onClick={() => setProfitOpen(true)} className="relative mt-5 cursor-pointer" role="button" aria-label="Zarobisz na dzisiejszym skupie — szczegóły per odbiorca">
         <div className="absolute inset-x-0 -top-8 h-48 rounded-full bg-gold/10 blur-3xl pointer-events-none" />
@@ -257,6 +273,7 @@ export function OwnerHome({ tx, dispatch, materials, mm, buyers, settings, setSe
       <SectionTitle action={<button onClick={() => setTab("tx")} className="text-sm text-primary font-medium flex items-center gap-1 border-0 bg-transparent cursor-pointer">Wszystkie <ChevronRight size={16} /></button>}>Ostatnie przyjęcia</SectionTitle>
       {todayTx.length === 0 ? <Card><EmptyState icon={Scale} title="Plac czeka na pierwsze przyjęcie" sub="Każde przyjęcie pojawi się tu od razu, z zyskiem." /></Card> :
         todayTx.slice(0, 5).map((t, i) => <TxCard key={t.id} t={t} profit={txProfit(t, buyers, mm)} delay={i * 0.04} highlight={i === 0 && isFresh(t)} onClick={() => setDet(t)} />)}
+      </>}
       <TxDetail t={det} onClose={() => setDet(null)} isOwner buyers={buyers} mm={mm} setViewDoc={setViewDoc} />
       {/* zysk per odbiorca */}
       <Sheet open={profitOpen} onClose={() => setProfitOpen(false)} title="Zarobisz dziś — per odbiorca">
@@ -315,18 +332,28 @@ export function WorkerHome({ tx, setViewDoc, openIntake, zadania, setZadania, cu
   const todayTx = tx.filter((t) => L.fmtDateKey(t.ts) === today).sort((a, b) => b.ts - a.ts);
   const moje = (zadania || []).filter((z) => z.status !== "done" && (!z.assignee || z.assignee === (currentUser && currentUser.id))).sort((a, b) => (a.due || "9").localeCompare(b.due || "9")).slice(0, 5);
   const done = (id) => { buzz(10); setZadania && setZadania((zadania || []).map((z) => (z.id === id ? { ...z, status: "done", doneAt: Date.now() } : z))); };
+  // 7777: powitanie, dopóki ta osoba nie zapisała na tym telefonie pierwszego przyjęcia (znacznik ustawia commitIntake)
+  const uidKey = "sk_pierwsze_" + ((currentUser && currentUser.id) || "x");
+  const nowy = useMemo(() => { try { return !!canIntake && !localStorage.getItem(uidKey); } catch (e) { return false; } }, [uidKey, canIntake, tx.length]);
+  const imie = String((currentUser && currentUser.name) || "").split(" ")[0];
   return (
     <Screen>
+      {nowy && (
+        <div className="mt-5">
+          <div className="text-[22px] font-semibold tracking-tight text-fg leading-tight">Witaj w zespole{imie ? `, ${imie}` : ""}</div>
+          <div className="text-[15px] text-muted mt-1 leading-snug">Twoje pierwsze przyjęcie zajmie minutę. Numer FPO i wydruk zrobią się same.</div>
+        </div>
+      )}
       {canIntake && (
         <motion.button whileTap={{ scale: 0.98 }} onClick={() => { buzz(8); openIntake(); }} aria-label="Rozpocznij przyjęcie" className="mt-5 w-full rounded-[22px] bg-primary text-onprimary p-6 sm:p-8 flex items-center gap-5 shadow-glowGreen text-left border-0 cursor-pointer">
           <div className="h-16 w-16 rounded-card grid place-items-center shrink-0" style={{ background: "rgba(4,20,13,.14)" }}><Plus size={34} strokeWidth={2.2} /></div>
-          <div><div className="text-[24px] sm:text-[28px] font-semibold tracking-tight leading-tight">Nowe przyjęcie</div><div className="text-[14px] opacity-75 mt-0.5">Klient → metal → waga → gotowe</div></div>
+          <div><div className="text-[24px] sm:text-[28px] font-semibold tracking-tight leading-tight">Nowe przyjęcie</div><div className="text-[14px] opacity-75 mt-0.5">{nowy ? "Twoje pierwsze — zacznij tutaj" : "Klient → metal → waga → gotowe"}</div></div>
         </motion.button>
       )}
-      <div className="mt-3 grid grid-cols-2 gap-3">
+      {!(nowy && !todayTx.length) && <div className="mt-3 grid grid-cols-2 gap-3">
         <Card><Label>Przyjęcia dziś</Label><div className="text-kpi tnum mt-1 text-fg"><CountUp value={todayTx.length} format={(v) => Math.round(v)} /></div></Card>
         <Card><Label>Zważone dziś</Label><div className="text-kpi tnum mt-1 text-fg"><CountUp value={todayTx.reduce((a, t) => a + L.txMass(t), 0)} format={kgShort} /></div></Card>
-      </div>
+      </div>}
       <SectionTitle action={<button onClick={() => setTab("zadania")} className="text-sm text-primary font-medium flex items-center gap-1 border-0 bg-transparent cursor-pointer">Wszystkie <ChevronRight size={16} /></button>}>Zadania na dziś</SectionTitle>
       {moje.length === 0 ? <Card><EmptyState icon={CheckCircle2} title="Wszystko zrobione" sub="Nowe zadania od szefa pojawią się tutaj." /></Card> :
         moje.map((z) => (
@@ -335,8 +362,8 @@ export function WorkerHome({ tx, setViewDoc, openIntake, zadania, setZadania, cu
             <div className="flex-1 min-w-0"><div className="text-[15px] text-fg leading-snug">{z.title}</div>{z.due && <div className="text-[12px] text-muted mt-0.5">do {L.dataPL(z.due)}</div>}</div>
           </Card>
         ))}
-      <SectionTitle>Ostatnie przyjęcia</SectionTitle>
-      {todayTx.length === 0 ? <Card><EmptyState icon={Scale} title="Jeszcze nikt nie przyjechał" action={canIntake ? "Dodaj pierwsze przyjęcie" : null} onAction={openIntake} /></Card> :
+      {!(nowy && !todayTx.length) && <SectionTitle>Ostatnie przyjęcia</SectionTitle>}
+      {todayTx.length === 0 ? (nowy ? null : <Card><EmptyState icon={Scale} title="Jeszcze nikt nie przyjechał" sub={canIntake ? "Przyjęcia z dzisiaj pojawią się tutaj." : null} /></Card>) :
         todayTx.slice(0, 6).map((t, i) => <TxCard key={t.id} t={t} delay={i * 0.04} highlight={i === 0 && isFresh(t)} onClick={() => setDet(t)} />)}
       <TxDetail t={det} onClose={() => setDet(null)} isOwner={false} setViewDoc={setViewDoc} />
     </Screen>

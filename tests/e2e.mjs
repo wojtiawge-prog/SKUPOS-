@@ -11,6 +11,26 @@ let failed = 0, passed = 0;
 const ok = (name, cond, info = "") => { if (cond) { passed++; console.log("  ✓", name); } else { failed++; console.log("  ✗", name, info); } };
 
 const browser = await chromium.launch(process.env.PW_CHROME ? { executablePath: process.env.PW_CHROME } : {});
+// Chrome przy stronach file:// zapisuje localStorage asynchronicznie — zapis tuż przed reload/goto potrafi zginąć (migające testy).
+// Każda strona: przed przeładowaniem / ponownym wejściem 0,5 s na zapis + strażnik, który wykrywa zgubioną pamięć.
+let przywrocono = 0;
+{ const _nc = browser.newContext.bind(browser);
+  browser.newContext = async (o) => { const c = await _nc(o); const _np = c.newPage.bind(c);
+    c.newPage = async () => { const p = await _np(); const r = p.reload.bind(p), g = p.goto.bind(p);
+      // Gdy Chrome zgubi pamięć (strażnik __e2e zniknął), przywróć stan sprzed przeładowania i wczytaj jeszcze raz — tak działa przeglądarka na https.
+      const safe = async (go) => {
+        const snap = await p.evaluate(() => { localStorage.setItem("__e2e", String(Date.now())); return Object.fromEntries(Object.keys(localStorage).map((k) => [k, localStorage.getItem(k)])); }).catch(() => null);
+        await p.waitForTimeout(500); let res = await go();
+        if (snap && !(await p.evaluate(() => !!localStorage.getItem("__e2e")).catch(() => true))) {
+          przywrocono++; await p.evaluate((d) => { localStorage.clear(); for (const [k, v] of Object.entries(d)) localStorage.setItem(k, v); }, snap);
+          await p.waitForTimeout(500); res = await go();
+        }
+        return res;
+      };
+      p.reload = (x) => safe(() => r(x));
+      p.goto = (u, x) => (p.url() === "about:blank" ? g(u, x) : safe(() => g(u, x)));
+      return p; };
+    return c; }; }
 async function fresh(role, opt = {}) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: true, ...opt });
   const p = await ctx.newPage();
@@ -139,6 +159,8 @@ console.log("SkupOS e2e");
   // przełączenie na tryb chmury (bez prawdziwej bazy: ta sama aplikacja, APP_MODE = właściciel w chmurze)
   await p.evaluate(() => { window.APP_MODE = "owner"; });
   await p.locator("nav button", { hasText: "Ceny" }).click(); await p.waitForTimeout(300);
+  ok("chmura, pusta firma: pokazuje się kreator pierwszego uruchomienia", await p.getByRole("dialog", { name: "Pierwsze uruchomienie" }).isVisible());
+  await p.getByRole("button", { name: "Zrobię później" }).click(); await p.waitForTimeout(300);
   await p.locator("nav button", { hasText: "Dziś" }).click(); await p.waitForTimeout(500);
   ok("chmura: brak karty 'Pokaż apkę w akcji'", !(await p.getByText("Pokaż apkę w akcji").count()));
   ok("chmura: brak przycisku 'Załaduj dane pokazowe'", !(await p.getByText("Załaduj dane pokazowe").count()));
@@ -239,6 +261,7 @@ console.log("SkupOS e2e");
   await p.route(/fonts\.g|supabase\.co|anthropic/, (r) => r.abort());
   await p.addInitScript(() => { // atrapa chmury: API punktów + rezerwacja numeru (tryb sterowany przez window.__numMode)
     window.__calls = []; window.__numMode = "ok"; let n = 0;
+    if (!localStorage.getItem("sk_set_v2")) localStorage.setItem("sk_set_v2", JSON.stringify({ onb: { done: 1 } })); // ten blok testuje numerację, nie kreator 7777 (blok 11)
     window.__cloudPunkty = { add: async () => ({}), update: async (id, patch) => { window.__calls.push(["update", id, patch]); }, assign: async () => {}, setNumeracja: async (v) => { window.__calls.push(["numeracja", v]); localStorage.setItem("sk_num_punkt", v ? "1" : "0"); } };
     window.__cloudNumer = { rezerwuj: async (rodzaj, punkt) => { window.__calls.push(["rezerwuj", rodzaj, punkt]); if (window.__numMode === "offline") return { offline: true }; if (window.__numMode === "stara") return { stara: true }; n++; return { nr: `${rodzaj}/KOS/2026/12/${String(n).padStart(4, "0")}` }; } };
   });
@@ -248,6 +271,7 @@ console.log("SkupOS e2e");
   await p.reload(); await p.waitForTimeout(1300);
   await p.locator("nav button", { hasText: "Szef" }).click(); await p.waitForTimeout(400);
   await p.locator(".sk-kat-item").filter({ hasText: "Punkty skupu" }).first().click(); await p.waitForTimeout(600);
+  await p.getByRole("radio", { name: /Wspólna dla całej firmy/ }).waitFor({ timeout: 8000 }).catch(() => {});
   ok("Punkty: wybór numeracji „Wspólna” / „Osobna w każdym punkcie” (z przykładem numeru)", await p.getByRole("radio", { name: /Wspólna dla całej firmy/ }).isVisible() && await p.getByRole("radio", { name: /Osobna w każdym punkcie.*FPO\/KOS\// }).isVisible());
   ok("Punkty: domyślnie zaznaczona wspólna", (await p.getByRole("radio", { name: /Wspólna/ }).getAttribute("aria-checked")) === "true");
   await p.getByRole("radio", { name: /Osobna w każdym punkcie/ }).click(); await p.waitForTimeout(400);
@@ -339,6 +363,110 @@ console.log("SkupOS e2e");
   ok("Punkty: brak błędów JS", errs.length === 0, errs.join(" | "));
   await ctx.close();
 }
+{ // 11. Pierwsze uruchomienie w chmurze (7777): świeża firma → kreator 3 kroki → pierwsze przyjęcie; puste ekrany bez zer; powitanie pracownika
+  const cloudCtx = async (seed) => {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
+    const p = await ctx.newPage(); const errs = []; p.on("pageerror", (e) => errs.push(e.message));
+    await p.route(/fonts\.g|supabase\.co|anthropic/, (r) => r.abort());
+    await p.addInitScript((seed) => { // atrapa chmury: aplikacja jak po zalogowaniu (APP_MODE ≠ local), baza = funkcje window.__cloud*
+      Object.defineProperty(window, "APP_MODE", { get: () => "owner", set() {}, configurable: true }); window.__atrapaChmury = true;
+      window.__zapr = []; window.__cloudZapros = async (rola) => { window.__zapr.push(rola); return "K7P2QX"; };
+      let n = 0; window.__cloudNumer = { rezerwuj: async (rodzaj) => { n++; return { nr: `${rodzaj}/2026/12/${String(n).padStart(4, "0")}` }; } };
+      if (!sessionStorage.getItem("__s")) { localStorage.clear(); sessionStorage.setItem("__s", "1"); for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v); }
+    }, seed);
+    await p.goto(URL); await p.waitForTimeout(1500);
+    return { ctx, p, errs };
+  };
+  const owner = { sk_co_v2: JSON.stringify({ name: "Skup Nowak", nip: "", bdo: "", addr: "" }), sk_users_v2: JSON.stringify([{ id: "u_o", login: "o", pass: "", name: "Wojtek", role: "owner" }]), sk_session_v2: JSON.stringify("u_o") };
+  const kreator = (p) => p.getByRole("dialog", { name: "Pierwsze uruchomienie" });
+  { const { ctx, p, errs } = await cloudCtx(owner);
+    ok("Chmura, nowa firma: kreator otwiera się sam (krok 1 z 3)", await kreator(p).isVisible() && await p.getByText("Krok 1 z 3").isVisible());
+    await p.getByLabel("NIP").fill("1234567890"); await p.getByLabel("Adres skupu").fill("ul. Przemysłowa 4, 83-400 Kościerzyna");
+    await p.getByRole("button", { name: "Dalej" }).click(); await p.waitForTimeout(300);
+    ok("Kreator: zły NIP (suma kontrolna) zatrzymuje z komunikatem", await p.getByRole("alert").isVisible() && await p.getByText("Krok 1 z 3").isVisible());
+    await p.getByLabel("NIP").fill("526-025-09-95"); await p.getByLabel("Numer BDO (zalecany)").fill("000 123 456");
+    await p.getByRole("button", { name: "Dalej" }).click(); await p.waitForTimeout(400);
+    const co = await p.evaluate(() => JSON.parse(localStorage.getItem("sk_co_v2")));
+    ok("Kreator krok 1: dane FPO zapisane (NIP i BDO bez kresek/spacji)", co.nip === "5260250995" && co.bdo === "000123456" && co.addr.includes("Kościerzyna"), JSON.stringify(co));
+    ok("Kreator krok 2: cennik z grupami metali", await p.getByText("Krok 2 z 3").isVisible() && await kreator(p).getByText("Żelazo i stal").isVisible());
+    await p.getByLabel("Złom stalowy wsadowy — płacisz zł/kg").fill("1,25"); await p.getByLabel("Złom stalowy wsadowy — huta zł/kg").fill("1,52");
+    await p.getByRole("button", { name: "Zatwierdź cennik" }).click(); await p.waitForTimeout(400);
+    const mats = await p.evaluate(() => JSON.parse(localStorage.getItem("sk_mat_v2")));
+    const fe1 = mats.find((m) => m.id === "m_fe1");
+    ok("Kreator krok 2: wpisane ceny zapisane (przecinek → liczba)", fe1.buy === 1.25 && fe1.sell === 1.52, JSON.stringify(fe1));
+    ok("Kreator krok 2: przykładowe ceny huty NIE przechodzą do prawdziwej firmy", mats.filter((m) => m.id !== "m_fe1").every((m) => !m.sell), mats.filter((m) => m.sell).map((m) => m.n).join(", "));
+    await p.getByRole("radio", { name: /Kierownik/ }).click(); await p.getByRole("button", { name: "Wygeneruj kod" }).click(); await p.waitForTimeout(300);
+    ok("Kreator krok 3: kod zaproszenia z bazy dla wybranej roli", await p.getByLabel("Kod zaproszenia").innerText() === "K7P2QX" && (await p.evaluate(() => window.__zapr))[0] === "operator");
+    await p.getByRole("button", { name: /Gotowe — pierwsze przyjęcie/ }).click(); await p.waitForTimeout(600);
+    ok("Kreator: „Gotowe” zamyka kreator i otwiera przyjęcie", !(await kreator(p).count()) && await p.getByRole("button", { name: /^Nowy klient/ }).isVisible());
+    await p.getByRole("button", { name: /^Nowy klient/ }).click(); await p.waitForTimeout(300);
+    await p.getByPlaceholder("Imię").fill("Jan"); await p.getByPlaceholder("Nazwisko").fill("Kowalski"); await p.getByPlaceholder("Adres zamieszkania (wymagany)").fill("ul. Polna 1, 00-001 Wieś");
+    await p.getByRole("button", { name: /Dalej: towar/ }).click(); await p.waitForTimeout(300);
+    await p.locator("button").filter({ hasText: /zł\/kg$/ }).first().click(); await p.waitForTimeout(300);
+    await p.locator("input[aria-label='Masa w kg']").fill("100"); await p.getByRole("button", { name: "Dalej", exact: true }).click(); await p.waitForTimeout(300);
+    await p.getByRole("button", { name: "Własne gospodarstwo domowe" }).click(); await p.getByRole("button", { name: "Rury i rynny" }).click();
+    await p.evaluate(() => [...document.querySelectorAll("input[type=checkbox]")].forEach((x) => { if (!x.checked) x.click(); }));
+    await p.locator("button").filter({ hasText: /Zapisz przyjęcie/ }).last().click(); await p.waitForTimeout(1600);
+    const t = await p.evaluate(() => JSON.parse(localStorage.getItem("sk_tx_v2") || "[]"));
+    ok("Pierwsze przyjęcie w nowej firmie: zapisane z numerem z bazy i ceną z kreatora", t.length === 1 && t[0].no === "FPO/2026/12/0001" && t[0].pos[0].price === 1.25, JSON.stringify(t[0] && { no: t[0].no, p: t[0].pos[0].price }));
+    await p.keyboard.press("Escape"); await p.reload(); await p.waitForTimeout(1400);
+    ok("Po ukończeniu: kreator nie wraca, brak „Dokończ ustawienia”", !(await kreator(p).count()) && !(await p.getByText("Dokończ ustawienia").count()));
+    ok("Kreator: brak błędów JS", errs.length === 0, errs.join(" | "));
+    await ctx.close(); }
+  { const { ctx, p, errs } = await cloudCtx(owner);
+    await p.getByRole("button", { name: "Zrobię później" }).click(); await p.waitForTimeout(400);
+    ok("„Później”: pulpit pokazuje „Dokończ ustawienia · zostały 3 kroki” zamiast zer", await p.getByText("Dokończ ustawienia").isVisible() && await p.getByText(/zostały 3 kroki/).isVisible() && !(await p.getByText("Zarobisz na dzisiejszym skupie").count()));
+    await p.locator("nav button", { hasText: "Ceny" }).click(); await p.waitForTimeout(400);
+    ok("„Później”: cennik oznaczony „Ceny przykładowe”", await p.getByText("Ceny przykładowe.").isVisible());
+    // puste ekrany: żadnego „0 zł” / „0 kg” na żadnym ekranie świeżej firmy
+    const zera = (txt) => (txt.match(/(^|[\s(])0(,0+)? ?(zł|kg|t)(?=$|[\s.,·)])/gm) || []).length;
+    ok("Puste ekrany: detektor zer działa (kontrola)", zera("Tonaż dziś\n0 kg\nGotówka 0,00 zł · (0 t)") === 3 && zera("10 zł · 20 kg · 0,5 t · nr 0") === 0);
+    const zle = [];
+    const check = async (name) => { await p.waitForTimeout(450); const txt = await p.evaluate(() => document.querySelector(".sk-main") ? document.querySelector(".sk-main").innerText : document.body.innerText); const z = zera(txt); if (z) zle.push(`${name}: ${z}`); };
+    for (const n of ["Dziś", "Ceny", "Magazyn"]) { await p.locator("nav button", { hasText: n }).first().click(); await check(n); }
+    await p.locator("nav button", { hasText: "Szef" }).click(); await p.waitForTimeout(300);
+    const items = (await p.locator(".sk-kat-item").allInnerTexts()).map((x) => x.split("\n")[0].trim());
+    for (const it of items) { await p.keyboard.press("Escape"); await p.locator("nav button", { hasText: "Szef" }).click(); await p.waitForTimeout(250); await p.locator(".sk-kat-item").filter({ hasText: it }).first().click().catch(() => {}); await check(it); }
+    ok(`Puste ekrany: zero „0 zł / 0 kg” na ${items.length + 3} ekranach świeżej firmy`, zle.length === 0 && items.length > 5, zle.join(" · "));
+    await p.locator("nav button", { hasText: "Szef" }).click(); await p.waitForTimeout(250); await p.locator(".sk-kat-item").filter({ hasText: "Przyjęcia" }).first().click(); await p.waitForTimeout(400);
+    ok("Puste Przyjęcia: „Jeszcze żadnego przyjęcia” + 1 przycisk (nie „Nic nie pasuje”)", await p.getByText("Jeszcze żadnego przyjęcia").isVisible() && !(await p.getByText("Nic nie pasuje").count()) && await p.locator(".sk-main").getByRole("button", { name: "Nowe przyjęcie" }).isVisible());
+    await p.reload(); await p.waitForTimeout(1400);
+    ok("„Później”: przy kolejnym uruchomieniu kreator wraca (firma wciąż bez przyjęć)", await kreator(p).isVisible());
+    ok("Puste ekrany: brak błędów JS", errs.length === 0, errs.join(" | "));
+    await ctx.close(); }
+  { // firma sprzed 7777 (ma przyjęcia, nigdy nie widziała kreatora) — zero nagabywania; podgląd — zero kreatora
+    const seed = { ...owner, sk_tx_v2: JSON.stringify([{ id: "x1", no: "FPO/2026/12/0008", kind: "FPO", ts: Date.now() - 864e5, pos: [{ matId: "m_fe1", g: "FE", w: 50, price: 1.2 }], payment: "gotowka" }]) };
+    const { ctx, p } = await cloudCtx(seed);
+    ok("Istniejąca firma z przyjęciami: brak kreatora i brak „Dokończ ustawienia”", !(await kreator(p).count()) && !(await p.getByText("Dokończ ustawienia").count()));
+    await p.locator("nav button", { hasText: "Ceny" }).click(); await p.waitForTimeout(300);
+    ok("Istniejąca firma: cennik bez paska „Ceny przykładowe”", !(await p.getByText("Ceny przykładowe.").count()));
+    await ctx.close(); }
+  { const { ctx, p } = await fresh();
+    await p.evaluate(() => { localStorage.setItem("sk_tx_v2", "[]"); }); await p.reload(); await p.waitForTimeout(1300);
+    ok("Podgląd (local): kreator się nie pokazuje", !(await kreator(p).count()));
+    await ctx.close(); }
+  { // pracownik nowej firmy: powitanie do pierwszego przyjęcia
+    const seed = { ...owner, sk_set_v2: JSON.stringify({ onb: { done: 1 } }), sk_users_v2: JSON.stringify([{ id: "u_o", login: "o", pass: "", name: "Wojtek", role: "owner" }, { id: "u_k", login: "k", pass: "", name: "Kasia Nowak", role: "pracownik" }]), sk_session_v2: JSON.stringify("u_k") };
+    const { ctx, p, errs } = await cloudCtx(seed);
+    ok("Pracownik: powitanie „Witaj w zespole, Kasia” + „Twoje pierwsze”", await p.getByText("Witaj w zespole, Kasia").isVisible() && await p.getByText("Twoje pierwsze — zacznij tutaj").isVisible());
+    ok("Pracownik: bez kreatora właściciela i bez zerowych liczników", !(await kreator(p).count()) && !(await p.getByText("Przyjęcia dziś").count()));
+    // prawdziwe pierwsze przyjęcie pracownika (bez przeładowania strony)
+    await p.getByRole("button", { name: "Rozpocznij przyjęcie" }).click(); await p.waitForTimeout(500);
+    await p.getByRole("button", { name: /^Nowy klient/ }).click(); await p.waitForTimeout(300);
+    await p.getByPlaceholder("Imię").fill("Jan"); await p.getByPlaceholder("Nazwisko").fill("Kowalski"); await p.getByPlaceholder("Adres zamieszkania (wymagany)").fill("ul. Polna 1, 00-001 Wieś");
+    await p.getByRole("button", { name: /Dalej: towar/ }).click(); await p.waitForTimeout(300);
+    await p.locator("button").filter({ hasText: /zł\/kg$/ }).first().click(); await p.waitForTimeout(300);
+    await p.locator("input[aria-label='Masa w kg']").fill("40"); await p.getByRole("button", { name: "Dalej", exact: true }).click(); await p.waitForTimeout(300);
+    await p.getByRole("button", { name: "Własne gospodarstwo domowe" }).click(); await p.getByRole("button", { name: "Rury i rynny" }).click();
+    await p.evaluate(() => [...document.querySelectorAll("input[type=checkbox]")].forEach((x) => { if (!x.checked) x.click(); }));
+    await p.locator("button").filter({ hasText: /Zapisz przyjęcie/ }).last().click(); await p.waitForTimeout(1600);
+    await p.keyboard.press("Escape"); await p.waitForTimeout(300);
+    const nT = await p.evaluate(() => JSON.parse(localStorage.getItem("sk_tx_v2") || "[]").length);
+    ok("Pracownik: po pierwszym przyjęciu powitanie znika od razu, wraca zwykły pulpit", nT === 1 && !(await p.getByText("Witaj w zespole").count()) && await p.getByText("Przyjęcia dziś").isVisible(), String(nT));
+    ok("Pracownik: brak błędów JS", errs.length === 0, errs.join(" | "));
+    await ctx.close(); }
+}
+if (przywrocono) console.log(`  (Chrome file:// zgubił pamięć przy przeładowaniu ${przywrocono}× — przywrócona przez test, nie przez aplikację)`);
 await browser.close();
 console.log(`\n${passed} OK, ${failed} błędów`);
 process.exit(failed ? 1 : 0);

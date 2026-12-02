@@ -33,13 +33,20 @@ function ReadyKpi({ ready, onClick }) {
   );
 }
 
-export function MagazynView({ isOwner, rows, totMass, totCost, totSell, profit, bezCeny, minus, ready, recent, wydaneDzis, onWydaj, onDelDisp, buyersCount, onBuyers, konsolidacja, dispatchFor }) {
+export function MagazynView({ isOwner, rows, totMass, totCost, totSell, profit, bezCeny, minus, ready, recent, wydaneDzis, onWydaj, onDelDisp, buyersCount, onBuyers, konsolidacja, dispatchFor, onNew }) {
   const [all, setAll] = useState(false);
   const [mat, setMat] = useState(null); // otwarty arkusz metalu
   const [kiedy, setKiedy] = useState(false); // arkusz „Kiedy wywozić”
   const maxCost = rows.length ? Math.max(...rows.map((m) => m.st * m.buy)) : 1;
   const shown = all ? rows : rows.slice(0, LIST_TOP);
   const sel = mat && rows.find((m) => m.id === mat);
+  // 7777: pusta firma — bez hero „0 kg” i zer: 1 zdanie + 1 przycisk
+  if (!rows.length && !minus.length && !(recent || []).length) return (
+    <div className="px-4 pb-6">
+      <header className="pt-6"><h1 className="m-0 text-[26px] font-semibold tracking-tight text-fg">Magazyn</h1></header>
+      <Card className="mt-5"><EmptyState icon={Truck} title="Plac jest pusty" sub="Stany policzą się same z przyjęć — bez ręcznego wpisywania." action={onNew ? "Nowe przyjęcie" : null} onAction={onNew} /></Card>
+    </div>
+  );
 
   return (
     <div className="px-4 pb-6">
