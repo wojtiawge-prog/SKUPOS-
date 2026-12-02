@@ -90,7 +90,7 @@ Właściciel zatwierdził pełny brief redesignu:
 
 ## 7. Otwarte sprawy przed 22.12
 - 30.11 baza SKUPOS-prod wyczyszczona do zera na prośbę właściciela (przyjęcia, wydania, klienci, dziennik, ustawienia operacyjne). Zostały: firma, konta (w tym 6 testowych), cennik z cenami, uprawnienia ról. Kopia w schemacie `backup_20261130` — usunąć po 7.12.2026.
-- 2.12: w SKUPOS-prod są 2 prawdziwe przyjęcia z numerami nadanymi jeszcze przez stary błąd aplikacji (FPO/2026/12/0008 i 0009 — numery 0001–0007 nigdy nie istniały). Przed pilotażem: zostawić (ciągłość od 0010) albo anulować jako testowe — decyzja właściciela.
+- 2.12: firma testowa właściciela w SKUPOS-prod ma przyjęcia FPO/2026/12/0008–0011 (0008 i 0009 z numerami ze starego błędu aplikacji, 0001–0007 nigdy nie istniały). **Decyzja właściciela 2.12: zostawić** — to firma testowa; firmy z pilotażu mają własną numerację od 0001.
 - 2.12: **0008 (`uprawnienia_punkty_truncate`) zastosowana na SKUPOS-prod 2.12.2026** (zgoda właściciela; sprawdzone w cofniętej transakcji: właściciel dodaje punkt, TRUNCATE odrzucony). Naprawia „permission denied for table punkty” (zalogowani nie mieli SELECT/INSERT/UPDATE na `punkty`) i zabiera TRUNCATE rolom `anon`/`authenticated` na wszystkich tabelach (TRUNCATE omija RLS i zakaz kasowania przyjęć). Bez DROP i bez kasowania danych.
 - Stan kasy jest jeden na firmę — przy kilku punktach „Gotówka w kasie” w widoku punktu jest błędna (opis i poprawka: ROADMAP.md § Stan, 6666). Do czatu „błędy i funkcje”.
 - Repo prywatne + Cloudflare Pages + domena; tryb chmury jako domyślny (`wdrażamy`).
