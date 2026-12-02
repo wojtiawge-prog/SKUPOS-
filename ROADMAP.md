@@ -61,6 +61,24 @@ Obliczeń pieniędzy (CLAUDE.md § Pieniądze) NIE zmieniamy — tylko etykiety,
 Kolejność i terminy: 1111 (1.12, noc) → 2222 → 3333 → 4444 (do 10.12, S8) → 5555 → 6666 (do 14.12) → 7777 → 8888 (do 18.12) → 9999 (19–20.12).
 Po pilotażu (komendy nadamy później): Doradca, Wywozy, Konkurencja, Zadania na `ui/`.
 
+## Etapy 101–909 + 717/727 (pakiet 3.12.2026)
+
+Pełny opis: `docs/AGENT_PAKIET_2026-12-03.md`. Jedna komenda = cały etap. Bez 101 i 303 pilotaż nie startuje. Kolejność przy braku czasu: 101 → 303 → 202 → 404.
+
+| Komenda | Etap | Zakres | Gotowe, gdy | Stan |
+|---|---|---|---|---|
+| 101 | Przyjęcie szczelne + „Plac” | karta wizyty (+ Auto, numer 1–99, kolor), siatka aut, ważenie brutto/tara/kolor do karty, biblioteka tar, zdjęcia, tara historyczna, limit ponad cennik 3%, cofnij 30 s, kolejka kasy, jedno FPO na wizytę, statusy otwarta → do wypłaty → wypłacona; drobne z § 3 | e2e wizyta Stal+Kolor → jedno FPO → wypłacona; druga wypłata odrzucona; zapis bez karty niemożliwy; brak zdjęcia przy „zawsze” odrzucony; pracownik nie zmieni wagi; alert tary; limit wymaga powodu; audyt netto; leak/format bez nowych wyjątków | [ ] |
+| 303 | Kasa per punkt, zamknięcie dnia | `punkt_id` w kasie, otwarcie dnia, KP/KW, wypłaty z kart schodzą same, zamknięcie z nominałami, alert nadmiaru gotówki, alert dnia przed szczytem, raport 20:00 | suma kas punktów = kasa firmy; różnica → alert; pracownik widzi tylko swoją kasę | [ ] |
+| 202 | Odciągi i jakość | potrącenie kg/% z powodem i zdjęciem, odciąg na FPO, wzorce gatunków, „ten klient zwykle przywozi”, statystyka odciągów (właściciel) | FPO z odciągiem zgodne; audyt z odciągami | [ ] |
+| 404 | Prawo i bezpieczeństwo placu | towary podejrzane (pytanie + zdjęcie + opcjonalna blokada), limity osoby fizycznej, legalizacja wag + test wzorcem, teczka kontroli | towar z listy wymaga pytania i zdjęcia; alert legalizacji | [ ] |
+| 505 | Licznik oszczędności (pilotaż) | karta „SkupOS w tym miesiącu” z danych + PDF po 14 dniach | każda liczba z danych z rozwinięciem „skąd” | [ ] |
+| 606 | Pulpit właściciela 2.0 (pilotaż) | „Wymaga Twojej uwagi” (maks. 3), „Kto ile płaci”, mini Plac → wywóz, widok zmiany kierownika, prognoza szczytu | 1 złota, ≤ 3 KPI, ≤ 1,5 ekranu na 390 px | [ ] |
+| 717 | Panel klienta, który działa (pilotaż) | powiązanie konta klienta z kartą, `moje_przyjecia()`, token kwitu 30 dni, logowanie SMS, ceny dziś, kwity, alert cenowy, wycena ze zdjęcia (człowiek), Szef → Portal | e2e token → kwit → logowanie → powiązanie → FPO; leak/format dla `client` | [ ] |
+| 707 | Pulpity ról (po pilotażu) | kontroler (nadużycia), księgowa (terminy, braki), marketing, kierowca, pracownik (ceny dnia) | leak test każdej karty | [ ] |
+| 727 | Panel klienta: firmy i lojalność | archiwum + zestawienie, zamówienie odbioru, kolejka na żywo, program stałego klienta, polecenia, akcje | odbiór widoczny u kierowcy; zestawienie = suma kwitów | [ ] |
+| 808 | Waga i kamery | Web Serial, mostek wagi + kamery IP, tryb ręczny | (po zdjęciach tabliczek od pilotów) | [ ] |
+| 909 | Automatyzacje | auto-cennik, push/SMS za zgodą, auto-wywóz, paczka miesiąca, cennik na FB/WhatsApp | każda z wyłącznikiem i dziennikiem | [ ] |
+
 ## Znane problemy (kolejka)
 - Portal klienta: pojedyncze stare kolory po zmianie wyglądu (ekrany AI i wydruk — naprawione w 111)
 - Model AI wpisany na sztywno w aplikacji (`claude-sonnet-4-6`) — po wdrożeniu `agent-ai` model wybiera serwer

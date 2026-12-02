@@ -67,7 +67,7 @@ Szczegółowy plan etapów i komendy: `ROADMAP.md`. Ten plik: kontekst, zasady, 
 - Prezes nie przedstawia się „Jestem Twoim Prezesem” — zamiast tego lekka szpilka w ego właściciela.
 
 ## 5. Komendy właściciela
-`1` sprawozdanie · `111`–`999` etapy (opis w `ROADMAP.md`) · `1111`–`9999` etapy pilotażu 22.12 (ROADMAP.md § Pilotaż; jedna komenda = cały etap w jednej sesji) · `wdrażamy` podgląd → produkcja · `stop` zakończ krok, zapisz stan, czekaj.
+`1` sprawozdanie · `111`–`999` etapy (opis w `ROADMAP.md`) · `1111`–`9999` etapy pilotażu 22.12 (ROADMAP.md § Pilotaż; jedna komenda = cały etap w jednej sesji) · `101`–`909` (+ `717`, `727`) etapy z pakietu 3.12 (ROADMAP.md § Etapy 101–909; kolejność 101 → 303 → 202 → 404 przed 22.12) · `wdrażamy` podgląd → produkcja · `stop` zakończ krok, zapisz stan, czekaj.
 
 ## 6. Wygląd (decyzja 30.11.2026)
 Właściciel zatwierdził pełny brief redesignu:
@@ -101,6 +101,9 @@ Właściciel zatwierdził pełny brief redesignu:
 - Usunąć konta testowe; niespójność enumów ról; Cloudflare Worker / `agent-ai` jako proxy Doradcy.
 - Resend SMTP, Sentry, kopie zapasowe (PITR), środowisko testowe.
 - 2FA na Google, GitHub, Supabase.
+
+- **Decyzje 3.12.2026 (pakiet):** korekta wagi/ceny po zapisie tylko kierownik albo właściciel, zawsze z powodem, wpis w dzienniku + powiadomienie właściciela; pracownik ma tylko „Cofnij” przez 30 s od zapisu. Limit ponad cennik domyślnie 3% (ustawia właściciel) — powyżej obowiązkowy powód + alert. Kolejność etapów jak w ROADMAP § Etapy 101–909. Otwarte (nie blokują 101): zdjęcie dowodu tylko do odczytu numeru i kasowane (RODO, prawnik; 404); kto płaci SMS klienta, token kwitu 30 dni (717); zdjęcia tabliczek wag od pilotów robi właściciel (808).
+- **Portal klienta w chmurze pokazuje 0 zł** (RLS bez SELECT dla `client`, filtr po tablicach) — naprawa w 717. **Nie pokazujemy portalu pilotom przed 717.** Kontroler/marketing/księgowa mają kopię pulpitu pracownika — 707 (na pilotażu można ukryć).
 
 ## 8. Testy i jakość
 - `npm test` = `tests/lint.mjs` (pełna kompilacja, 0 ostrzeżeń) + `tests/datalayer.test.mjs` + `tests/e2e.mjs` + `tests/audit.mjs` (audyt obliczeń: kontrolowany zestaw danych, niezależne przeliczenie pulpitu, przyjęć, magazynu, Papierów, PCC i historii, filtr metalu w Przyjęciach, przecinek w polach cen — 23 sprawdzenia) (Playwright, 17 sprawdzeń: menu, wszystkie ekrany Szefa bez błędów JS, brak poziomego przewijania na 390 px, FPO A4/80 mm, stały klient po tablicy, zapis przyjęcia + dziennik, CSV, kopia bez sesji, role).
