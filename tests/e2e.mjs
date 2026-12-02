@@ -199,6 +199,21 @@ console.log("SkupOS e2e");
   await p.getByRole("button", { name: /Prognozy AI/ }).click(); await p.waitForTimeout(400);
   await p.getByRole("dialog").getByText("Prognozuj ceny (AI)").click(); await p.waitForTimeout(600);
   ok("Wynik: prognoza bez notowań mówi, co zrobić (nie wysyła pustego zapytania)", await p.getByRole("dialog").getByText(/Najpierw wpisz notowania/).isVisible());
+  await p.keyboard.press("Escape"); await p.waitForTimeout(300);
+  // strzałki miesięcy
+  const next = p.getByRole("button", { name: "Następny miesiąc" }), prev = p.getByRole("button", { name: "Poprzedni miesiąc" });
+  ok("Wynik: w bieżącym miesiącu „następny” zablokowany", await next.isDisabled());
+  const heroNow = await p.evaluate(() => (document.querySelector(".sk-main").innerText.match(/Marża zrealizowana\s*\n\s*([^\n]+)/) || [])[1]);
+  await prev.click(); await p.waitForTimeout(500);
+  const t2 = await p.evaluate(() => document.querySelector(".sk-main").innerText);
+  const pm = new Date(); pm.setDate(1); pm.setMonth(pm.getMonth() - 1);
+  const pmName = pm.toLocaleDateString("pl-PL", { month: "long" });
+  const heroPrev = (t2.match(/Marża zrealizowana\s*\n\s*([^\n]+)/) || [])[1];
+  ok("Wynik: ← pokazuje poprzedni miesiąc (inna marża, przycisk „bieżący”)", t2.includes(pmName) && heroPrev && heroPrev !== heroNow && await p.getByRole("button", { name: "bieżący" }).isVisible(), `${pmName}: ${heroPrev} vs ${heroNow}`);
+  for (let i = 0; i < 24 && !(await prev.isDisabled()); i++) { await prev.click(); await p.waitForTimeout(150); }
+  ok("Wynik: ← zatrzymuje się na pierwszym miesiącu z danymi", await prev.isDisabled());
+  await p.getByRole("button", { name: "bieżący" }).click(); await p.waitForTimeout(300);
+  ok("Wynik: „bieżący” wraca do tego miesiąca", await next.isDisabled());
   await ctx.close();
 }
 await browser.close();

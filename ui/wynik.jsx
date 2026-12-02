@@ -2,7 +2,7 @@
 // Hero: marża zrealizowana (złoto) + trend m/m; 3 KPI; zysk per odbiorca jako karty; alarm marży jako 1 karta;
 // narzędzia (zdrowie marży, notowania, prognozy, kiedy sprzedać) w arkuszach. Liczby z app.js (calcWynik) — bez zmian.
 import React from "react";
-import { TrendingUp, TrendingDown, ShieldCheck, AlertTriangle, ChevronRight, Activity, LineChart, Sparkles, Clock, Factory } from "lucide-react";
+import { TrendingUp, TrendingDown, ShieldCheck, AlertTriangle, ChevronRight, ChevronLeft, Activity, LineChart, Sparkles, Clock, Factory } from "lucide-react";
 import { Card, Label, CountUp, SectionTitle, ICON, zl, zlShort, kgShort, cn } from "./kit.jsx";
 
 const pct1 = (v) => `${Math.abs(v).toFixed(1).replace(".", ",")}%`;
@@ -32,14 +32,23 @@ function Row({ icon: Ic, title, sub, onClick, tone }) {
   );
 }
 
-export function WynikView({ monthLabel, W, Wprev, prevLabel, buyers, alarm, notCount, onOpen }) {
+export function WynikView({ monthLabel, W, Wprev, prevLabel, buyers, alarm, notCount, onOpen, isCurrent = true, canPrev = false, onPrev, onNext, onToday }) {
   const sold = W.sprzedaz > 0;
   const maxB = buyers.length ? Math.max(...buyers.map((b) => Math.abs(b.marza))) || 1 : 1;
   return (
     <div className="px-4 pb-6">
-      <header className="pt-6">
-        <h1 className="m-0 text-[26px] font-semibold tracking-tight text-fg">Wynik</h1>
-        <div className="text-[14px] text-muted mt-0.5">{monthLabel}</div>
+      <header className="pt-6 flex items-end justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="m-0 text-[26px] font-semibold tracking-tight text-fg">Wynik</h1>
+          <div className="text-[14px] text-muted mt-0.5 flex items-center gap-2">
+            <span>{monthLabel}</span>
+            {!isCurrent && <button onClick={onToday} className="press border-0 bg-transparent p-0 cursor-pointer text-[13px] font-semibold text-primary">bieżący</button>}
+          </div>
+        </div>
+        <div className="flex items-center gap-1.5 shrink-0">
+          <button onClick={onPrev} disabled={!canPrev} aria-label="Poprzedni miesiąc" className="press h-12 w-12 grid place-items-center rounded-full border-0 bg-surface2 text-fg cursor-pointer disabled:opacity-30 disabled:cursor-default"><ChevronLeft size={22} /></button>
+          <button onClick={onNext} disabled={isCurrent} aria-label="Następny miesiąc" className="press h-12 w-12 grid place-items-center rounded-full border-0 bg-surface2 text-fg cursor-pointer disabled:opacity-30 disabled:cursor-default"><ChevronRight size={22} /></button>
+        </div>
       </header>
 
       <div className="relative mt-4">
@@ -50,12 +59,12 @@ export function WynikView({ monthLabel, W, Wprev, prevLabel, buyers, alarm, notC
             <>
               <div className="text-[clamp(38px,10vw,52px)] font-semibold tracking-tight tnum mt-1 leading-none" style={{ color: W.marza >= 0 ? "rgb(var(--c-gold))" : "rgb(var(--c-danger))" }}><CountUp value={W.marza} format={zl} /></div>
               <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1">
-                <Trend now={W.marza} prev={Wprev.marza} label={`ten sam okres (${prevLabel})`} />
+                <Trend now={W.marza} prev={Wprev.marza} label={prevLabel} />
                 <span className="text-[13px] text-muted tnum">{W.sprzedaz > 0 ? `${((W.marza / W.sprzedaz) * 100).toFixed(1).replace(".", ",")}% od sprzedaży` : ""}</span>
               </div>
             </>
           ) : (
-            <div className="text-[20px] font-semibold text-fg mt-2 leading-snug">Pojawi się po pierwszym wywozie</div>
+            <div className="text-[20px] font-semibold text-fg mt-2 leading-snug">{isCurrent ? "Pojawi się po pierwszym wywozie" : "W tym miesiącu nie było sprzedaży"}</div>
           )}
         </div>
       </div>
@@ -85,7 +94,7 @@ export function WynikView({ monthLabel, W, Wprev, prevLabel, buyers, alarm, notC
 
       <SectionTitle>Zysk per odbiorca</SectionTitle>
       {buyers.length === 0 ? (
-        <Card className="py-4"><div className="text-[14px] text-muted">W tym miesiącu nie było jeszcze wydań do odbiorców.</div></Card>
+        <Card className="py-4"><div className="text-[14px] text-muted">{isCurrent ? "W tym miesiącu nie było jeszcze wydań do odbiorców." : "W tym miesiącu nie było wydań do odbiorców."}</div></Card>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-2.5">
           {buyers.map((b) => (

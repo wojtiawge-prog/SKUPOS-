@@ -1705,6 +1705,7 @@ function KonkurencjaView({ materials }) {
 }
 function InteligencjaCen({ materials, setMaterials, stock, tx = [], dispatch = [] }) {
     const [view, setView] = useState(null); // null = ekran główny; reszta w arkuszu (4444)
+    const [mOff, setMOff] = useState(0); // miesiąc w Wyniku: 0 = bieżący
     // Progi marży (edytowalne, zapis lokalny)
     const [progi, setProgi] = useState(() => { try {
         const s = localStorage.getItem("sk_intel_progi");
@@ -1826,12 +1827,16 @@ Odpowiedz WYŁĄCZNIE czystym JSON (tablica): [{"metal":"nazwa","kierunek":"w g�
             React.createElement("polyline", { points: pts, fill: "none", stroke: color, strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round" }));
     };
     // Ekran główny (4444): marża miesiąca + trend, 3 KPI, zysk per odbiorca — wszystko z calcWynik (bez zmian w obliczeniach)
-    const mk = todayStr().slice(0, 7);
-    const pd = new Date(); pd.setDate(1); pd.setMonth(pd.getMonth() - 1);
-    const mkPrev = `${pd.getFullYear()}-${String(pd.getMonth() + 1).padStart(2, "0")}`;
+    // Miesiąc: strzałki ← → (0 = bieżący, -1 = poprzedni …); w przyszłość się nie da, w przeszłość do pierwszych danych
+    const mkOf = (off) => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() + off); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; };
+    const lblOf = (off, opts) => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() + off); return d.toLocaleDateString("pl-PL", opts); };
+    const mk = mkOf(mOff), mkPrev = mkOf(mOff - 1);
+    const firstKey = [...(tx || []).map((t) => t.ts), ...(dispatch || []).map((d) => d.ts || Date.parse(d.dateKey))].filter(Boolean).reduce((a, v) => Math.min(a, v), Date.now());
+    const fk = new Date(firstKey); const mkFirst = `${fk.getFullYear()}-${String(fk.getMonth() + 1).padStart(2, "0")}`;
     const inM = (m) => (k) => k.slice(0, 7) === m;
-    const dzien = todayStr().slice(8, 10); // trend: ten sam okres poprzedniego miesiąca (1.–dziś), nie cały miesiąc vs kilka dni
-    const W = calcWynik(tx, dispatch, materials, inM(mk)), Wprev = calcWynik(tx, dispatch, materials, (k) => k.slice(0, 7) === mkPrev && k.slice(8, 10) <= dzien);
+    const dzien = todayStr().slice(8, 10);
+    // trend: bieżący miesiąc vs TEN SAM okres poprzedniego (1.–dziś); miesiąc zamknięty vs cały poprzedni
+    const W = calcWynik(tx, dispatch, materials, inM(mk)), Wprev = calcWynik(tx, dispatch, materials, mOff === 0 ? (k) => k.slice(0, 7) === mkPrev && k.slice(8, 10) <= dzien : inM(mkPrev));
     const dayKey = (d) => { if (d.dateKey) return d.dateKey; const t = new Date(d.ts); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`; }; // jak w calcWynik
     const odb = [...new Set((dispatch || []).filter((d) => dayKey(d).slice(0, 7) === mk).map((d) => d.contractor || "Bez nazwy"))]
         .map((name) => { const w = calcWynik(tx, (dispatch || []).filter((d) => (d.contractor || "Bez nazwy") === name), materials, inM(mk)); return { name, sprzedaz: w.sprzedaz, marza: w.marza, masa: w.sprzMasa }; })
@@ -1840,8 +1845,9 @@ Odpowiedz WYŁĄCZNIE czystym JSON (tablica): [{"metal":"nazwa","kierunek":"w g�
     const VIEW_TITLE = { alarmy: "Zdrowie marży", notowania: "Notowania", predykcje: "Prognozy AI", sygnaly: "Kiedy sprzedać" };
     return (React.createElement("div", null,
         React.createElement(WynikView, {
-            monthLabel: new Date().toLocaleDateString("pl-PL", { month: "long", year: "numeric" }),
-            W, Wprev, prevLabel: pd.toLocaleDateString("pl-PL", { month: "long" }), buyers: odb,
+            monthLabel: lblOf(mOff, { month: "long", year: "numeric" }),
+            W, Wprev, prevLabel: mOff === 0 ? `ten sam okres (${lblOf(mOff - 1, { month: "long" })})` : lblOf(mOff - 1, { month: "long" }), buyers: odb,
+            isCurrent: mOff === 0, canPrev: mk > mkFirst, onPrev: () => setMOff(mOff - 1), onNext: () => setMOff(Math.min(0, mOff + 1)), onToday: () => setMOff(0),
             alarm: { n: alarmList.length, krytyczne: krytyczne.length, names: alarmList.slice(0, 3).map((a) => a.n), prog: progi.ostrzezenie },
             notCount: Object.keys(notowania).length,
             onOpen: setView,
