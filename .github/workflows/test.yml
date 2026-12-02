@@ -6,6 +6,7 @@ on:
 # Dwa równoległe zadania (pełny `npm test` lokalnie trwa ~25 min):
 #  e2e    — lint, warstwa danych, e2e, audyt obliczeń
 #  ekrany — szczelność cen sprzedaży (leak) + złoto/format PL (format) na każdym ekranie każdej roli
+#  teren  — „Dzień w skupie” (8888): kontrast AA, cele dotyku ≥ 48 px, strefa kciuka, tapnięcia przyjęcia — każda rola, jasny i ciemny
 jobs:
   e2e:
     runs-on: ubuntu-latest
@@ -40,3 +41,17 @@ jobs:
         run: node tests/leak.mjs
       - name: Złoto i format polski (każdy ekran, ciemny i jasny)
         run: node tests/format.mjs
+  teren:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - name: Przegląd terenowy (kontrast, dotyk, kciuk, tapnięcia)
+        run: STRICT=1 node tests/field.mjs

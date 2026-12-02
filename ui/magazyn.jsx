@@ -137,7 +137,7 @@ export function MagazynView({ isOwner, rows, totMass, totCost, totSell, profit, 
                   <div className="text-[13px] text-muted truncate">{d.contractor} · {L.dataPL(d.dateKey)}</div>
                 </div>
                 <span className="text-[15px] font-semibold tnum text-muted whitespace-nowrap">−{kgShort(d.w)}</span>
-                <button onClick={() => onDelDisp(d.id)} aria-label="Usuń wydanie" title="Usuń" className="press h-11 w-11 shrink-0 grid place-items-center rounded-full border-0 bg-transparent cursor-pointer text-muted hover:text-fg"><X size={16} /></button>
+                <button onClick={() => onDelDisp(d.id)} aria-label="Usuń wydanie" title="Usuń" className="press h-12 w-12 shrink-0 grid place-items-center rounded-full border-0 bg-transparent cursor-pointer text-muted hover:text-fg"><X size={16} /></button>
               </div>
             ))}
           </Card>

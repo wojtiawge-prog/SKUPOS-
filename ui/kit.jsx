@@ -43,7 +43,7 @@ export const Label = ({ className, ...p }) => <div className={cn("text-[13px] fo
 
 export function Button({ className, variant = "primary", size = "md", ...p }) {
   const v = { primary: "bg-primary text-onprimary hover:bg-primary-hover shadow-glowGreen", secondary: "bg-surface2 text-fg hover:bg-surface3", ghost: "bg-transparent text-muted hover:text-fg hover:bg-surface2" }[variant];
-  const s = { sm: "h-10 px-3.5 text-sm rounded-ctl", md: "h-12 px-5 text-[15px] rounded-ctl", lg: "h-14 px-6 text-base rounded-card" }[size];
+  const s = { sm: "h-12 px-4 text-[15px] rounded-ctl", md: "h-12 px-5 text-[15px] rounded-ctl", lg: "h-14 px-6 text-base rounded-card" }[size];
   return <button className={cn("press inline-flex items-center justify-center gap-2 font-semibold border-0 cursor-pointer select-none disabled:opacity-40 disabled:pointer-events-none", v, s, className)} {...p} />;
 }
 
@@ -109,13 +109,13 @@ export function MetalChip({ g, label, active, onClick, size = "md" }) {
   const Comp = onClick ? "button" : "span";
   return (
     <Comp onClick={onClick} className={cn("press inline-flex items-center gap-2 rounded-full font-medium whitespace-nowrap border-0", onClick && "cursor-pointer",
-      size === "sm" ? "h-7 px-2.5 text-xs" : "h-9 px-3.5 text-sm", active ? "bg-fg text-bg" : "bg-surface2 text-fg hover:bg-surface3")}>
+      size === "sm" ? "h-10 px-3 text-[13px]" : "h-12 px-4 text-[15px]", active ? "bg-fg text-bg" : "bg-surface2 text-fg hover:bg-surface3")}>
       <MetalDot g={g} />{label || metalLabel(g)}
     </Comp>
   );
 }
 export const FilterChip = ({ active, children, onClick, count }) => (
-  <button onClick={onClick} className={cn("press h-9 px-3.5 rounded-full text-sm font-medium whitespace-nowrap inline-flex items-center gap-1.5 border-0 cursor-pointer",
+  <button onClick={onClick} className={cn("press h-12 px-4 rounded-full text-[15px] font-medium whitespace-nowrap inline-flex items-center gap-1.5 border-0 cursor-pointer",
     active ? "bg-primary text-onprimary" : "bg-surface2 text-muted hover:text-fg hover:bg-surface3")}>
     {children}{count != null && <span className="tnum text-xs opacity-70">{count}</span>}
   </button>
@@ -147,7 +147,7 @@ export function SegTabs({ items, active, onPick, className }) {
       {items.map(([id, label]) => {
         const on = active === id;
         return (
-          <button key={id} role="tab" aria-selected={on} onClick={() => { buzz(5); onPick(id); }} className={cn("relative flex-1 min-w-max h-10 px-3 rounded-[10px] border-0 bg-transparent cursor-pointer text-[14px] font-semibold whitespace-nowrap", on ? "text-fg" : "text-muted hover:text-fg")}>
+          <button key={id} role="tab" aria-selected={on} onClick={() => { buzz(5); onPick(id); }} className={cn("relative flex-1 min-w-max h-12 px-3 rounded-[10px] border-0 bg-transparent cursor-pointer text-[14px] font-semibold whitespace-nowrap", on ? "text-fg" : "text-muted hover:text-fg")}>
             {on && <motion.span layoutId={idRef.current} className="absolute inset-0 rounded-[10px] bg-surface3 shadow-card" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
             <span className="relative">{label}</span>
           </button>

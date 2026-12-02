@@ -247,7 +247,7 @@ export function OwnerHome({ tx, dispatch, materials, mm, buyers, settings, setSe
               : <div className="text-[15px] text-fg mt-1.5 leading-snug">Pojawi się po pierwszym wywozie</div>}
             <div className="text-[13px] text-muted mt-1 tnum">Skup {zlShort(W.skup)} · Sprzedaż {zlShort(W.sprzedaz)}{W.naMagazyn > 0 ? ` · z tego miesiąca niesprzedane ${zlShort(W.naMagazyn)}` : ""}</div>
           </div>
-          <button onClick={() => setGoalEdit(!goalEdit)} className="press shrink-0 h-9 px-3 rounded-full bg-surface2 text-muted hover:text-fg text-[13px] font-medium border-0 cursor-pointer inline-flex items-center gap-1.5"><Pencil size={14} />{goal ? "Cel" : "Ustaw cel"}</button>
+          <button onClick={() => setGoalEdit(!goalEdit)} className="press shrink-0 h-12 px-4 rounded-full bg-surface2 text-muted hover:text-fg text-[13px] font-medium border-0 cursor-pointer inline-flex items-center gap-1.5"><Pencil size={14} />{goal ? "Cel" : "Ustaw cel"}</button>
         </div>
         <AnimatePresence initial={false}>
           {goalEdit && (
@@ -270,7 +270,7 @@ export function OwnerHome({ tx, dispatch, materials, mm, buyers, settings, setSe
         )}
       </Card>
       {/* ostatnie przyjęcia */}
-      <SectionTitle action={<button onClick={() => setTab("tx")} className="text-sm text-primary font-medium flex items-center gap-1 border-0 bg-transparent cursor-pointer">Wszystkie <ChevronRight size={16} /></button>}>Ostatnie przyjęcia</SectionTitle>
+      <SectionTitle action={<button onClick={() => setTab("tx")} className="min-h-[48px] -my-3 px-1 text-sm text-primary font-medium flex items-center gap-1 border-0 bg-transparent cursor-pointer">Wszystkie <ChevronRight size={16} /></button>}>Ostatnie przyjęcia</SectionTitle>
       {todayTx.length === 0 ? <Card><EmptyState icon={Scale} title="Plac czeka na pierwsze przyjęcie" sub="Każde przyjęcie pojawi się tu od razu, z zyskiem." /></Card> :
         todayTx.slice(0, 5).map((t, i) => <TxCard key={t.id} t={t} profit={txProfit(t, buyers, mm)} delay={i * 0.04} highlight={i === 0 && isFresh(t)} onClick={() => setDet(t)} />)}
       </>}
@@ -347,18 +347,18 @@ export function WorkerHome({ tx, setViewDoc, openIntake, zadania, setZadania, cu
       {canIntake && (
         <motion.button whileTap={{ scale: 0.98 }} onClick={() => { buzz(8); openIntake(); }} aria-label="Rozpocznij przyjęcie" className="mt-5 w-full rounded-[22px] bg-primary text-onprimary p-6 sm:p-8 flex items-center gap-5 shadow-glowGreen text-left border-0 cursor-pointer">
           <div className="h-16 w-16 rounded-card grid place-items-center shrink-0" style={{ background: "rgba(4,20,13,.14)" }}><Plus size={34} strokeWidth={2.2} /></div>
-          <div><div className="text-[24px] sm:text-[28px] font-semibold tracking-tight leading-tight">Nowe przyjęcie</div><div className="text-[14px] opacity-75 mt-0.5">{nowy ? "Twoje pierwsze — zacznij tutaj" : "Klient → metal → waga → gotowe"}</div></div>
+          <div><div className="text-[24px] sm:text-[28px] font-semibold tracking-tight leading-tight">Nowe przyjęcie</div><div className="text-[14px] mt-0.5">{nowy ? "Twoje pierwsze — zacznij tutaj" : "Klient → metal → waga → gotowe"}</div></div>
         </motion.button>
       )}
       {!(nowy && !todayTx.length) && <div className="mt-3 grid grid-cols-2 gap-3">
         <Card><Label>Przyjęcia dziś</Label><div className="text-kpi tnum mt-1 text-fg"><CountUp value={todayTx.length} format={(v) => Math.round(v)} /></div></Card>
         <Card><Label>Zważone dziś</Label><div className="text-kpi tnum mt-1 text-fg"><CountUp value={todayTx.reduce((a, t) => a + L.txMass(t), 0)} format={kgShort} /></div></Card>
       </div>}
-      <SectionTitle action={<button onClick={() => setTab("zadania")} className="text-sm text-primary font-medium flex items-center gap-1 border-0 bg-transparent cursor-pointer">Wszystkie <ChevronRight size={16} /></button>}>Zadania na dziś</SectionTitle>
+      <SectionTitle action={<button onClick={() => setTab("zadania")} className="min-h-[48px] -my-3 px-1 text-sm text-primary font-medium flex items-center gap-1 border-0 bg-transparent cursor-pointer">Wszystkie <ChevronRight size={16} /></button>}>Zadania na dziś</SectionTitle>
       {moje.length === 0 ? <Card><EmptyState icon={CheckCircle2} title="Wszystko zrobione" sub="Nowe zadania od szefa pojawią się tutaj." /></Card> :
         moje.map((z) => (
           <Card key={z.id} className="flex items-center gap-3.5 py-3.5 mb-2.5">
-            <button onClick={() => done(z.id)} aria-label="Oznacz jako zrobione" className="press h-11 w-11 -m-1 grid place-items-center rounded-full border-0 bg-transparent cursor-pointer text-muted hover:text-primary"><Circle {...ICON} size={24} /></button>
+            <button onClick={() => done(z.id)} aria-label="Oznacz jako zrobione" className="press h-12 w-12 -m-1 grid place-items-center rounded-full border-0 bg-transparent cursor-pointer text-muted hover:text-primary"><Circle {...ICON} size={24} /></button>
             <div className="flex-1 min-w-0"><div className="text-[15px] text-fg leading-snug">{z.title}</div>{z.due && <div className="text-[12px] text-muted mt-0.5">do {L.dataPL(z.due)}</div>}</div>
           </Card>
         ))}

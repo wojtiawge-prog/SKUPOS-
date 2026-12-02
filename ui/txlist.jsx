@@ -57,7 +57,7 @@ export function TxList({ tx, setViewDoc, isOwner, buyers, mm, clientFilter, setC
         <span className="w-px bg-surface3 mx-1 shrink-0 self-stretch" />
         {[["FPO", "FPO · osoby"], ["KPO", "KPO · firmy"]].map(([k, l]) => <FilterChip key={k} active={kind === k} onClick={() => setKind(kind === k ? "all" : k)}>{l}</FilterChip>)}
       </div>
-      {clientFilter && <div className="mt-3"><button onClick={() => setClientFilter("")} className="press h-9 px-3.5 rounded-full bg-primary text-onprimary text-sm font-medium inline-flex items-center gap-1.5 border-0 cursor-pointer">{clientFilter} <X size={14} /></button></div>}
+      {clientFilter && <div className="mt-3"><button onClick={() => setClientFilter("")} className="press h-12 px-4 rounded-full bg-primary text-onprimary text-sm font-medium inline-flex items-center gap-1.5 border-0 cursor-pointer">{clientFilter} <X size={14} /></button></div>}
       {list.length === 0 ? (
         <Card className="mt-5"><EmptyState icon={Receipt} title={q || kind !== "all" || metal || clientFilter || period !== "all" ? "Nic nie pasuje" : "Jeszcze nic tu nie ma"} sub={q || kind !== "all" || metal || clientFilter ? "Zmień wyszukiwanie albo filtr." : "Każde przyjęcie (FPO lub KPO) trafi tutaj automatycznie, z numerem i godziną."} /></Card>
       ) : groups.map((g) => {

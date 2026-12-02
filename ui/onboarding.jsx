@@ -27,11 +27,11 @@ export function Onboarding({ company, setCompany, materials, setMaterials, setti
     <div className="fixed inset-0 z-[95] bg-bg overflow-y-auto" role="dialog" aria-modal="true" aria-label="Pierwsze uruchomienie">
       <div className="mx-auto max-w-[560px] px-4 pb-10" style={{ paddingTop: "calc(16px + env(safe-area-inset-top))" }}>
         <div className="flex items-center gap-2">
-          {i > 0 ? <button onClick={() => setI(i - 1)} aria-label="Wstecz" className="press h-11 w-11 rounded-ctl bg-surface2 text-muted grid place-items-center border-0 cursor-pointer"><ChevronLeft {...ICON} /></button> : <div className="w-11" />}
+          {i > 0 ? <button onClick={() => setI(i - 1)} aria-label="Wstecz" className="press h-12 w-12 rounded-ctl bg-surface2 text-muted grid place-items-center border-0 cursor-pointer"><ChevronLeft {...ICON} /></button> : <div className="w-11" />}
           <div className="flex-1 flex gap-1.5" aria-label={`Krok ${i + 1} z 3`}>
             {KROKI.map(([k], j) => <div key={k} className={cn("h-1.5 flex-1 rounded-full", j < i || o[k] ? "bg-primary" : j === i ? "bg-primary/50" : "bg-surface3")} />)}
           </div>
-          <button onClick={onClose} aria-label="Zrobię później" className="press h-11 px-3 rounded-ctl bg-transparent text-muted text-[14px] font-medium border-0 cursor-pointer inline-flex items-center gap-1"><X size={16} /> Później</button>
+          <button onClick={onClose} aria-label="Zrobię później" className="press h-12 px-3 rounded-ctl bg-transparent text-muted text-[14px] font-medium border-0 cursor-pointer inline-flex items-center gap-1"><X size={16} /> Później</button>
         </div>
         <div className="mt-5 text-[13px] text-muted">Krok {i + 1} z 3 · {KROKI[i][1]}</div>
         <AnimatePresence mode="wait">
@@ -94,8 +94,8 @@ function KrokCennik({ materials, onSave }) {
             {items.map((m, j) => (
               <div key={m.id} className={cn("grid grid-cols-[1fr_88px_88px] gap-2 items-center px-3 py-2", j && "border-t border-surface3")}>
                 <span className="text-[14px] text-fg leading-tight">{m.n}</span>
-                <input aria-label={`${m.n} — płacisz zł/kg`} inputMode="decimal" value={v[m.id].buy} onChange={(e) => set(m.id, "buy", e.target.value)} className="h-11 rounded-ctl bg-surface2 border-0 px-2 text-right text-[16px] text-fg tnum outline-none" style={fz} />
-                <input aria-label={`${m.n} — huta zł/kg`} inputMode="decimal" value={v[m.id].sell} onChange={(e) => set(m.id, "sell", e.target.value)} placeholder="—" className="h-11 rounded-ctl bg-surface2 border-0 px-2 text-right text-[16px] text-fg tnum outline-none placeholder:text-muted" style={fz} />
+                <input aria-label={`${m.n} — płacisz zł/kg`} inputMode="decimal" value={v[m.id].buy} onChange={(e) => set(m.id, "buy", e.target.value)} className="h-12 rounded-ctl bg-surface2 border-0 px-2 text-right text-[16px] text-fg tnum outline-none" style={fz} />
+                <input aria-label={`${m.n} — huta zł/kg`} inputMode="decimal" value={v[m.id].sell} onChange={(e) => set(m.id, "sell", e.target.value)} placeholder="—" className="h-12 rounded-ctl bg-surface2 border-0 px-2 text-right text-[16px] text-fg tnum outline-none placeholder:text-muted" style={fz} />
               </div>
             ))}
           </div>
@@ -140,7 +140,7 @@ function KrokZespol({ invite, onDone }) {
           <div className="rounded-card bg-surface2 border border-dashed border-primary py-4 text-center text-[30px] font-semibold tracking-[.18em] text-fg tnum" aria-label="Kod zaproszenia">{kod}</div>
           <Button variant="secondary" className="w-full mt-2.5" onClick={copy}>{copied ? <><Check size={18} /> Skopiowano</> : <><Copy size={18} /> Kopiuj link z kodem</>}</Button>
           <div className="text-[13px] text-muted mt-2 leading-snug">Wyślij SMS-em. Kod działa 7 dni, jeden raz. Następny pracownik — następny kod.</div>
-          <button onClick={gen} className="press mt-1 h-11 px-1 bg-transparent border-0 text-primary text-[14px] font-medium cursor-pointer">Kod dla kolejnej osoby</button>
+          <button onClick={gen} className="press mt-1 h-12 px-1 bg-transparent border-0 text-primary text-[14px] font-medium cursor-pointer">Kod dla kolejnej osoby</button>
         </div>
       ) : (
         <Button variant="secondary" size="lg" className="w-full mt-4" onClick={gen} disabled={busy}>{busy ? "Tworzę kod…" : "Wygeneruj kod"}</Button>

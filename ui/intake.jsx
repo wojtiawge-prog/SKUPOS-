@@ -26,6 +26,7 @@ export function IntakeWizard({ materials, mm, company, onClose, commitIntake, tx
   const [payment, setPayment] = useState("gotowka");
   const [photo, setPhoto] = useState(false);
   const [zrodlo, setZrodlo] = useState("");
+  const [zrodloZ, setZrodloZ] = useState(false); // 8888: źródło podpowiedziane z poprzedniego przyjęcia stałego klienta (widoczne, do zmiany; oświadczenie i tak zaznacza się za każdym razem)
   const [oswOk, setOswOk] = useState(false);
   const [produkt, setProdukt] = useState("");
   const [uwagi, setUwagi] = useState("");
@@ -56,7 +57,7 @@ export function IntakeWizard({ materials, mm, company, onClose, commitIntake, tx
   const prevVisits = prevTx ? (tx || []).filter((t) => (t.plate || "").replace(/\s/g, "").toUpperCase() === plateKey).length : 0;
   const fillPrev = () => {
     if (!prevTx) return;
-    if (prevTx.osoba) { setKind("FPO"); setOsoba({ imie: prevTx.osoba.imie || "", nazwisko: prevTx.osoba.nazwisko || "", adres: prevTx.osoba.adres || "", dowod: prevTx.osoba.dowod || "", scanned: false }); }
+    if (prevTx.osoba) { setKind("FPO"); setOsoba({ imie: prevTx.osoba.imie || "", nazwisko: prevTx.osoba.nazwisko || "", adres: prevTx.osoba.adres || "", dowod: prevTx.osoba.dowod || "", scanned: false }); if (prevTx.zrodlo && !zrodlo) { setZrodlo(prevTx.zrodlo); setZrodloZ(true); } }
     else if (prevTx.firma) { setKind("KPO"); setFirma({ nazwa: prevTx.firma.nazwa || "", nip: prevTx.firma.nip || "" }); }
     if (!pos.length) {
       const add = [];
@@ -126,7 +127,7 @@ export function IntakeWizard({ materials, mm, company, onClose, commitIntake, tx
   const clientsShown = clients.filter((c) => !cn2 || fnorm(c.name).replace(/\s/g, "").includes(cn2) || fnorm(c.t.plate || "").replace(/\s/g, "").includes(cn2)).slice(0, 40);
   const pickClient = (c) => {
     const t = c.t;
-    if (t.osoba) { setKind("FPO"); setOsoba({ imie: t.osoba.imie || "", nazwisko: t.osoba.nazwisko || "", adres: t.osoba.adres || "", dowod: t.osoba.dowod || "", scanned: false }); }
+    if (t.osoba) { setKind("FPO"); setOsoba({ imie: t.osoba.imie || "", nazwisko: t.osoba.nazwisko || "", adres: t.osoba.adres || "", dowod: t.osoba.dowod || "", scanned: false }); if (t.zrodlo && !zrodlo) { setZrodlo(t.zrodlo); setZrodloZ(true); } }
     else if (t.firma) { setKind("KPO"); setFirma({ nazwa: t.firma.nazwa || "", nip: t.firma.nip || "" }); }
     setPlate(t.plate || "");
     setPrevUsed((t.plate || "").replace(/\s/g, "").toUpperCase());
@@ -166,8 +167,10 @@ export function IntakeWizard({ materials, mm, company, onClose, commitIntake, tx
           </div>
           <div className="mt-2 grid grid-cols-4 gap-1.5">
             {STEPS.map((s, i) => (
-              <button key={s} onClick={() => go(i)} aria-label={`Krok ${i + 1}: ${s}`} className="h-1.5 p-0 rounded-full overflow-hidden border-0 cursor-pointer" style={{ background: "var(--surface3)" }}>
-                <motion.div className="h-full bg-primary" initial={false} animate={{ width: i <= step ? "100%" : "0%" }} transition={{ type: "spring", stiffness: 300, damping: 30 }} />
+              <button key={s} onClick={() => go(i)} aria-label={`Krok ${i + 1}: ${s}`} className="h-12 -my-[21px] p-0 border-0 bg-transparent cursor-pointer flex items-center">{/* 8888: cel dotyku 48 px, pasek nadal 6 px */}
+                <span className="block h-1.5 w-full rounded-full overflow-hidden" style={{ background: "var(--surface3)" }}>
+                  <motion.span className="block h-full bg-primary" initial={false} animate={{ width: i <= step ? "100%" : "0%" }} transition={{ type: "spring", stiffness: 300, damping: 30 }} />
+                </span>
               </button>
             ))}
           </div>
@@ -253,13 +256,13 @@ export function IntakeWizard({ materials, mm, company, onClose, commitIntake, tx
                   <div className="flex gap-2 overflow-x-auto no-scrollbar px-4 pb-3">
                     <FilterChip active={!fam} onClick={() => setFam(null)}>Wszystkie</FilterChip>
                     {Object.keys(C).filter((g) => materials.some((m) => m.g === g)).map((g) => (
-                      <button key={g} onClick={() => setFam(fam === g ? null : g)} className={cn("press h-9 px-3.5 rounded-full text-sm font-medium whitespace-nowrap inline-flex items-center gap-2 border-0 cursor-pointer", fam === g ? "bg-fg text-bg" : "bg-surface2 text-fg")}><MetalDot g={g} />{C[g].label.split(",")[0]}</button>
+                      <button key={g} onClick={() => setFam(fam === g ? null : g)} className={cn("press h-12 px-4 rounded-full text-[15px] font-medium whitespace-nowrap inline-flex items-center gap-2 border-0 cursor-pointer", fam === g ? "bg-fg text-bg" : "bg-surface2 text-fg")}><MetalDot g={g} />{C[g].label.split(",")[0]}</button>
                     ))}
                   </div>
                   {materials.length > 12 && (
                     <div className="px-4 pb-3 relative">
                       <Search size={17} className="absolute left-7 top-[22px] -translate-y-1/2 pointer-events-none" style={{ color: "var(--muted)" }} />
-                      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Szukaj metalu" className={cn(field, "h-11 pl-10 text-[15px]")} style={fieldStyle} />
+                      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Szukaj metalu" className={cn(field, "h-12 pl-10 text-[15px]")} style={fieldStyle} />
                     </div>
                   )}
                   <div className="flex-1 overflow-y-auto px-4 pb-4 grid grid-cols-2 gap-2.5 content-start" style={{ overscrollBehavior: "contain" }}>
@@ -335,7 +338,7 @@ export function IntakeWizard({ materials, mm, company, onClose, commitIntake, tx
                               <div className="flex-1 min-w-0"><div className="font-medium truncate text-[15px]" style={{ color: "var(--text)" }}>{p.n}</div><div className="text-[13px] tnum" style={{ color: numI(p.w) > 0 ? "var(--muted)" : "var(--amber)" }}>{kg(numI(p.w))} × {pl2(p.price)} zł</div></div>
                               <div className="font-semibold tnum text-[15px]" style={{ color: "var(--text)" }}>{pln(lineVal(p))}</div>
                             </button>
-                            <button onClick={() => del(p.rid)} aria-label="Usuń pozycję" className="press h-11 w-11 grid place-items-center rounded-full border-0 bg-transparent cursor-pointer" style={{ color: "var(--muted)" }}><Trash2 size={18} strokeWidth={1.6} /></button>
+                            <button onClick={() => del(p.rid)} aria-label="Usuń pozycję" className="press h-12 w-12 grid place-items-center rounded-full border-0 bg-transparent cursor-pointer" style={{ color: "var(--muted)" }}><Trash2 size={18} strokeWidth={1.6} /></button>
                           </motion.div>
                         ))}
                       </AnimatePresence>
@@ -351,14 +354,14 @@ export function IntakeWizard({ materials, mm, company, onClose, commitIntake, tx
                     </div>
                     {kind === "FPO" && (
                       <>
-                        <div className="text-[13px] mt-6 mb-2 px-1" style={{ color: "var(--muted)" }}>Pochodzenie odpadów (wymóg FPO)</div>
+                        <div className="text-[13px] mt-6 mb-2 px-1" style={{ color: "var(--muted)" }}>Pochodzenie odpadów (wymóg FPO){zrodloZ && zrodlo ? " · jak ostatnio, zmień jeśli inne" : ""}</div>
                         <div className="flex flex-wrap gap-2">
-                          {ZRODLA.map((z) => { const act = zrodlo === z || (z === "Inne" && zrodlo.startsWith("Inne")); return <button key={z} onClick={() => setZrodlo(z === "Inne" ? "Inne: " : z)} className="press min-h-[44px] px-4 rounded-full border-0 cursor-pointer text-[14px] font-semibold" style={{ background: act ? "var(--copper)" : "var(--surface2)", color: act ? "var(--onAccent)" : "var(--text)" }}>{z}</button>; })}
+                          {ZRODLA.map((z) => { const act = zrodlo === z || (z === "Inne" && zrodlo.startsWith("Inne")); return <button key={z} onClick={() => { setZrodlo(z === "Inne" ? "Inne: " : z); setZrodloZ(false); }} className="press min-h-[44px] px-4 rounded-full border-0 cursor-pointer text-[14px] font-semibold" style={{ background: act ? "var(--copper)" : "var(--surface2)", color: act ? "var(--onAccent)" : "var(--text)" }}>{z}</button>; })}
                         </div>
                         {zrodlo.startsWith("Inne") && <input className={cn(field, "mt-2.5")} style={fieldStyle} placeholder="Wpisz źródło pochodzenia (np. rozbiórka altany na własnej działce)" value={zrodlo.slice(6)} onChange={(e) => setZrodlo("Inne: " + e.target.value)} />}
                         <div className="text-[13px] mt-5 mb-2 px-1" style={{ color: "var(--muted)" }}>Z czego powstały odpady</div>
                         <div className="flex flex-wrap gap-2">
-                          {PRODUKTY.map((pr) => <button key={pr} onClick={() => setProdukt(produkt === pr ? "" : pr)} className="press min-h-[40px] px-3.5 rounded-full border-0 cursor-pointer text-[13.5px] font-semibold" style={{ background: produkt === pr ? "var(--copper)" : "var(--surface2)", color: produkt === pr ? "var(--onAccent)" : "var(--text)" }}>{pr}</button>)}
+                          {PRODUKTY.map((pr) => <button key={pr} onClick={() => setProdukt(produkt === pr ? "" : pr)} className="press min-h-[48px] px-3.5 rounded-full border-0 cursor-pointer text-[13.5px] font-semibold" style={{ background: produkt === pr ? "var(--copper)" : "var(--surface2)", color: produkt === pr ? "var(--onAccent)" : "var(--text)" }}>{pr}</button>)}
                         </div>
                         <input className={cn(field, "mt-2.5")} style={fieldStyle} placeholder="Albo wpisz (np. stare grzejniki żeliwne)" value={produkt} onChange={(e) => setProdukt(e.target.value)} />
                         <input className={cn(field, "mt-2.5")} style={fieldStyle} placeholder="Uwagi (opcjonalnie)" value={uwagi} onChange={(e) => setUwagi(e.target.value)} />

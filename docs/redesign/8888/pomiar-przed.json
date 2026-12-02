@@ -1,0 +1,4103 @@
+{
+ "data": "2026-12-02",
+ "role": {
+  "owner/light": {
+   "ekrany": 27,
+   "tekstow": 1564,
+   "kontrastZly": 96,
+   "celow": 637,
+   "celowMalych": 253,
+   "przyklady": {
+    "kontrast": {
+     "Zarobisz na dzisiejszym skupie (4.06:1, 13px)": [
+      "start",
+      "Dziś"
+     ],
+     "Powyżej średniej (2.24:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "kreator",
+      "kreator",
+      "kreator",
+      "kreator",
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Mój cennik",
+      "kreator › Mój cennik",
+      "kreator › Mój cennik",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji",
+      "kreator › Ceny u konkurencji",
+      "kreator › Ceny u konkurencji",
+      "kreator › Ceny u konkurencji",
+      "kreator › Ceny u konkurencji"
+     ],
+     "21,40 zł (2.54:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji"
+     ],
+     "6,00 zł (2.54:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji"
+     ],
+     "1,13 zł (2.54:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji"
+     ],
+     "4,00 zł (2.54:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji"
+     ],
+     "6,50 zł (2.54:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji"
+     ],
+     "Ceny konkurencji uzupełnij ręcznie — dan (4.44:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji"
+     ],
+     "Wydano więcej, niż przyjęto (3.93:1, 15px)": [
+      "Magazyn",
+      "Magazyn › Stan magazynu"
+     ],
+     "Wysoki (4.01:1, 13px)": [
+      "Magazyn › Wywozy",
+      "Szef",
+      "Szef › Stan magazynu",
+      "Szef › Wywozy"
+     ],
+     "Średni (2.8:1, 13px)": [
+      "Magazyn › Wywozy",
+      "Magazyn › Wywozy",
+      "Szef",
+      "Szef",
+      "Szef › Stan magazynu",
+      "Szef › Stan magazynu",
+      "Szef › Wywozy",
+      "Szef › Wywozy"
+     ],
+     "Niski (2.27:1, 13px)": [
+      "Magazyn › Wywozy",
+      "Szef",
+      "Szef › Stan magazynu",
+      "Szef › Wywozy"
+     ],
+     "Marża zrealizowana (4.06:1, 13px)": [
+      "menu › Wynik",
+      "menu › Papiery i podatki"
+     ],
+     "Wartości pomocnicze — nie zastępują prof (4.44:1, 13px)": [
+      "menu › Papiery i podatki"
+     ],
+     "Wystawić KPO za zeszły tydzień (4.14:1, 14px)": [
+      "menu › Zadania"
+     ],
+     "Nieprzypisane (2.59:1, 13px)": [
+      "menu › Zadania"
+     ],
+     "30 lis (2.59:1, 13px)": [
+      "menu › Zadania"
+     ],
+     "Ukryj (4.18:1, 16px)": [
+      "menu › Punkty skupu",
+      "menu › Punkty skupu",
+      "menu › Punkty skupu",
+      "menu › Punkty skupu"
+     ],
+     "Numer nadaje baza przy zapisie przyjęcia (4.44:1, 13px)": [
+      "menu › Punkty skupu"
+     ],
+     "Zmiana obowiązuje po ponownym zalogowani (4.44:1, 13px)": [
+      "menu › Punkty skupu"
+     ],
+     "Gotówka (3.91:1, 12px)": [
+      "menu › Podpowiedzi"
+     ],
+     "Gotówka (4.45:1, 12px)": [
+      "menu › Podpowiedzi",
+      "menu › Podpowiedzi",
+      "menu › Podpowiedzi",
+      "menu › Podpowiedzi"
+     ],
+     "Waga (4.45:1, 12px)": [
+      "menu › Podpowiedzi",
+      "menu › Podpowiedzi",
+      "menu › Podpowiedzi",
+      "menu › Podpowiedzi",
+      "menu › Podpowiedzi",
+      "menu › Podpowiedzi",
+      "menu › Podpowiedzi"
+     ],
+     "AI (3.52:1, 11px)": [
+      "menu › Doradca AI"
+     ],
+     "Analiza biznesu (1.95:1, 14px)": [
+      "menu › Doradca AI"
+     ],
+     "Rekomendacje (2.27:1, 12px)": [
+      "menu › Doradca AI"
+     ],
+     "Analiza liczona na żywo z Twoich danych  (4.44:1, 12px)": [
+      "menu › Doradca AI"
+     ],
+     "Henryk Jankowski (2.77:1, 14px)": [
+      "start › szczegóły przyjęcia",
+      "start › dokument FPO/KPO",
+      "menu › Przyjęcia › szczegóły przyjęcia",
+      "menu › Przyjęcia › dokument FPO/KPO"
+     ]
+    },
+    "cele": {
+     "Wszystkie punkty 155×44": [
+      "start",
+      "Dziś",
+      "Ceny",
+      "Ceny › Mój cennik",
+      "Ceny › Ceny u konkurencji",
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji",
+      "Magazyn",
+      "Magazyn › Stan magazynu",
+      "Magazyn › Wywozy",
+      "Szef",
+      "Szef › Stan magazynu",
+      "Szef › Wywozy",
+      "menu › Przyjęcia",
+      "menu › Wynik",
+      "menu › Papiery i podatki",
+      "menu › Zadania",
+      "menu › Zgłoszenia",
+      "menu › Eksport, kopia, dziennik",
+      "menu › Punkty skupu",
+      "menu › Podpowiedzi",
+      "menu › Doradca AI"
+     ],
+     "Kościerzyna 116×44": [
+      "start",
+      "Dziś",
+      "Ceny",
+      "Ceny › Mój cennik",
+      "Ceny › Ceny u konkurencji",
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji",
+      "Magazyn",
+      "Magazyn › Stan magazynu",
+      "Magazyn › Wywozy",
+      "Szef",
+      "Szef › Stan magazynu",
+      "Szef › Wywozy",
+      "menu › Przyjęcia",
+      "menu › Wynik",
+      "menu › Papiery i podatki",
+      "menu › Zadania",
+      "menu › Zgłoszenia",
+      "menu › Eksport, kopia, dziennik",
+      "menu › Punkty skupu",
+      "menu › Podpowiedzi",
+      "menu › Doradca AI"
+     ],
+     "Kartuzy 87×44": [
+      "start",
+      "Dziś",
+      "Ceny",
+      "Ceny › Mój cennik",
+      "Ceny › Ceny u konkurencji",
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji",
+      "Magazyn",
+      "Magazyn › Stan magazynu",
+      "Magazyn › Wywozy",
+      "Szef",
+      "Szef › Stan magazynu",
+      "Szef › Wywozy",
+      "menu › Przyjęcia",
+      "menu › Wynik",
+      "menu › Papiery i podatki",
+      "menu › Zadania",
+      "menu › Zgłoszenia",
+      "menu › Eksport, kopia, dziennik",
+      "menu › Punkty skupu",
+      "menu › Podpowiedzi",
+      "menu › Doradca AI"
+     ],
+     "Bytów 76×44": [
+      "start",
+      "Dziś",
+      "Ceny",
+      "Ceny › Mój cennik",
+      "Ceny › Ceny u konkurencji",
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji",
+      "Magazyn",
+      "Magazyn › Stan magazynu",
+      "Magazyn › Wywozy",
+      "Szef",
+      "Szef › Stan magazynu",
+      "Szef › Wywozy",
+      "menu › Przyjęcia",
+      "menu › Wynik",
+      "menu › Papiery i podatki",
+      "menu › Zadania",
+      "menu › Zgłoszenia",
+      "menu › Eksport, kopia, dziennik",
+      "menu › Punkty skupu",
+      "menu › Podpowiedzi",
+      "menu › Doradca AI"
+     ],
+     "Chojnice 92×44": [
+      "start",
+      "Dziś",
+      "Ceny",
+      "Ceny › Mój cennik",
+      "Ceny › Ceny u konkurencji",
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji",
+      "Magazyn",
+      "Magazyn › Stan magazynu",
+      "Magazyn › Wywozy",
+      "Szef",
+      "Szef › Stan magazynu",
+      "Szef › Wywozy",
+      "menu › Przyjęcia",
+      "menu › Wynik",
+      "menu › Papiery i podatki",
+      "menu › Zadania",
+      "menu › Zgłoszenia",
+      "menu › Eksport, kopia, dziennik",
+      "menu › Punkty skupu",
+      "menu › Podpowiedzi",
+      "menu › Doradca AI"
+     ],
+     "BUTTON 44×44": [
+      "start",
+      "start",
+      "start",
+      "Dziś",
+      "Dziś",
+      "Dziś",
+      "Szef",
+      "Szef › Stan magazynu",
+      "Szef › Wywozy"
+     ],
+     "Ustaw cel 105×36": [
+      "start",
+      "Dziś"
+     ],
+     "Wszystkie 101×22": [
+      "start",
+      "Dziś"
+     ],
+     "Mój cennik 173×40": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "Ceny › Ceny u konkurencji",
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji"
+     ],
+     "Ceny u konkurencji 173×40": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "Ceny › Ceny u konkurencji",
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji"
+     ],
+     "BUTTON 46×44": [
+      "Ceny",
+      "Ceny › Mój cennik"
+     ],
+     "Wszystkie 97×36": [
+      "Ceny",
+      "Ceny › Mój cennik"
+     ],
+     "Żelazo i stal 126×36": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "menu › Przyjęcia"
+     ],
+     "Miedź 87×36": [
+      "Ceny",
+      "Ceny › Mój cennik"
+     ],
+     "Aluminium 117×36": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "menu › Przyjęcia"
+     ],
+     "Ołów 80×36": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "menu › Przyjęcia"
+     ],
+     "Cynk 81×36": [
+      "Ceny",
+      "Ceny › Mój cennik"
+     ],
+     "Mieszaniny metali 166×36": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "menu › Przyjęcia"
+     ],
+     "Kable 84×36": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "menu › Przyjęcia"
+     ],
+     "Akumulatory ołowiowe 198×36": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "menu › Przyjęcia"
+     ],
+     "Zużyte urządzenia 170×36": [
+      "Ceny",
+      "Ceny › Mój cennik"
+     ],
+     "+ Dodaj skup 107×28": [
+      "Ceny › Ceny u konkurencji",
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji"
+     ],
+     "Krok 1: Klient 85×6": [
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji"
+     ],
+     "Krok 2: Metal 85×6": [
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji"
+     ],
+     "Krok 3: Waga 85×6": [
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji"
+     ],
+     "Krok 4: Podsumowanie 85×6": [
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji"
+     ],
+     "Stan magazynu 173×40": [
+      "Magazyn",
+      "Magazyn › Stan magazynu",
+      "Magazyn › Wywozy",
+      "Szef",
+      "Szef › Stan magazynu",
+      "Szef › Wywozy"
+     ],
+     "Wywozy 173×40": [
+      "Magazyn",
+      "Magazyn › Stan magazynu",
+      "Magazyn › Wywozy",
+      "Szef",
+      "Szef › Stan magazynu",
+      "Szef › Wywozy"
+     ],
+     "Usuń wydanie 44×44": [
+      "Magazyn",
+      "Magazyn",
+      "Magazyn",
+      "Magazyn",
+      "Magazyn › Stan magazynu",
+      "Magazyn › Stan magazynu",
+      "Magazyn › Stan magazynu",
+      "Magazyn › Stan magazynu"
+     ],
+     "BUTTON 26×26": [
+      "Magazyn › Wywozy",
+      "Magazyn › Wywozy",
+      "Magazyn › Wywozy",
+      "Magazyn › Wywozy",
+      "Szef",
+      "Szef",
+      "Szef",
+      "Szef",
+      "Szef › Stan magazynu",
+      "Szef › Stan magazynu",
+      "Szef › Stan magazynu",
+      "Szef › Stan magazynu",
+      "Szef › Wywozy",
+      "Szef › Wywozy",
+      "Szef › Wywozy",
+      "Szef › Wywozy"
+     ],
+     "Dziś 57×36": [
+      "menu › Przyjęcia"
+     ],
+     "7 dni 60×36": [
+      "menu › Przyjęcia"
+     ],
+     "14 dni 67×36": [
+      "menu › Przyjęcia"
+     ],
+     "30 dni 70×36": [
+      "menu › Przyjęcia"
+     ],
+     "Wszystko 93×36": [
+      "menu › Przyjęcia"
+     ],
+     "Miedź, brąz, mosiądz 189×36": [
+      "menu › Przyjęcia"
+     ],
+     "FPO · osoby 109×36": [
+      "menu › Przyjęcia"
+     ],
+     "KPO · firmy 104×36": [
+      "menu › Przyjęcia"
+     ],
+     "Finanse 115×37": [
+      "menu › Papiery i podatki"
+     ],
+     "Podatki 115×37": [
+      "menu › Papiery i podatki"
+     ],
+     "Więcej 115×37": [
+      "menu › Papiery i podatki"
+     ],
+     "Rozliczenie 99×30": [
+      "menu › Papiery i podatki"
+     ],
+     "Kalkulator zysku 134×30": [
+      "menu › Papiery i podatki"
+     ],
+     "Rentowność 106×30": [
+      "menu › Papiery i podatki"
+     ],
+     "Historia 76×30": [
+      "menu › Papiery i podatki"
+     ],
+     "Więcej liczb (zysk po kosztach, doku 358×44": [
+      "menu › Papiery i podatki"
+     ],
+     "Wszystkie 108×35": [
+      "menu › Zadania"
+     ],
+     "Moje 69×35": [
+      "menu › Zadania"
+     ],
+     "BUTTON 24×24": [
+      "menu › Zadania",
+      "menu › Zadania",
+      "menu › Zadania",
+      "menu › Zadania",
+      "menu › Zadania"
+     ],
+     "⚙️ 40×40": [
+      "menu › Doradca AI"
+     ],
+     "❖ Analiza biznesu 160×39": [
+      "menu › Doradca AI"
+     ],
+     "★ Prezes (CEO) 142×39": [
+      "menu › Doradca AI"
+     ],
+     "◆ Marketing i wzrost 179×39": [
+      "menu › Doradca AI"
+     ],
+     "▲ Pozyskiwanie klientów 207×39": [
+      "menu › Doradca AI"
+     ],
+     "● Księgowość i podatki 195×39": [
+      "menu › Doradca AI"
+     ],
+     "Zamknij 44×44": [
+      "start › szczegóły przyjęcia",
+      "start › dokument FPO/KPO",
+      "menu › Przyjęcia › szczegóły przyjęcia",
+      "menu › Przyjęcia › dokument FPO/KPO"
+     ]
+    }
+   }
+  },
+  "operator/light": {
+   "ekrany": 21,
+   "tekstow": 985,
+   "kontrastZly": 71,
+   "celow": 390,
+   "celowMalych": 130,
+   "przyklady": {
+    "kontrast": {
+     "Twoje pierwsze — zacznij tutaj (3.81:1, 14px)": [
+      "start",
+      "Dziś"
+     ],
+     "Powyżej średniej (2.24:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "kreator",
+      "kreator",
+      "kreator",
+      "kreator",
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Mój cennik",
+      "kreator › Mój cennik",
+      "kreator › Mój cennik",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji",
+      "kreator › Ceny u konkurencji",
+      "kreator › Ceny u konkurencji",
+      "kreator › Ceny u konkurencji",
+      "kreator › Ceny u konkurencji"
+     ],
+     "21,40 zł (2.54:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji"
+     ],
+     "6,00 zł (2.54:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji"
+     ],
+     "1,13 zł (2.54:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji"
+     ],
+     "4,00 zł (2.54:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji"
+     ],
+     "6,50 zł (2.54:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji"
+     ],
+     "Ceny konkurencji uzupełnij ręcznie — dan (4.44:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji"
+     ],
+     "Wydano więcej, niż przyjęto (3.93:1, 15px)": [
+      "Magazyn",
+      "Magazyn › Stan magazynu"
+     ],
+     "Wysoki (4.01:1, 13px)": [
+      "Magazyn › Wywozy",
+      "Więcej",
+      "Więcej › Stan magazynu",
+      "Więcej › Wywozy"
+     ],
+     "Średni (2.8:1, 13px)": [
+      "Magazyn › Wywozy",
+      "Magazyn › Wywozy",
+      "Więcej",
+      "Więcej",
+      "Więcej › Stan magazynu",
+      "Więcej › Stan magazynu",
+      "Więcej › Wywozy",
+      "Więcej › Wywozy"
+     ],
+     "Niski (2.27:1, 13px)": [
+      "Magazyn › Wywozy",
+      "Więcej",
+      "Więcej › Stan magazynu",
+      "Więcej › Wywozy"
+     ],
+     "Wystawić KPO za zeszły tydzień (4.14:1, 14px)": [
+      "menu › Zadania"
+     ],
+     "Nieprzypisane (2.59:1, 13px)": [
+      "menu › Zadania"
+     ],
+     "30 lis (2.59:1, 13px)": [
+      "menu › Zadania"
+     ],
+     "Henryk Jankowski (2.77:1, 14px)": [
+      "start › szczegóły przyjęcia",
+      "start › dokument FPO/KPO",
+      "menu › Przyjęcia › szczegóły przyjęcia",
+      "menu › Przyjęcia › dokument FPO/KPO"
+     ]
+    },
+    "cele": {
+     "BUTTON 44×44": [
+      "start",
+      "start",
+      "start",
+      "Dziś",
+      "Dziś",
+      "Dziś",
+      "Więcej",
+      "Więcej › Stan magazynu",
+      "Więcej › Wywozy"
+     ],
+     "Wszystkie 101×22": [
+      "start",
+      "Dziś"
+     ],
+     "Oznacz jako zrobione 44×44": [
+      "start",
+      "start",
+      "start",
+      "start",
+      "Dziś",
+      "Dziś",
+      "Dziś",
+      "Dziś"
+     ],
+     "Mój cennik 173×40": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "Ceny › Ceny u konkurencji",
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji"
+     ],
+     "Ceny u konkurencji 173×40": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "Ceny › Ceny u konkurencji",
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji"
+     ],
+     "BUTTON 46×44": [
+      "Ceny",
+      "Ceny › Mój cennik"
+     ],
+     "Wszystkie 97×36": [
+      "Ceny",
+      "Ceny › Mój cennik"
+     ],
+     "Żelazo i stal 126×36": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "menu › Przyjęcia"
+     ],
+     "Miedź 87×36": [
+      "Ceny",
+      "Ceny › Mój cennik"
+     ],
+     "Aluminium 117×36": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "menu › Przyjęcia"
+     ],
+     "Ołów 80×36": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "menu › Przyjęcia"
+     ],
+     "Cynk 81×36": [
+      "Ceny",
+      "Ceny › Mój cennik"
+     ],
+     "Mieszaniny metali 166×36": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "menu › Przyjęcia"
+     ],
+     "Kable 84×36": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "menu › Przyjęcia"
+     ],
+     "Akumulatory ołowiowe 198×36": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "menu › Przyjęcia"
+     ],
+     "Zużyte urządzenia 170×36": [
+      "Ceny",
+      "Ceny › Mój cennik"
+     ],
+     "+ Dodaj skup 107×28": [
+      "Ceny › Ceny u konkurencji",
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji"
+     ],
+     "Krok 1: Klient 85×6": [
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji"
+     ],
+     "Krok 2: Metal 85×6": [
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji"
+     ],
+     "Krok 3: Waga 85×6": [
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji"
+     ],
+     "Krok 4: Podsumowanie 85×6": [
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji"
+     ],
+     "Stan magazynu 173×40": [
+      "Magazyn",
+      "Magazyn › Stan magazynu",
+      "Magazyn › Wywozy",
+      "Więcej",
+      "Więcej › Stan magazynu",
+      "Więcej › Wywozy"
+     ],
+     "Wywozy 173×40": [
+      "Magazyn",
+      "Magazyn › Stan magazynu",
+      "Magazyn › Wywozy",
+      "Więcej",
+      "Więcej › Stan magazynu",
+      "Więcej › Wywozy"
+     ],
+     "Usuń wydanie 44×44": [
+      "Magazyn",
+      "Magazyn",
+      "Magazyn",
+      "Magazyn",
+      "Magazyn › Stan magazynu",
+      "Magazyn › Stan magazynu",
+      "Magazyn › Stan magazynu",
+      "Magazyn › Stan magazynu"
+     ],
+     "BUTTON 26×26": [
+      "Magazyn › Wywozy",
+      "Magazyn › Wywozy",
+      "Magazyn › Wywozy",
+      "Magazyn › Wywozy",
+      "Więcej",
+      "Więcej",
+      "Więcej",
+      "Więcej",
+      "Więcej › Stan magazynu",
+      "Więcej › Stan magazynu",
+      "Więcej › Stan magazynu",
+      "Więcej › Stan magazynu",
+      "Więcej › Wywozy",
+      "Więcej › Wywozy",
+      "Więcej › Wywozy",
+      "Więcej › Wywozy"
+     ],
+     "Dziś 57×36": [
+      "menu › Przyjęcia"
+     ],
+     "7 dni 60×36": [
+      "menu › Przyjęcia"
+     ],
+     "14 dni 67×36": [
+      "menu › Przyjęcia"
+     ],
+     "30 dni 70×36": [
+      "menu › Przyjęcia"
+     ],
+     "Wszystko 93×36": [
+      "menu › Przyjęcia"
+     ],
+     "Miedź, brąz, mosiądz 189×36": [
+      "menu › Przyjęcia"
+     ],
+     "FPO · osoby 109×36": [
+      "menu › Przyjęcia"
+     ],
+     "KPO · firmy 104×36": [
+      "menu › Przyjęcia"
+     ],
+     "Wszystkie 108×35": [
+      "menu › Zadania"
+     ],
+     "Moje 69×35": [
+      "menu › Zadania"
+     ],
+     "BUTTON 24×24": [
+      "menu › Zadania",
+      "menu › Zadania",
+      "menu › Zadania",
+      "menu › Zadania",
+      "menu › Zadania"
+     ],
+     "Zamknij 44×44": [
+      "start › szczegóły przyjęcia",
+      "start › dokument FPO/KPO",
+      "menu › Przyjęcia › szczegóły przyjęcia",
+      "menu › Przyjęcia › dokument FPO/KPO"
+     ]
+    }
+   }
+  },
+  "pracownik/light": {
+   "ekrany": 20,
+   "tekstow": 929,
+   "kontrastZly": 68,
+   "celow": 366,
+   "celowMalych": 119,
+   "przyklady": {
+    "kontrast": {
+     "Twoje pierwsze — zacznij tutaj (3.81:1, 14px)": [
+      "start",
+      "Dziś"
+     ],
+     "Powyżej średniej (2.24:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "kreator",
+      "kreator",
+      "kreator",
+      "kreator",
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Mój cennik",
+      "kreator › Mój cennik",
+      "kreator › Mój cennik",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji",
+      "kreator › Ceny u konkurencji",
+      "kreator › Ceny u konkurencji",
+      "kreator › Ceny u konkurencji",
+      "kreator › Ceny u konkurencji"
+     ],
+     "21,40 zł (2.54:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji"
+     ],
+     "6,00 zł (2.54:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji"
+     ],
+     "1,13 zł (2.54:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji"
+     ],
+     "4,00 zł (2.54:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji"
+     ],
+     "6,50 zł (2.54:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji"
+     ],
+     "Ceny konkurencji uzupełnij ręcznie — dan (4.44:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji"
+     ],
+     "Wydano więcej, niż przyjęto (3.93:1, 15px)": [
+      "Magazyn",
+      "Magazyn › Stan magazynu"
+     ],
+     "Wysoki (4.01:1, 13px)": [
+      "Magazyn › Wywozy",
+      "Więcej",
+      "Więcej › Stan magazynu",
+      "Więcej › Wywozy"
+     ],
+     "Średni (2.8:1, 13px)": [
+      "Magazyn › Wywozy",
+      "Magazyn › Wywozy",
+      "Więcej",
+      "Więcej",
+      "Więcej › Stan magazynu",
+      "Więcej › Stan magazynu",
+      "Więcej › Wywozy",
+      "Więcej › Wywozy"
+     ],
+     "Niski (2.27:1, 13px)": [
+      "Magazyn › Wywozy",
+      "Więcej",
+      "Więcej › Stan magazynu",
+      "Więcej › Wywozy"
+     ],
+     "Henryk Jankowski (2.77:1, 14px)": [
+      "start › szczegóły przyjęcia",
+      "start › dokument FPO/KPO",
+      "menu › Przyjęcia › szczegóły przyjęcia",
+      "menu › Przyjęcia › dokument FPO/KPO"
+     ]
+    },
+    "cele": {
+     "BUTTON 44×44": [
+      "start",
+      "Dziś",
+      "Więcej",
+      "Więcej › Stan magazynu",
+      "Więcej › Wywozy"
+     ],
+     "Wszystkie 101×22": [
+      "start",
+      "Dziś"
+     ],
+     "Oznacz jako zrobione 44×44": [
+      "start",
+      "start",
+      "start",
+      "start",
+      "Dziś",
+      "Dziś",
+      "Dziś",
+      "Dziś"
+     ],
+     "Mój cennik 173×40": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "Ceny › Ceny u konkurencji",
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji"
+     ],
+     "Ceny u konkurencji 173×40": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "Ceny › Ceny u konkurencji",
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji"
+     ],
+     "BUTTON 46×44": [
+      "Ceny",
+      "Ceny › Mój cennik"
+     ],
+     "Wszystkie 97×36": [
+      "Ceny",
+      "Ceny › Mój cennik"
+     ],
+     "Żelazo i stal 126×36": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "menu › Przyjęcia"
+     ],
+     "Miedź 87×36": [
+      "Ceny",
+      "Ceny › Mój cennik"
+     ],
+     "Aluminium 117×36": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "menu › Przyjęcia"
+     ],
+     "Ołów 80×36": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "menu › Przyjęcia"
+     ],
+     "Cynk 81×36": [
+      "Ceny",
+      "Ceny › Mój cennik"
+     ],
+     "Mieszaniny metali 166×36": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "menu › Przyjęcia"
+     ],
+     "Kable 84×36": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "menu › Przyjęcia"
+     ],
+     "Akumulatory ołowiowe 198×36": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "menu › Przyjęcia"
+     ],
+     "Zużyte urządzenia 170×36": [
+      "Ceny",
+      "Ceny › Mój cennik"
+     ],
+     "+ Dodaj skup 107×28": [
+      "Ceny › Ceny u konkurencji",
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji"
+     ],
+     "Krok 1: Klient 85×6": [
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji"
+     ],
+     "Krok 2: Metal 85×6": [
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji"
+     ],
+     "Krok 3: Waga 85×6": [
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji"
+     ],
+     "Krok 4: Podsumowanie 85×6": [
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji"
+     ],
+     "Stan magazynu 173×40": [
+      "Magazyn",
+      "Magazyn › Stan magazynu",
+      "Magazyn › Wywozy",
+      "Więcej",
+      "Więcej › Stan magazynu",
+      "Więcej › Wywozy"
+     ],
+     "Wywozy 173×40": [
+      "Magazyn",
+      "Magazyn › Stan magazynu",
+      "Magazyn › Wywozy",
+      "Więcej",
+      "Więcej › Stan magazynu",
+      "Więcej › Wywozy"
+     ],
+     "Usuń wydanie 44×44": [
+      "Magazyn",
+      "Magazyn",
+      "Magazyn",
+      "Magazyn",
+      "Magazyn › Stan magazynu",
+      "Magazyn › Stan magazynu",
+      "Magazyn › Stan magazynu",
+      "Magazyn › Stan magazynu"
+     ],
+     "BUTTON 26×26": [
+      "Magazyn › Wywozy",
+      "Magazyn › Wywozy",
+      "Magazyn › Wywozy",
+      "Magazyn › Wywozy",
+      "Więcej",
+      "Więcej",
+      "Więcej",
+      "Więcej",
+      "Więcej › Stan magazynu",
+      "Więcej › Stan magazynu",
+      "Więcej › Stan magazynu",
+      "Więcej › Stan magazynu",
+      "Więcej › Wywozy",
+      "Więcej › Wywozy",
+      "Więcej › Wywozy",
+      "Więcej › Wywozy"
+     ],
+     "Dziś 57×36": [
+      "menu › Przyjęcia"
+     ],
+     "7 dni 60×36": [
+      "menu › Przyjęcia"
+     ],
+     "14 dni 67×36": [
+      "menu › Przyjęcia"
+     ],
+     "30 dni 70×36": [
+      "menu › Przyjęcia"
+     ],
+     "Wszystko 93×36": [
+      "menu › Przyjęcia"
+     ],
+     "Miedź, brąz, mosiądz 189×36": [
+      "menu › Przyjęcia"
+     ],
+     "FPO · osoby 109×36": [
+      "menu › Przyjęcia"
+     ],
+     "KPO · firmy 104×36": [
+      "menu › Przyjęcia"
+     ],
+     "Zamknij 44×44": [
+      "start › szczegóły przyjęcia",
+      "start › dokument FPO/KPO",
+      "menu › Przyjęcia › szczegóły przyjęcia",
+      "menu › Przyjęcia › dokument FPO/KPO"
+     ]
+    }
+   }
+  },
+  "kierowca/light": {
+   "ekrany": 5,
+   "tekstow": 180,
+   "kontrastZly": 8,
+   "celow": 56,
+   "celowMalych": 33,
+   "przyklady": {
+    "kontrast": {
+     "Wysoki (4.01:1, 13px)": [
+      "Wywozy",
+      "Więcej"
+     ],
+     "Średni (2.8:1, 13px)": [
+      "Wywozy",
+      "Wywozy",
+      "Więcej",
+      "Więcej"
+     ],
+     "Niski (2.27:1, 13px)": [
+      "Wywozy",
+      "Więcej"
+     ]
+    },
+    "cele": {
+     "Nawiguj 159×45": [
+      "start",
+      "start",
+      "start",
+      "start",
+      "Dziś",
+      "Dziś",
+      "Dziś",
+      "Dziś"
+     ],
+     "Zadzwoń 159×45": [
+      "start",
+      "start",
+      "start",
+      "start",
+      "Dziś",
+      "Dziś",
+      "Dziś",
+      "Dziś"
+     ],
+     "Odebrane 326×47": [
+      "start",
+      "start",
+      "start",
+      "start",
+      "Dziś",
+      "Dziś",
+      "Dziś",
+      "Dziś"
+     ],
+     "BUTTON 26×26": [
+      "Wywozy",
+      "Wywozy",
+      "Wywozy",
+      "Wywozy",
+      "Więcej",
+      "Więcej",
+      "Więcej",
+      "Więcej"
+     ],
+     "BUTTON 44×44": [
+      "Więcej"
+     ]
+    }
+   }
+  },
+  "controller/light": {
+   "ekrany": 14,
+   "tekstow": 495,
+   "kontrastZly": 48,
+   "celow": 192,
+   "celowMalych": 73,
+   "przyklady": {
+    "kontrast": {
+     "Powyżej średniej (2.24:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Więcej",
+      "Więcej",
+      "Więcej",
+      "Więcej",
+      "Więcej",
+      "Więcej › Mój cennik",
+      "Więcej › Mój cennik",
+      "Więcej › Mój cennik",
+      "Więcej › Mój cennik",
+      "Więcej › Mój cennik",
+      "Więcej › Ceny u konkurencji",
+      "Więcej › Ceny u konkurencji",
+      "Więcej › Ceny u konkurencji",
+      "Więcej › Ceny u konkurencji",
+      "Więcej › Ceny u konkurencji"
+     ],
+     "21,40 zł (2.54:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "Więcej",
+      "Więcej › Mój cennik",
+      "Więcej › Ceny u konkurencji"
+     ],
+     "6,00 zł (2.54:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "Więcej",
+      "Więcej › Mój cennik",
+      "Więcej › Ceny u konkurencji"
+     ],
+     "1,13 zł (2.54:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "Więcej",
+      "Więcej › Mój cennik",
+      "Więcej › Ceny u konkurencji"
+     ],
+     "4,00 zł (2.54:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "Więcej",
+      "Więcej › Mój cennik",
+      "Więcej › Ceny u konkurencji"
+     ],
+     "6,50 zł (2.54:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "Więcej",
+      "Więcej › Mój cennik",
+      "Więcej › Ceny u konkurencji"
+     ],
+     "Ceny konkurencji uzupełnij ręcznie — dan (4.44:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "Więcej",
+      "Więcej › Mój cennik",
+      "Więcej › Ceny u konkurencji"
+     ],
+     "Henryk Jankowski (2.77:1, 14px)": [
+      "start › szczegóły przyjęcia",
+      "start › dokument FPO/KPO",
+      "menu › Przyjęcia › szczegóły przyjęcia",
+      "menu › Przyjęcia › dokument FPO/KPO"
+     ]
+    },
+    "cele": {
+     "BUTTON 44×44": [
+      "start",
+      "start",
+      "Dziś",
+      "Dziś",
+      "Więcej",
+      "Więcej › Mój cennik",
+      "Więcej › Ceny u konkurencji"
+     ],
+     "Wszystkie 101×22": [
+      "start",
+      "Dziś"
+     ],
+     "Oznacz jako zrobione 44×44": [
+      "start",
+      "start",
+      "start",
+      "start",
+      "Dziś",
+      "Dziś",
+      "Dziś",
+      "Dziś"
+     ],
+     "Mój cennik 173×40": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "Ceny › Ceny u konkurencji",
+      "Więcej",
+      "Więcej › Mój cennik",
+      "Więcej › Ceny u konkurencji"
+     ],
+     "Ceny u konkurencji 173×40": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "Ceny › Ceny u konkurencji",
+      "Więcej",
+      "Więcej › Mój cennik",
+      "Więcej › Ceny u konkurencji"
+     ],
+     "BUTTON 46×44": [
+      "Ceny",
+      "Ceny › Mój cennik"
+     ],
+     "Wszystkie 97×36": [
+      "Ceny",
+      "Ceny › Mój cennik"
+     ],
+     "Żelazo i stal 126×36": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "menu › Przyjęcia"
+     ],
+     "Miedź 87×36": [
+      "Ceny",
+      "Ceny › Mój cennik"
+     ],
+     "Aluminium 117×36": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "menu › Przyjęcia"
+     ],
+     "Ołów 80×36": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "menu › Przyjęcia"
+     ],
+     "Cynk 81×36": [
+      "Ceny",
+      "Ceny › Mój cennik"
+     ],
+     "Mieszaniny metali 166×36": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "menu › Przyjęcia"
+     ],
+     "Kable 84×36": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "menu › Przyjęcia"
+     ],
+     "Akumulatory ołowiowe 198×36": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "menu › Przyjęcia"
+     ],
+     "Zużyte urządzenia 170×36": [
+      "Ceny",
+      "Ceny › Mój cennik"
+     ],
+     "+ Dodaj skup 107×28": [
+      "Ceny › Ceny u konkurencji",
+      "Więcej",
+      "Więcej › Mój cennik",
+      "Więcej › Ceny u konkurencji"
+     ],
+     "Dziś 57×36": [
+      "menu › Przyjęcia"
+     ],
+     "7 dni 60×36": [
+      "menu › Przyjęcia"
+     ],
+     "14 dni 67×36": [
+      "menu › Przyjęcia"
+     ],
+     "30 dni 70×36": [
+      "menu › Przyjęcia"
+     ],
+     "Wszystko 93×36": [
+      "menu › Przyjęcia"
+     ],
+     "Miedź, brąz, mosiądz 189×36": [
+      "menu › Przyjęcia"
+     ],
+     "FPO · osoby 109×36": [
+      "menu › Przyjęcia"
+     ],
+     "KPO · firmy 104×36": [
+      "menu › Przyjęcia"
+     ],
+     "Zamknij 44×44": [
+      "start › szczegóły przyjęcia",
+      "start › dokument FPO/KPO",
+      "menu › Przyjęcia › szczegóły przyjęcia",
+      "menu › Przyjęcia › dokument FPO/KPO"
+     ]
+    }
+   }
+  },
+  "marketing/light": {
+   "ekrany": 13,
+   "tekstow": 531,
+   "kontrastZly": 62,
+   "celow": 137,
+   "celowMalych": 61,
+   "przyklady": {
+    "kontrast": {
+     "Powyżej średniej (2.24:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Więcej",
+      "Więcej",
+      "Więcej",
+      "Więcej",
+      "Więcej",
+      "Więcej › Mój cennik",
+      "Więcej › Mój cennik",
+      "Więcej › Mój cennik",
+      "Więcej › Mój cennik",
+      "Więcej › Mój cennik",
+      "Więcej › Ceny u konkurencji",
+      "Więcej › Ceny u konkurencji",
+      "Więcej › Ceny u konkurencji",
+      "Więcej › Ceny u konkurencji",
+      "Więcej › Ceny u konkurencji"
+     ],
+     "21,40 zł (2.54:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "Więcej",
+      "Więcej › Mój cennik",
+      "Więcej › Ceny u konkurencji"
+     ],
+     "6,00 zł (2.54:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "Więcej",
+      "Więcej › Mój cennik",
+      "Więcej › Ceny u konkurencji"
+     ],
+     "1,13 zł (2.54:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "Więcej",
+      "Więcej › Mój cennik",
+      "Więcej › Ceny u konkurencji"
+     ],
+     "4,00 zł (2.54:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "Więcej",
+      "Więcej › Mój cennik",
+      "Więcej › Ceny u konkurencji"
+     ],
+     "6,50 zł (2.54:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "Więcej",
+      "Więcej › Mój cennik",
+      "Więcej › Ceny u konkurencji"
+     ],
+     "Ceny konkurencji uzupełnij ręcznie — dan (4.44:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "Więcej",
+      "Więcej › Mój cennik",
+      "Więcej › Ceny u konkurencji"
+     ],
+     "Gotówka (3.91:1, 12px)": [
+      "menu › Podpowiedzi"
+     ],
+     "Gotówka (4.45:1, 12px)": [
+      "menu › Podpowiedzi",
+      "menu › Podpowiedzi",
+      "menu › Podpowiedzi",
+      "menu › Podpowiedzi"
+     ],
+     "Waga (4.45:1, 12px)": [
+      "menu › Podpowiedzi",
+      "menu › Podpowiedzi",
+      "menu › Podpowiedzi",
+      "menu › Podpowiedzi",
+      "menu › Podpowiedzi",
+      "menu › Podpowiedzi",
+      "menu › Podpowiedzi"
+     ],
+     "AI (3.52:1, 11px)": [
+      "menu › Doradca AI"
+     ],
+     "Analiza biznesu (1.95:1, 14px)": [
+      "menu › Doradca AI"
+     ],
+     "Rekomendacje (2.27:1, 12px)": [
+      "menu › Doradca AI"
+     ],
+     "Analiza liczona na żywo z Twoich danych  (4.44:1, 12px)": [
+      "menu › Doradca AI"
+     ],
+     "Henryk Jankowski (2.77:1, 14px)": [
+      "start › szczegóły przyjęcia",
+      "start › dokument FPO/KPO"
+     ]
+    },
+    "cele": {
+     "BUTTON 44×44": [
+      "start",
+      "Dziś",
+      "Więcej",
+      "Więcej › Mój cennik",
+      "Więcej › Ceny u konkurencji"
+     ],
+     "Wszystkie 101×22": [
+      "start",
+      "Dziś"
+     ],
+     "Oznacz jako zrobione 44×44": [
+      "start",
+      "start",
+      "start",
+      "start",
+      "Dziś",
+      "Dziś",
+      "Dziś",
+      "Dziś"
+     ],
+     "Mój cennik 173×40": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "Ceny › Ceny u konkurencji",
+      "Więcej",
+      "Więcej › Mój cennik",
+      "Więcej › Ceny u konkurencji"
+     ],
+     "Ceny u konkurencji 173×40": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "Ceny › Ceny u konkurencji",
+      "Więcej",
+      "Więcej › Mój cennik",
+      "Więcej › Ceny u konkurencji"
+     ],
+     "BUTTON 46×44": [
+      "Ceny",
+      "Ceny › Mój cennik"
+     ],
+     "Wszystkie 97×36": [
+      "Ceny",
+      "Ceny › Mój cennik"
+     ],
+     "Żelazo i stal 126×36": [
+      "Ceny",
+      "Ceny › Mój cennik"
+     ],
+     "Miedź 87×36": [
+      "Ceny",
+      "Ceny › Mój cennik"
+     ],
+     "Aluminium 117×36": [
+      "Ceny",
+      "Ceny › Mój cennik"
+     ],
+     "Ołów 80×36": [
+      "Ceny",
+      "Ceny › Mój cennik"
+     ],
+     "Cynk 81×36": [
+      "Ceny",
+      "Ceny › Mój cennik"
+     ],
+     "Mieszaniny metali 166×36": [
+      "Ceny",
+      "Ceny › Mój cennik"
+     ],
+     "Kable 84×36": [
+      "Ceny",
+      "Ceny › Mój cennik"
+     ],
+     "Akumulatory ołowiowe 198×36": [
+      "Ceny",
+      "Ceny › Mój cennik"
+     ],
+     "Zużyte urządzenia 170×36": [
+      "Ceny",
+      "Ceny › Mój cennik"
+     ],
+     "+ Dodaj skup 107×28": [
+      "Ceny › Ceny u konkurencji",
+      "Więcej",
+      "Więcej › Mój cennik",
+      "Więcej › Ceny u konkurencji"
+     ],
+     "⚙️ 40×40": [
+      "menu › Doradca AI"
+     ],
+     "❖ Analiza biznesu 160×39": [
+      "menu › Doradca AI"
+     ],
+     "★ Prezes (CEO) 142×39": [
+      "menu › Doradca AI"
+     ],
+     "◆ Marketing i wzrost 179×39": [
+      "menu › Doradca AI"
+     ],
+     "▲ Pozyskiwanie klientów 207×39": [
+      "menu › Doradca AI"
+     ],
+     "● Księgowość i podatki 195×39": [
+      "menu › Doradca AI"
+     ],
+     "Zamknij 44×44": [
+      "start › szczegóły przyjęcia",
+      "start › dokument FPO/KPO"
+     ]
+    }
+   }
+  },
+  "accountant/light": {
+   "ekrany": 17,
+   "tekstow": 633,
+   "kontrastZly": 66,
+   "celow": 227,
+   "celowMalych": 87,
+   "przyklady": {
+    "kontrast": {
+     "Powyżej średniej (2.24:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Więcej",
+      "Więcej",
+      "Więcej",
+      "Więcej",
+      "Więcej",
+      "Więcej › Mój cennik",
+      "Więcej › Mój cennik",
+      "Więcej › Mój cennik",
+      "Więcej › Mój cennik",
+      "Więcej › Mój cennik",
+      "Więcej › Ceny u konkurencji",
+      "Więcej › Ceny u konkurencji",
+      "Więcej › Ceny u konkurencji",
+      "Więcej › Ceny u konkurencji",
+      "Więcej › Ceny u konkurencji"
+     ],
+     "21,40 zł (2.54:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "Więcej",
+      "Więcej › Mój cennik",
+      "Więcej › Ceny u konkurencji"
+     ],
+     "6,00 zł (2.54:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "Więcej",
+      "Więcej › Mój cennik",
+      "Więcej › Ceny u konkurencji"
+     ],
+     "1,13 zł (2.54:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "Więcej",
+      "Więcej › Mój cennik",
+      "Więcej › Ceny u konkurencji"
+     ],
+     "4,00 zł (2.54:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "Więcej",
+      "Więcej › Mój cennik",
+      "Więcej › Ceny u konkurencji"
+     ],
+     "6,50 zł (2.54:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "Więcej",
+      "Więcej › Mój cennik",
+      "Więcej › Ceny u konkurencji"
+     ],
+     "Ceny konkurencji uzupełnij ręcznie — dan (4.44:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "Więcej",
+      "Więcej › Mój cennik",
+      "Więcej › Ceny u konkurencji"
+     ],
+     "Marża zrealizowana (4.06:1, 13px)": [
+      "menu › Papiery i podatki"
+     ],
+     "Wartości pomocnicze — nie zastępują prof (4.44:1, 13px)": [
+      "menu › Papiery i podatki"
+     ],
+     "Gotówka (3.91:1, 12px)": [
+      "menu › Podpowiedzi"
+     ],
+     "Gotówka (4.45:1, 12px)": [
+      "menu › Podpowiedzi",
+      "menu › Podpowiedzi",
+      "menu › Podpowiedzi",
+      "menu › Podpowiedzi"
+     ],
+     "Waga (4.45:1, 12px)": [
+      "menu › Podpowiedzi",
+      "menu › Podpowiedzi",
+      "menu › Podpowiedzi",
+      "menu › Podpowiedzi",
+      "menu › Podpowiedzi",
+      "menu › Podpowiedzi",
+      "menu › Podpowiedzi"
+     ],
+     "AI (3.52:1, 11px)": [
+      "menu › Doradca AI"
+     ],
+     "Analiza biznesu (1.95:1, 14px)": [
+      "menu › Doradca AI"
+     ],
+     "Rekomendacje (2.27:1, 12px)": [
+      "menu › Doradca AI"
+     ],
+     "Analiza liczona na żywo z Twoich danych  (4.44:1, 12px)": [
+      "menu › Doradca AI"
+     ],
+     "Henryk Jankowski (2.77:1, 14px)": [
+      "start › szczegóły przyjęcia",
+      "start › dokument FPO/KPO",
+      "menu › Przyjęcia › szczegóły przyjęcia",
+      "menu › Przyjęcia › dokument FPO/KPO"
+     ]
+    },
+    "cele": {
+     "BUTTON 44×44": [
+      "start",
+      "start",
+      "Dziś",
+      "Dziś",
+      "Więcej",
+      "Więcej › Mój cennik",
+      "Więcej › Ceny u konkurencji"
+     ],
+     "Wszystkie 101×22": [
+      "start",
+      "Dziś"
+     ],
+     "Oznacz jako zrobione 44×44": [
+      "start",
+      "start",
+      "start",
+      "start",
+      "Dziś",
+      "Dziś",
+      "Dziś",
+      "Dziś"
+     ],
+     "Mój cennik 173×40": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "Ceny › Ceny u konkurencji",
+      "Więcej",
+      "Więcej › Mój cennik",
+      "Więcej › Ceny u konkurencji"
+     ],
+     "Ceny u konkurencji 173×40": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "Ceny › Ceny u konkurencji",
+      "Więcej",
+      "Więcej › Mój cennik",
+      "Więcej › Ceny u konkurencji"
+     ],
+     "BUTTON 46×44": [
+      "Ceny",
+      "Ceny › Mój cennik"
+     ],
+     "Wszystkie 97×36": [
+      "Ceny",
+      "Ceny › Mój cennik"
+     ],
+     "Żelazo i stal 126×36": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "menu › Przyjęcia"
+     ],
+     "Miedź 87×36": [
+      "Ceny",
+      "Ceny › Mój cennik"
+     ],
+     "Aluminium 117×36": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "menu › Przyjęcia"
+     ],
+     "Ołów 80×36": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "menu › Przyjęcia"
+     ],
+     "Cynk 81×36": [
+      "Ceny",
+      "Ceny › Mój cennik"
+     ],
+     "Mieszaniny metali 166×36": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "menu › Przyjęcia"
+     ],
+     "Kable 84×36": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "menu › Przyjęcia"
+     ],
+     "Akumulatory ołowiowe 198×36": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "menu › Przyjęcia"
+     ],
+     "Zużyte urządzenia 170×36": [
+      "Ceny",
+      "Ceny › Mój cennik"
+     ],
+     "+ Dodaj skup 107×28": [
+      "Ceny › Ceny u konkurencji",
+      "Więcej",
+      "Więcej › Mój cennik",
+      "Więcej › Ceny u konkurencji"
+     ],
+     "Dziś 57×36": [
+      "menu › Przyjęcia"
+     ],
+     "7 dni 60×36": [
+      "menu › Przyjęcia"
+     ],
+     "14 dni 67×36": [
+      "menu › Przyjęcia"
+     ],
+     "30 dni 70×36": [
+      "menu › Przyjęcia"
+     ],
+     "Wszystko 93×36": [
+      "menu › Przyjęcia"
+     ],
+     "Miedź, brąz, mosiądz 189×36": [
+      "menu › Przyjęcia"
+     ],
+     "FPO · osoby 109×36": [
+      "menu › Przyjęcia"
+     ],
+     "KPO · firmy 104×36": [
+      "menu › Przyjęcia"
+     ],
+     "Finanse 115×37": [
+      "menu › Papiery i podatki"
+     ],
+     "Podatki 115×37": [
+      "menu › Papiery i podatki"
+     ],
+     "Więcej 115×37": [
+      "menu › Papiery i podatki"
+     ],
+     "Rozliczenie 99×30": [
+      "menu › Papiery i podatki"
+     ],
+     "Kalkulator zysku 134×30": [
+      "menu › Papiery i podatki"
+     ],
+     "Rentowność 106×30": [
+      "menu › Papiery i podatki"
+     ],
+     "Historia 76×30": [
+      "menu › Papiery i podatki"
+     ],
+     "Więcej liczb (zysk po kosztach, doku 358×44": [
+      "menu › Papiery i podatki"
+     ],
+     "⚙️ 40×40": [
+      "menu › Doradca AI"
+     ],
+     "❖ Analiza biznesu 160×39": [
+      "menu › Doradca AI"
+     ],
+     "★ Prezes (CEO) 142×39": [
+      "menu › Doradca AI"
+     ],
+     "◆ Marketing i wzrost 179×39": [
+      "menu › Doradca AI"
+     ],
+     "▲ Pozyskiwanie klientów 207×39": [
+      "menu › Doradca AI"
+     ],
+     "● Księgowość i podatki 195×39": [
+      "menu › Doradca AI"
+     ],
+     "Zamknij 44×44": [
+      "start › szczegóły przyjęcia",
+      "start › dokument FPO/KPO",
+      "menu › Przyjęcia › szczegóły przyjęcia",
+      "menu › Przyjęcia › dokument FPO/KPO"
+     ]
+    }
+   }
+  },
+  "owner/dark": {
+   "ekrany": 27,
+   "tekstow": 1578,
+   "kontrastZly": 117,
+   "celow": 637,
+   "celowMalych": 253,
+   "przyklady": {
+    "kontrast": {
+     "21,40 zł (2.54:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji"
+     ],
+     "min konk: (4.42:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "kreator",
+      "kreator",
+      "kreator",
+      "kreator",
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Mój cennik",
+      "kreator › Mój cennik",
+      "kreator › Mój cennik",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji",
+      "kreator › Ceny u konkurencji",
+      "kreator › Ceny u konkurencji",
+      "kreator › Ceny u konkurencji",
+      "kreator › Ceny u konkurencji"
+     ],
+     "śr: (4.42:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "kreator",
+      "kreator",
+      "kreator",
+      "kreator",
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Mój cennik",
+      "kreator › Mój cennik",
+      "kreator › Mój cennik",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji",
+      "kreator › Ceny u konkurencji",
+      "kreator › Ceny u konkurencji",
+      "kreator › Ceny u konkurencji",
+      "kreator › Ceny u konkurencji"
+     ],
+     "max konk: (4.42:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "kreator",
+      "kreator",
+      "kreator",
+      "kreator",
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Mój cennik",
+      "kreator › Mój cennik",
+      "kreator › Mój cennik",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji",
+      "kreator › Ceny u konkurencji",
+      "kreator › Ceny u konkurencji",
+      "kreator › Ceny u konkurencji",
+      "kreator › Ceny u konkurencji"
+     ],
+     "6,00 zł (2.54:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji"
+     ],
+     "1,13 zł (2.54:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji"
+     ],
+     "4,00 zł (2.54:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji"
+     ],
+     "6,50 zł (2.54:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji"
+     ],
+     "Wysoki (3.41:1, 13px)": [
+      "Magazyn › Wywozy",
+      "Szef",
+      "Szef › Stan magazynu",
+      "Szef › Wywozy"
+     ],
+     "Rozliczenie (2.54:1, 14px)": [
+      "menu › Papiery i podatki"
+     ],
+     "Nieprzypisane (3:1, 13px)": [
+      "menu › Zadania"
+     ],
+     "30 lis (3:1, 13px)": [
+      "menu › Zadania"
+     ],
+     "Ukryj (4.34:1, 16px)": [
+      "menu › Punkty skupu",
+      "menu › Punkty skupu",
+      "menu › Punkty skupu",
+      "menu › Punkty skupu"
+     ],
+     "ZłomPol Sp. z o.o. · 27.11.2026 (4.42:1, 13px)": [
+      "menu › Podpowiedzi"
+     ],
+     "Tomasz Lewandowski · 27.11.2026 (4.42:1, 13px)": [
+      "menu › Podpowiedzi"
+     ],
+     "Stal-Serwis · 26.11.2026 (4.42:1, 13px)": [
+      "menu › Podpowiedzi",
+      "menu › Podpowiedzi"
+     ],
+     "Instal-Bud Sp. z o.o. · 23.11.2026 (4.42:1, 13px)": [
+      "menu › Podpowiedzi"
+     ],
+     "Henryk Jankowski · 20.11.2026 (4.42:1, 13px)": [
+      "menu › Podpowiedzi"
+     ],
+     "Grzegorz Woźniak · 19.11.2026 (4.42:1, 13px)": [
+      "menu › Podpowiedzi"
+     ],
+     "Elektro-Mont Sp. j. · 18.11.2026 (4.42:1, 13px)": [
+      "menu › Podpowiedzi",
+      "menu › Podpowiedzi"
+     ],
+     "Instal-Bud Sp. z o.o. · 17.11.2026 (4.42:1, 13px)": [
+      "menu › Podpowiedzi"
+     ],
+     "Marek Kowalczyk · 13.11.2026 (4.42:1, 13px)": [
+      "menu › Podpowiedzi"
+     ],
+     "Henryk Jankowski · 11.11.2026 (4.42:1, 13px)": [
+      "menu › Podpowiedzi"
+     ],
+     "Anna Wiśniewska · 9.11.2026 (4.42:1, 13px)": [
+      "menu › Podpowiedzi"
+     ],
+     "Ryszard Kozłowski · 9.11.2026 (4.42:1, 13px)": [
+      "menu › Podpowiedzi"
+     ],
+     "Hydro-Instal Sp. z o.o. · 5.11.2026 (4.42:1, 13px)": [
+      "menu › Podpowiedzi"
+     ],
+     "Stal-Serwis · 4.11.2026 (4.42:1, 13px)": [
+      "menu › Podpowiedzi"
+     ],
+     "Krzysztof Wójcik · 2.11.2026 (4.42:1, 13px)": [
+      "menu › Podpowiedzi"
+     ],
+     "Wydatki na skup (4.42:1, 12px)": [
+      "menu › Doradca AI"
+     ],
+     "Co napędza Twój biznes (4.42:1, 12px)": [
+      "menu › Doradca AI"
+     ],
+     "Wartość magazynu (4.42:1, 12px)": [
+      "menu › Doradca AI"
+     ],
+     "Gotówka w obrocie (4.42:1, 12px)": [
+      "menu › Doradca AI"
+     ],
+     "Najlepsi dostawcy (4.42:1, 12px)": [
+      "menu › Doradca AI"
+     ],
+     "Demontaż-Pro (3.42:1, 14px)": [
+      "start › szczegóły przyjęcia",
+      "start › dokument FPO/KPO",
+      "menu › Przyjęcia › szczegóły przyjęcia",
+      "menu › Przyjęcia › dokument FPO/KPO"
+     ]
+    },
+    "cele": {
+     "Wszystkie punkty 155×44": [
+      "start",
+      "Dziś",
+      "Ceny",
+      "Ceny › Mój cennik",
+      "Ceny › Ceny u konkurencji",
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji",
+      "Magazyn",
+      "Magazyn › Stan magazynu",
+      "Magazyn › Wywozy",
+      "Szef",
+      "Szef › Stan magazynu",
+      "Szef › Wywozy",
+      "menu › Przyjęcia",
+      "menu › Wynik",
+      "menu › Papiery i podatki",
+      "menu › Zadania",
+      "menu › Zgłoszenia",
+      "menu › Eksport, kopia, dziennik",
+      "menu › Punkty skupu",
+      "menu › Podpowiedzi",
+      "menu › Doradca AI"
+     ],
+     "Kościerzyna 116×44": [
+      "start",
+      "Dziś",
+      "Ceny",
+      "Ceny › Mój cennik",
+      "Ceny › Ceny u konkurencji",
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji",
+      "Magazyn",
+      "Magazyn › Stan magazynu",
+      "Magazyn › Wywozy",
+      "Szef",
+      "Szef › Stan magazynu",
+      "Szef › Wywozy",
+      "menu › Przyjęcia",
+      "menu › Wynik",
+      "menu › Papiery i podatki",
+      "menu › Zadania",
+      "menu › Zgłoszenia",
+      "menu › Eksport, kopia, dziennik",
+      "menu › Punkty skupu",
+      "menu › Podpowiedzi",
+      "menu › Doradca AI"
+     ],
+     "Kartuzy 87×44": [
+      "start",
+      "Dziś",
+      "Ceny",
+      "Ceny › Mój cennik",
+      "Ceny › Ceny u konkurencji",
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji",
+      "Magazyn",
+      "Magazyn › Stan magazynu",
+      "Magazyn › Wywozy",
+      "Szef",
+      "Szef › Stan magazynu",
+      "Szef › Wywozy",
+      "menu › Przyjęcia",
+      "menu › Wynik",
+      "menu › Papiery i podatki",
+      "menu › Zadania",
+      "menu › Zgłoszenia",
+      "menu › Eksport, kopia, dziennik",
+      "menu › Punkty skupu",
+      "menu › Podpowiedzi",
+      "menu › Doradca AI"
+     ],
+     "Bytów 76×44": [
+      "start",
+      "Dziś",
+      "Ceny",
+      "Ceny › Mój cennik",
+      "Ceny › Ceny u konkurencji",
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji",
+      "Magazyn",
+      "Magazyn › Stan magazynu",
+      "Magazyn › Wywozy",
+      "Szef",
+      "Szef › Stan magazynu",
+      "Szef › Wywozy",
+      "menu › Przyjęcia",
+      "menu › Wynik",
+      "menu › Papiery i podatki",
+      "menu › Zadania",
+      "menu › Zgłoszenia",
+      "menu › Eksport, kopia, dziennik",
+      "menu › Punkty skupu",
+      "menu › Podpowiedzi",
+      "menu › Doradca AI"
+     ],
+     "Chojnice 92×44": [
+      "start",
+      "Dziś",
+      "Ceny",
+      "Ceny › Mój cennik",
+      "Ceny › Ceny u konkurencji",
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji",
+      "Magazyn",
+      "Magazyn › Stan magazynu",
+      "Magazyn › Wywozy",
+      "Szef",
+      "Szef › Stan magazynu",
+      "Szef › Wywozy",
+      "menu › Przyjęcia",
+      "menu › Wynik",
+      "menu › Papiery i podatki",
+      "menu › Zadania",
+      "menu › Zgłoszenia",
+      "menu › Eksport, kopia, dziennik",
+      "menu › Punkty skupu",
+      "menu › Podpowiedzi",
+      "menu › Doradca AI"
+     ],
+     "BUTTON 44×44": [
+      "start",
+      "start",
+      "start",
+      "Dziś",
+      "Dziś",
+      "Dziś",
+      "Szef",
+      "Szef › Stan magazynu",
+      "Szef › Wywozy"
+     ],
+     "Ustaw cel 105×36": [
+      "start",
+      "Dziś"
+     ],
+     "Wszystkie 101×22": [
+      "start",
+      "Dziś"
+     ],
+     "Mój cennik 173×40": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "Ceny › Ceny u konkurencji",
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji"
+     ],
+     "Ceny u konkurencji 173×40": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "Ceny › Ceny u konkurencji",
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji"
+     ],
+     "BUTTON 46×44": [
+      "Ceny",
+      "Ceny › Mój cennik"
+     ],
+     "Wszystkie 97×36": [
+      "Ceny",
+      "Ceny › Mój cennik"
+     ],
+     "Żelazo i stal 126×36": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "menu › Przyjęcia"
+     ],
+     "Miedź 87×36": [
+      "Ceny",
+      "Ceny › Mój cennik"
+     ],
+     "Aluminium 117×36": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "menu › Przyjęcia"
+     ],
+     "Ołów 80×36": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "menu › Przyjęcia"
+     ],
+     "Cynk 81×36": [
+      "Ceny",
+      "Ceny › Mój cennik"
+     ],
+     "Mieszaniny metali 166×36": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "menu › Przyjęcia"
+     ],
+     "Kable 84×36": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "menu › Przyjęcia"
+     ],
+     "Akumulatory ołowiowe 198×36": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "menu › Przyjęcia"
+     ],
+     "Zużyte urządzenia 170×36": [
+      "Ceny",
+      "Ceny › Mój cennik"
+     ],
+     "+ Dodaj skup 107×28": [
+      "Ceny › Ceny u konkurencji",
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji"
+     ],
+     "Krok 1: Klient 85×6": [
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji"
+     ],
+     "Krok 2: Metal 85×6": [
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji"
+     ],
+     "Krok 3: Waga 85×6": [
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji"
+     ],
+     "Krok 4: Podsumowanie 85×6": [
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji"
+     ],
+     "Stan magazynu 173×40": [
+      "Magazyn",
+      "Magazyn › Stan magazynu",
+      "Magazyn › Wywozy",
+      "Szef",
+      "Szef › Stan magazynu",
+      "Szef › Wywozy"
+     ],
+     "Wywozy 173×40": [
+      "Magazyn",
+      "Magazyn › Stan magazynu",
+      "Magazyn › Wywozy",
+      "Szef",
+      "Szef › Stan magazynu",
+      "Szef › Wywozy"
+     ],
+     "Usuń wydanie 44×44": [
+      "Magazyn",
+      "Magazyn",
+      "Magazyn",
+      "Magazyn",
+      "Magazyn › Stan magazynu",
+      "Magazyn › Stan magazynu",
+      "Magazyn › Stan magazynu",
+      "Magazyn › Stan magazynu"
+     ],
+     "BUTTON 26×26": [
+      "Magazyn › Wywozy",
+      "Magazyn › Wywozy",
+      "Magazyn › Wywozy",
+      "Magazyn › Wywozy",
+      "Szef",
+      "Szef",
+      "Szef",
+      "Szef",
+      "Szef › Stan magazynu",
+      "Szef › Stan magazynu",
+      "Szef › Stan magazynu",
+      "Szef › Stan magazynu",
+      "Szef › Wywozy",
+      "Szef › Wywozy",
+      "Szef › Wywozy",
+      "Szef › Wywozy"
+     ],
+     "Dziś 57×36": [
+      "menu › Przyjęcia"
+     ],
+     "7 dni 60×36": [
+      "menu › Przyjęcia"
+     ],
+     "14 dni 67×36": [
+      "menu › Przyjęcia"
+     ],
+     "30 dni 70×36": [
+      "menu › Przyjęcia"
+     ],
+     "Wszystko 93×36": [
+      "menu › Przyjęcia"
+     ],
+     "Miedź, brąz, mosiądz 189×36": [
+      "menu › Przyjęcia"
+     ],
+     "FPO · osoby 109×36": [
+      "menu › Przyjęcia"
+     ],
+     "KPO · firmy 104×36": [
+      "menu › Przyjęcia"
+     ],
+     "Finanse 115×37": [
+      "menu › Papiery i podatki"
+     ],
+     "Podatki 115×37": [
+      "menu › Papiery i podatki"
+     ],
+     "Więcej 115×37": [
+      "menu › Papiery i podatki"
+     ],
+     "Rozliczenie 99×30": [
+      "menu › Papiery i podatki"
+     ],
+     "Kalkulator zysku 134×30": [
+      "menu › Papiery i podatki"
+     ],
+     "Rentowność 106×30": [
+      "menu › Papiery i podatki"
+     ],
+     "Historia 76×30": [
+      "menu › Papiery i podatki"
+     ],
+     "Więcej liczb (zysk po kosztach, doku 358×44": [
+      "menu › Papiery i podatki"
+     ],
+     "Wszystkie 108×35": [
+      "menu › Zadania"
+     ],
+     "Moje 69×35": [
+      "menu › Zadania"
+     ],
+     "BUTTON 24×24": [
+      "menu › Zadania",
+      "menu › Zadania",
+      "menu › Zadania",
+      "menu › Zadania",
+      "menu › Zadania"
+     ],
+     "⚙️ 40×40": [
+      "menu › Doradca AI"
+     ],
+     "❖ Analiza biznesu 160×39": [
+      "menu › Doradca AI"
+     ],
+     "★ Prezes (CEO) 142×39": [
+      "menu › Doradca AI"
+     ],
+     "◆ Marketing i wzrost 179×39": [
+      "menu › Doradca AI"
+     ],
+     "▲ Pozyskiwanie klientów 207×39": [
+      "menu › Doradca AI"
+     ],
+     "● Księgowość i podatki 195×39": [
+      "menu › Doradca AI"
+     ],
+     "Zamknij 44×44": [
+      "start › szczegóły przyjęcia",
+      "start › dokument FPO/KPO",
+      "menu › Przyjęcia › szczegóły przyjęcia",
+      "menu › Przyjęcia › dokument FPO/KPO"
+     ]
+    }
+   }
+  },
+  "operator/dark": {
+   "ekrany": 21,
+   "tekstow": 985,
+   "kontrastZly": 90,
+   "celow": 390,
+   "celowMalych": 130,
+   "przyklady": {
+    "kontrast": {
+     "21,40 zł (2.54:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji"
+     ],
+     "min konk: (4.42:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "kreator",
+      "kreator",
+      "kreator",
+      "kreator",
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Mój cennik",
+      "kreator › Mój cennik",
+      "kreator › Mój cennik",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji",
+      "kreator › Ceny u konkurencji",
+      "kreator › Ceny u konkurencji",
+      "kreator › Ceny u konkurencji",
+      "kreator › Ceny u konkurencji"
+     ],
+     "śr: (4.42:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "kreator",
+      "kreator",
+      "kreator",
+      "kreator",
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Mój cennik",
+      "kreator › Mój cennik",
+      "kreator › Mój cennik",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji",
+      "kreator › Ceny u konkurencji",
+      "kreator › Ceny u konkurencji",
+      "kreator › Ceny u konkurencji",
+      "kreator › Ceny u konkurencji"
+     ],
+     "max konk: (4.42:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "kreator",
+      "kreator",
+      "kreator",
+      "kreator",
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Mój cennik",
+      "kreator › Mój cennik",
+      "kreator › Mój cennik",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji",
+      "kreator › Ceny u konkurencji",
+      "kreator › Ceny u konkurencji",
+      "kreator › Ceny u konkurencji",
+      "kreator › Ceny u konkurencji"
+     ],
+     "6,00 zł (2.54:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji"
+     ],
+     "1,13 zł (2.54:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji"
+     ],
+     "4,00 zł (2.54:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji"
+     ],
+     "6,50 zł (2.54:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji"
+     ],
+     "Wysoki (3.41:1, 13px)": [
+      "Magazyn › Wywozy",
+      "Więcej",
+      "Więcej › Stan magazynu",
+      "Więcej › Wywozy"
+     ],
+     "Nieprzypisane (3:1, 13px)": [
+      "menu › Zadania"
+     ],
+     "30 lis (3:1, 13px)": [
+      "menu › Zadania"
+     ],
+     "Demontaż-Pro (3.42:1, 14px)": [
+      "start › szczegóły przyjęcia",
+      "start › dokument FPO/KPO",
+      "menu › Przyjęcia › szczegóły przyjęcia",
+      "menu › Przyjęcia › dokument FPO/KPO"
+     ]
+    },
+    "cele": {
+     "BUTTON 44×44": [
+      "start",
+      "start",
+      "start",
+      "Dziś",
+      "Dziś",
+      "Dziś",
+      "Więcej",
+      "Więcej › Stan magazynu",
+      "Więcej › Wywozy"
+     ],
+     "Wszystkie 101×22": [
+      "start",
+      "Dziś"
+     ],
+     "Oznacz jako zrobione 44×44": [
+      "start",
+      "start",
+      "start",
+      "start",
+      "Dziś",
+      "Dziś",
+      "Dziś",
+      "Dziś"
+     ],
+     "Mój cennik 173×40": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "Ceny › Ceny u konkurencji",
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji"
+     ],
+     "Ceny u konkurencji 173×40": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "Ceny › Ceny u konkurencji",
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji"
+     ],
+     "BUTTON 46×44": [
+      "Ceny",
+      "Ceny › Mój cennik"
+     ],
+     "Wszystkie 97×36": [
+      "Ceny",
+      "Ceny › Mój cennik"
+     ],
+     "Żelazo i stal 126×36": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "menu › Przyjęcia"
+     ],
+     "Miedź 87×36": [
+      "Ceny",
+      "Ceny › Mój cennik"
+     ],
+     "Aluminium 117×36": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "menu › Przyjęcia"
+     ],
+     "Ołów 80×36": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "menu › Przyjęcia"
+     ],
+     "Cynk 81×36": [
+      "Ceny",
+      "Ceny › Mój cennik"
+     ],
+     "Mieszaniny metali 166×36": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "menu › Przyjęcia"
+     ],
+     "Kable 84×36": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "menu › Przyjęcia"
+     ],
+     "Akumulatory ołowiowe 198×36": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "menu › Przyjęcia"
+     ],
+     "Zużyte urządzenia 170×36": [
+      "Ceny",
+      "Ceny › Mój cennik"
+     ],
+     "+ Dodaj skup 107×28": [
+      "Ceny › Ceny u konkurencji",
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji"
+     ],
+     "Krok 1: Klient 85×6": [
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji"
+     ],
+     "Krok 2: Metal 85×6": [
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji"
+     ],
+     "Krok 3: Waga 85×6": [
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji"
+     ],
+     "Krok 4: Podsumowanie 85×6": [
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji"
+     ],
+     "Stan magazynu 173×40": [
+      "Magazyn",
+      "Magazyn › Stan magazynu",
+      "Magazyn › Wywozy",
+      "Więcej",
+      "Więcej › Stan magazynu",
+      "Więcej › Wywozy"
+     ],
+     "Wywozy 173×40": [
+      "Magazyn",
+      "Magazyn › Stan magazynu",
+      "Magazyn › Wywozy",
+      "Więcej",
+      "Więcej › Stan magazynu",
+      "Więcej › Wywozy"
+     ],
+     "Usuń wydanie 44×44": [
+      "Magazyn",
+      "Magazyn",
+      "Magazyn",
+      "Magazyn",
+      "Magazyn › Stan magazynu",
+      "Magazyn › Stan magazynu",
+      "Magazyn › Stan magazynu",
+      "Magazyn › Stan magazynu"
+     ],
+     "BUTTON 26×26": [
+      "Magazyn › Wywozy",
+      "Magazyn › Wywozy",
+      "Magazyn › Wywozy",
+      "Magazyn › Wywozy",
+      "Więcej",
+      "Więcej",
+      "Więcej",
+      "Więcej",
+      "Więcej › Stan magazynu",
+      "Więcej › Stan magazynu",
+      "Więcej › Stan magazynu",
+      "Więcej › Stan magazynu",
+      "Więcej › Wywozy",
+      "Więcej › Wywozy",
+      "Więcej › Wywozy",
+      "Więcej › Wywozy"
+     ],
+     "Dziś 57×36": [
+      "menu › Przyjęcia"
+     ],
+     "7 dni 60×36": [
+      "menu › Przyjęcia"
+     ],
+     "14 dni 67×36": [
+      "menu › Przyjęcia"
+     ],
+     "30 dni 70×36": [
+      "menu › Przyjęcia"
+     ],
+     "Wszystko 93×36": [
+      "menu › Przyjęcia"
+     ],
+     "Miedź, brąz, mosiądz 189×36": [
+      "menu › Przyjęcia"
+     ],
+     "FPO · osoby 109×36": [
+      "menu › Przyjęcia"
+     ],
+     "KPO · firmy 104×36": [
+      "menu › Przyjęcia"
+     ],
+     "Wszystkie 108×35": [
+      "menu › Zadania"
+     ],
+     "Moje 69×35": [
+      "menu › Zadania"
+     ],
+     "BUTTON 24×24": [
+      "menu › Zadania",
+      "menu › Zadania",
+      "menu › Zadania",
+      "menu › Zadania",
+      "menu › Zadania"
+     ],
+     "Zamknij 44×44": [
+      "start › szczegóły przyjęcia",
+      "start › dokument FPO/KPO",
+      "menu › Przyjęcia › szczegóły przyjęcia",
+      "menu › Przyjęcia › dokument FPO/KPO"
+     ]
+    }
+   }
+  },
+  "pracownik/dark": {
+   "ekrany": 20,
+   "tekstow": 929,
+   "kontrastZly": 88,
+   "celow": 366,
+   "celowMalych": 119,
+   "przyklady": {
+    "kontrast": {
+     "21,40 zł (2.54:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji"
+     ],
+     "min konk: (4.42:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "kreator",
+      "kreator",
+      "kreator",
+      "kreator",
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Mój cennik",
+      "kreator › Mój cennik",
+      "kreator › Mój cennik",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji",
+      "kreator › Ceny u konkurencji",
+      "kreator › Ceny u konkurencji",
+      "kreator › Ceny u konkurencji",
+      "kreator › Ceny u konkurencji"
+     ],
+     "śr: (4.42:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "kreator",
+      "kreator",
+      "kreator",
+      "kreator",
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Mój cennik",
+      "kreator › Mój cennik",
+      "kreator › Mój cennik",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji",
+      "kreator › Ceny u konkurencji",
+      "kreator › Ceny u konkurencji",
+      "kreator › Ceny u konkurencji",
+      "kreator › Ceny u konkurencji"
+     ],
+     "max konk: (4.42:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "kreator",
+      "kreator",
+      "kreator",
+      "kreator",
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Mój cennik",
+      "kreator › Mój cennik",
+      "kreator › Mój cennik",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji",
+      "kreator › Ceny u konkurencji",
+      "kreator › Ceny u konkurencji",
+      "kreator › Ceny u konkurencji",
+      "kreator › Ceny u konkurencji"
+     ],
+     "6,00 zł (2.54:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji"
+     ],
+     "1,13 zł (2.54:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji"
+     ],
+     "4,00 zł (2.54:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji"
+     ],
+     "6,50 zł (2.54:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji"
+     ],
+     "Wysoki (3.41:1, 13px)": [
+      "Magazyn › Wywozy",
+      "Więcej",
+      "Więcej › Stan magazynu",
+      "Więcej › Wywozy"
+     ],
+     "Demontaż-Pro (3.42:1, 14px)": [
+      "start › szczegóły przyjęcia",
+      "start › dokument FPO/KPO",
+      "menu › Przyjęcia › szczegóły przyjęcia",
+      "menu › Przyjęcia › dokument FPO/KPO"
+     ]
+    },
+    "cele": {
+     "BUTTON 44×44": [
+      "start",
+      "Dziś",
+      "Więcej",
+      "Więcej › Stan magazynu",
+      "Więcej › Wywozy"
+     ],
+     "Wszystkie 101×22": [
+      "start",
+      "Dziś"
+     ],
+     "Oznacz jako zrobione 44×44": [
+      "start",
+      "start",
+      "start",
+      "start",
+      "Dziś",
+      "Dziś",
+      "Dziś",
+      "Dziś"
+     ],
+     "Mój cennik 173×40": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "Ceny › Ceny u konkurencji",
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji"
+     ],
+     "Ceny u konkurencji 173×40": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "Ceny › Ceny u konkurencji",
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji"
+     ],
+     "BUTTON 46×44": [
+      "Ceny",
+      "Ceny › Mój cennik"
+     ],
+     "Wszystkie 97×36": [
+      "Ceny",
+      "Ceny › Mój cennik"
+     ],
+     "Żelazo i stal 126×36": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "menu › Przyjęcia"
+     ],
+     "Miedź 87×36": [
+      "Ceny",
+      "Ceny › Mój cennik"
+     ],
+     "Aluminium 117×36": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "menu › Przyjęcia"
+     ],
+     "Ołów 80×36": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "menu › Przyjęcia"
+     ],
+     "Cynk 81×36": [
+      "Ceny",
+      "Ceny › Mój cennik"
+     ],
+     "Mieszaniny metali 166×36": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "menu › Przyjęcia"
+     ],
+     "Kable 84×36": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "menu › Przyjęcia"
+     ],
+     "Akumulatory ołowiowe 198×36": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "menu › Przyjęcia"
+     ],
+     "Zużyte urządzenia 170×36": [
+      "Ceny",
+      "Ceny › Mój cennik"
+     ],
+     "+ Dodaj skup 107×28": [
+      "Ceny › Ceny u konkurencji",
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji"
+     ],
+     "Krok 1: Klient 85×6": [
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji"
+     ],
+     "Krok 2: Metal 85×6": [
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji"
+     ],
+     "Krok 3: Waga 85×6": [
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji"
+     ],
+     "Krok 4: Podsumowanie 85×6": [
+      "kreator",
+      "kreator › Mój cennik",
+      "kreator › Ceny u konkurencji"
+     ],
+     "Stan magazynu 173×40": [
+      "Magazyn",
+      "Magazyn › Stan magazynu",
+      "Magazyn › Wywozy",
+      "Więcej",
+      "Więcej › Stan magazynu",
+      "Więcej › Wywozy"
+     ],
+     "Wywozy 173×40": [
+      "Magazyn",
+      "Magazyn › Stan magazynu",
+      "Magazyn › Wywozy",
+      "Więcej",
+      "Więcej › Stan magazynu",
+      "Więcej › Wywozy"
+     ],
+     "Usuń wydanie 44×44": [
+      "Magazyn",
+      "Magazyn",
+      "Magazyn",
+      "Magazyn",
+      "Magazyn › Stan magazynu",
+      "Magazyn › Stan magazynu",
+      "Magazyn › Stan magazynu",
+      "Magazyn › Stan magazynu"
+     ],
+     "BUTTON 26×26": [
+      "Magazyn › Wywozy",
+      "Magazyn › Wywozy",
+      "Magazyn › Wywozy",
+      "Magazyn › Wywozy",
+      "Więcej",
+      "Więcej",
+      "Więcej",
+      "Więcej",
+      "Więcej › Stan magazynu",
+      "Więcej › Stan magazynu",
+      "Więcej › Stan magazynu",
+      "Więcej › Stan magazynu",
+      "Więcej › Wywozy",
+      "Więcej › Wywozy",
+      "Więcej › Wywozy",
+      "Więcej › Wywozy"
+     ],
+     "Dziś 57×36": [
+      "menu › Przyjęcia"
+     ],
+     "7 dni 60×36": [
+      "menu › Przyjęcia"
+     ],
+     "14 dni 67×36": [
+      "menu › Przyjęcia"
+     ],
+     "30 dni 70×36": [
+      "menu › Przyjęcia"
+     ],
+     "Wszystko 93×36": [
+      "menu › Przyjęcia"
+     ],
+     "Miedź, brąz, mosiądz 189×36": [
+      "menu › Przyjęcia"
+     ],
+     "FPO · osoby 109×36": [
+      "menu › Przyjęcia"
+     ],
+     "KPO · firmy 104×36": [
+      "menu › Przyjęcia"
+     ],
+     "Zamknij 44×44": [
+      "start › szczegóły przyjęcia",
+      "start › dokument FPO/KPO",
+      "menu › Przyjęcia › szczegóły przyjęcia",
+      "menu › Przyjęcia › dokument FPO/KPO"
+     ]
+    }
+   }
+  },
+  "kierowca/dark": {
+   "ekrany": 5,
+   "tekstow": 180,
+   "kontrastZly": 12,
+   "celow": 56,
+   "celowMalych": 33,
+   "przyklady": {
+    "kontrast": {
+     "PILNY ODBIÓR (3.76:1, 13px)": [
+      "start",
+      "Dziś"
+     ],
+     "Nawiguj (2.54:1, 15px)": [
+      "start",
+      "start",
+      "start",
+      "start",
+      "Dziś",
+      "Dziś",
+      "Dziś",
+      "Dziś"
+     ],
+     "Wysoki (3.41:1, 13px)": [
+      "Wywozy",
+      "Więcej"
+     ]
+    },
+    "cele": {
+     "Nawiguj 159×45": [
+      "start",
+      "start",
+      "start",
+      "start",
+      "Dziś",
+      "Dziś",
+      "Dziś",
+      "Dziś"
+     ],
+     "Zadzwoń 159×45": [
+      "start",
+      "start",
+      "start",
+      "start",
+      "Dziś",
+      "Dziś",
+      "Dziś",
+      "Dziś"
+     ],
+     "Odebrane 326×47": [
+      "start",
+      "start",
+      "start",
+      "start",
+      "Dziś",
+      "Dziś",
+      "Dziś",
+      "Dziś"
+     ],
+     "BUTTON 26×26": [
+      "Wywozy",
+      "Wywozy",
+      "Wywozy",
+      "Wywozy",
+      "Więcej",
+      "Więcej",
+      "Więcej",
+      "Więcej"
+     ],
+     "BUTTON 44×44": [
+      "Więcej"
+     ]
+    }
+   }
+  },
+  "controller/dark": {
+   "ekrany": 14,
+   "tekstow": 495,
+   "kontrastZly": 84,
+   "celow": 192,
+   "celowMalych": 73,
+   "przyklady": {
+    "kontrast": {
+     "21,40 zł (2.54:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "Więcej",
+      "Więcej › Mój cennik",
+      "Więcej › Ceny u konkurencji"
+     ],
+     "min konk: (4.42:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Więcej",
+      "Więcej",
+      "Więcej",
+      "Więcej",
+      "Więcej",
+      "Więcej › Mój cennik",
+      "Więcej › Mój cennik",
+      "Więcej › Mój cennik",
+      "Więcej › Mój cennik",
+      "Więcej › Mój cennik",
+      "Więcej › Ceny u konkurencji",
+      "Więcej › Ceny u konkurencji",
+      "Więcej › Ceny u konkurencji",
+      "Więcej › Ceny u konkurencji",
+      "Więcej › Ceny u konkurencji"
+     ],
+     "śr: (4.42:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Więcej",
+      "Więcej",
+      "Więcej",
+      "Więcej",
+      "Więcej",
+      "Więcej › Mój cennik",
+      "Więcej › Mój cennik",
+      "Więcej › Mój cennik",
+      "Więcej › Mój cennik",
+      "Więcej › Mój cennik",
+      "Więcej › Ceny u konkurencji",
+      "Więcej › Ceny u konkurencji",
+      "Więcej › Ceny u konkurencji",
+      "Więcej › Ceny u konkurencji",
+      "Więcej › Ceny u konkurencji"
+     ],
+     "max konk: (4.42:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Więcej",
+      "Więcej",
+      "Więcej",
+      "Więcej",
+      "Więcej",
+      "Więcej › Mój cennik",
+      "Więcej › Mój cennik",
+      "Więcej › Mój cennik",
+      "Więcej › Mój cennik",
+      "Więcej › Mój cennik",
+      "Więcej › Ceny u konkurencji",
+      "Więcej › Ceny u konkurencji",
+      "Więcej › Ceny u konkurencji",
+      "Więcej › Ceny u konkurencji",
+      "Więcej › Ceny u konkurencji"
+     ],
+     "6,00 zł (2.54:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "Więcej",
+      "Więcej › Mój cennik",
+      "Więcej › Ceny u konkurencji"
+     ],
+     "1,13 zł (2.54:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "Więcej",
+      "Więcej › Mój cennik",
+      "Więcej › Ceny u konkurencji"
+     ],
+     "4,00 zł (2.54:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "Więcej",
+      "Więcej › Mój cennik",
+      "Więcej › Ceny u konkurencji"
+     ],
+     "6,50 zł (2.54:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "Więcej",
+      "Więcej › Mój cennik",
+      "Więcej › Ceny u konkurencji"
+     ],
+     "Demontaż-Pro (3.42:1, 14px)": [
+      "start › szczegóły przyjęcia",
+      "start › dokument FPO/KPO",
+      "menu › Przyjęcia › szczegóły przyjęcia",
+      "menu › Przyjęcia › dokument FPO/KPO"
+     ]
+    },
+    "cele": {
+     "BUTTON 44×44": [
+      "start",
+      "start",
+      "Dziś",
+      "Dziś",
+      "Więcej",
+      "Więcej › Mój cennik",
+      "Więcej › Ceny u konkurencji"
+     ],
+     "Wszystkie 101×22": [
+      "start",
+      "Dziś"
+     ],
+     "Oznacz jako zrobione 44×44": [
+      "start",
+      "start",
+      "start",
+      "start",
+      "Dziś",
+      "Dziś",
+      "Dziś",
+      "Dziś"
+     ],
+     "Mój cennik 173×40": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "Ceny › Ceny u konkurencji",
+      "Więcej",
+      "Więcej › Mój cennik",
+      "Więcej › Ceny u konkurencji"
+     ],
+     "Ceny u konkurencji 173×40": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "Ceny › Ceny u konkurencji",
+      "Więcej",
+      "Więcej › Mój cennik",
+      "Więcej › Ceny u konkurencji"
+     ],
+     "BUTTON 46×44": [
+      "Ceny",
+      "Ceny › Mój cennik"
+     ],
+     "Wszystkie 97×36": [
+      "Ceny",
+      "Ceny › Mój cennik"
+     ],
+     "Żelazo i stal 126×36": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "menu › Przyjęcia"
+     ],
+     "Miedź 87×36": [
+      "Ceny",
+      "Ceny › Mój cennik"
+     ],
+     "Aluminium 117×36": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "menu › Przyjęcia"
+     ],
+     "Ołów 80×36": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "menu › Przyjęcia"
+     ],
+     "Cynk 81×36": [
+      "Ceny",
+      "Ceny › Mój cennik"
+     ],
+     "Mieszaniny metali 166×36": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "menu › Przyjęcia"
+     ],
+     "Kable 84×36": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "menu › Przyjęcia"
+     ],
+     "Akumulatory ołowiowe 198×36": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "menu › Przyjęcia"
+     ],
+     "Zużyte urządzenia 170×36": [
+      "Ceny",
+      "Ceny › Mój cennik"
+     ],
+     "+ Dodaj skup 107×28": [
+      "Ceny › Ceny u konkurencji",
+      "Więcej",
+      "Więcej › Mój cennik",
+      "Więcej › Ceny u konkurencji"
+     ],
+     "Dziś 57×36": [
+      "menu › Przyjęcia"
+     ],
+     "7 dni 60×36": [
+      "menu › Przyjęcia"
+     ],
+     "14 dni 67×36": [
+      "menu › Przyjęcia"
+     ],
+     "30 dni 70×36": [
+      "menu › Przyjęcia"
+     ],
+     "Wszystko 93×36": [
+      "menu › Przyjęcia"
+     ],
+     "Miedź, brąz, mosiądz 189×36": [
+      "menu › Przyjęcia"
+     ],
+     "FPO · osoby 109×36": [
+      "menu › Przyjęcia"
+     ],
+     "KPO · firmy 104×36": [
+      "menu › Przyjęcia"
+     ],
+     "Zamknij 44×44": [
+      "start › szczegóły przyjęcia",
+      "start › dokument FPO/KPO",
+      "menu › Przyjęcia › szczegóły przyjęcia",
+      "menu › Przyjęcia › dokument FPO/KPO"
+     ]
+    }
+   }
+  },
+  "marketing/dark": {
+   "ekrany": 13,
+   "tekstow": 545,
+   "kontrastZly": 104,
+   "celow": 137,
+   "celowMalych": 61,
+   "przyklady": {
+    "kontrast": {
+     "21,40 zł (2.54:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "Więcej",
+      "Więcej › Mój cennik",
+      "Więcej › Ceny u konkurencji"
+     ],
+     "min konk: (4.42:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Więcej",
+      "Więcej",
+      "Więcej",
+      "Więcej",
+      "Więcej",
+      "Więcej › Mój cennik",
+      "Więcej › Mój cennik",
+      "Więcej › Mój cennik",
+      "Więcej › Mój cennik",
+      "Więcej › Mój cennik",
+      "Więcej › Ceny u konkurencji",
+      "Więcej › Ceny u konkurencji",
+      "Więcej › Ceny u konkurencji",
+      "Więcej › Ceny u konkurencji",
+      "Więcej › Ceny u konkurencji"
+     ],
+     "śr: (4.42:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Więcej",
+      "Więcej",
+      "Więcej",
+      "Więcej",
+      "Więcej",
+      "Więcej › Mój cennik",
+      "Więcej › Mój cennik",
+      "Więcej › Mój cennik",
+      "Więcej › Mój cennik",
+      "Więcej › Mój cennik",
+      "Więcej › Ceny u konkurencji",
+      "Więcej › Ceny u konkurencji",
+      "Więcej › Ceny u konkurencji",
+      "Więcej › Ceny u konkurencji",
+      "Więcej › Ceny u konkurencji"
+     ],
+     "max konk: (4.42:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Więcej",
+      "Więcej",
+      "Więcej",
+      "Więcej",
+      "Więcej",
+      "Więcej › Mój cennik",
+      "Więcej › Mój cennik",
+      "Więcej › Mój cennik",
+      "Więcej › Mój cennik",
+      "Więcej › Mój cennik",
+      "Więcej › Ceny u konkurencji",
+      "Więcej › Ceny u konkurencji",
+      "Więcej › Ceny u konkurencji",
+      "Więcej › Ceny u konkurencji",
+      "Więcej › Ceny u konkurencji"
+     ],
+     "6,00 zł (2.54:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "Więcej",
+      "Więcej › Mój cennik",
+      "Więcej › Ceny u konkurencji"
+     ],
+     "1,13 zł (2.54:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "Więcej",
+      "Więcej › Mój cennik",
+      "Więcej › Ceny u konkurencji"
+     ],
+     "4,00 zł (2.54:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "Więcej",
+      "Więcej › Mój cennik",
+      "Więcej › Ceny u konkurencji"
+     ],
+     "6,50 zł (2.54:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "Więcej",
+      "Więcej › Mój cennik",
+      "Więcej › Ceny u konkurencji"
+     ],
+     "ZłomPol Sp. z o.o. · 27.11.2026 (4.42:1, 13px)": [
+      "menu › Podpowiedzi"
+     ],
+     "Tomasz Lewandowski · 27.11.2026 (4.42:1, 13px)": [
+      "menu › Podpowiedzi"
+     ],
+     "Stal-Serwis · 26.11.2026 (4.42:1, 13px)": [
+      "menu › Podpowiedzi",
+      "menu › Podpowiedzi"
+     ],
+     "Instal-Bud Sp. z o.o. · 23.11.2026 (4.42:1, 13px)": [
+      "menu › Podpowiedzi"
+     ],
+     "Henryk Jankowski · 20.11.2026 (4.42:1, 13px)": [
+      "menu › Podpowiedzi"
+     ],
+     "Grzegorz Woźniak · 19.11.2026 (4.42:1, 13px)": [
+      "menu › Podpowiedzi"
+     ],
+     "Elektro-Mont Sp. j. · 18.11.2026 (4.42:1, 13px)": [
+      "menu › Podpowiedzi",
+      "menu › Podpowiedzi"
+     ],
+     "Instal-Bud Sp. z o.o. · 17.11.2026 (4.42:1, 13px)": [
+      "menu › Podpowiedzi"
+     ],
+     "Marek Kowalczyk · 13.11.2026 (4.42:1, 13px)": [
+      "menu › Podpowiedzi"
+     ],
+     "Henryk Jankowski · 11.11.2026 (4.42:1, 13px)": [
+      "menu › Podpowiedzi"
+     ],
+     "Anna Wiśniewska · 9.11.2026 (4.42:1, 13px)": [
+      "menu › Podpowiedzi"
+     ],
+     "Ryszard Kozłowski · 9.11.2026 (4.42:1, 13px)": [
+      "menu › Podpowiedzi"
+     ],
+     "Hydro-Instal Sp. z o.o. · 5.11.2026 (4.42:1, 13px)": [
+      "menu › Podpowiedzi"
+     ],
+     "Stal-Serwis · 4.11.2026 (4.42:1, 13px)": [
+      "menu › Podpowiedzi"
+     ],
+     "Krzysztof Wójcik · 2.11.2026 (4.42:1, 13px)": [
+      "menu › Podpowiedzi"
+     ],
+     "Wydatki na skup (4.42:1, 12px)": [
+      "menu › Doradca AI"
+     ],
+     "Co napędza Twój biznes (4.42:1, 12px)": [
+      "menu › Doradca AI"
+     ],
+     "Wartość magazynu (4.42:1, 12px)": [
+      "menu › Doradca AI"
+     ],
+     "Gotówka w obrocie (4.42:1, 12px)": [
+      "menu › Doradca AI"
+     ],
+     "Najlepsi dostawcy (4.42:1, 12px)": [
+      "menu › Doradca AI"
+     ],
+     "Demontaż-Pro (3.42:1, 14px)": [
+      "start › szczegóły przyjęcia",
+      "start › dokument FPO/KPO"
+     ]
+    },
+    "cele": {
+     "BUTTON 44×44": [
+      "start",
+      "Dziś",
+      "Więcej",
+      "Więcej › Mój cennik",
+      "Więcej › Ceny u konkurencji"
+     ],
+     "Wszystkie 101×22": [
+      "start",
+      "Dziś"
+     ],
+     "Oznacz jako zrobione 44×44": [
+      "start",
+      "start",
+      "start",
+      "start",
+      "Dziś",
+      "Dziś",
+      "Dziś",
+      "Dziś"
+     ],
+     "Mój cennik 173×40": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "Ceny › Ceny u konkurencji",
+      "Więcej",
+      "Więcej › Mój cennik",
+      "Więcej › Ceny u konkurencji"
+     ],
+     "Ceny u konkurencji 173×40": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "Ceny › Ceny u konkurencji",
+      "Więcej",
+      "Więcej › Mój cennik",
+      "Więcej › Ceny u konkurencji"
+     ],
+     "BUTTON 46×44": [
+      "Ceny",
+      "Ceny › Mój cennik"
+     ],
+     "Wszystkie 97×36": [
+      "Ceny",
+      "Ceny › Mój cennik"
+     ],
+     "Żelazo i stal 126×36": [
+      "Ceny",
+      "Ceny › Mój cennik"
+     ],
+     "Miedź 87×36": [
+      "Ceny",
+      "Ceny › Mój cennik"
+     ],
+     "Aluminium 117×36": [
+      "Ceny",
+      "Ceny › Mój cennik"
+     ],
+     "Ołów 80×36": [
+      "Ceny",
+      "Ceny › Mój cennik"
+     ],
+     "Cynk 81×36": [
+      "Ceny",
+      "Ceny › Mój cennik"
+     ],
+     "Mieszaniny metali 166×36": [
+      "Ceny",
+      "Ceny › Mój cennik"
+     ],
+     "Kable 84×36": [
+      "Ceny",
+      "Ceny › Mój cennik"
+     ],
+     "Akumulatory ołowiowe 198×36": [
+      "Ceny",
+      "Ceny › Mój cennik"
+     ],
+     "Zużyte urządzenia 170×36": [
+      "Ceny",
+      "Ceny › Mój cennik"
+     ],
+     "+ Dodaj skup 107×28": [
+      "Ceny › Ceny u konkurencji",
+      "Więcej",
+      "Więcej › Mój cennik",
+      "Więcej › Ceny u konkurencji"
+     ],
+     "⚙️ 40×40": [
+      "menu › Doradca AI"
+     ],
+     "❖ Analiza biznesu 160×39": [
+      "menu › Doradca AI"
+     ],
+     "★ Prezes (CEO) 142×39": [
+      "menu › Doradca AI"
+     ],
+     "◆ Marketing i wzrost 179×39": [
+      "menu › Doradca AI"
+     ],
+     "▲ Pozyskiwanie klientów 207×39": [
+      "menu › Doradca AI"
+     ],
+     "● Księgowość i podatki 195×39": [
+      "menu › Doradca AI"
+     ],
+     "Zamknij 44×44": [
+      "start › szczegóły przyjęcia",
+      "start › dokument FPO/KPO"
+     ]
+    }
+   }
+  },
+  "accountant/dark": {
+   "ekrany": 17,
+   "tekstow": 647,
+   "kontrastZly": 107,
+   "celow": 227,
+   "celowMalych": 87,
+   "przyklady": {
+    "kontrast": {
+     "21,40 zł (2.54:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "Więcej",
+      "Więcej › Mój cennik",
+      "Więcej › Ceny u konkurencji"
+     ],
+     "min konk: (4.42:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Więcej",
+      "Więcej",
+      "Więcej",
+      "Więcej",
+      "Więcej",
+      "Więcej › Mój cennik",
+      "Więcej › Mój cennik",
+      "Więcej › Mój cennik",
+      "Więcej › Mój cennik",
+      "Więcej › Mój cennik",
+      "Więcej › Ceny u konkurencji",
+      "Więcej › Ceny u konkurencji",
+      "Więcej › Ceny u konkurencji",
+      "Więcej › Ceny u konkurencji",
+      "Więcej › Ceny u konkurencji"
+     ],
+     "śr: (4.42:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Więcej",
+      "Więcej",
+      "Więcej",
+      "Więcej",
+      "Więcej",
+      "Więcej › Mój cennik",
+      "Więcej › Mój cennik",
+      "Więcej › Mój cennik",
+      "Więcej › Mój cennik",
+      "Więcej › Mój cennik",
+      "Więcej › Ceny u konkurencji",
+      "Więcej › Ceny u konkurencji",
+      "Więcej › Ceny u konkurencji",
+      "Więcej › Ceny u konkurencji",
+      "Więcej › Ceny u konkurencji"
+     ],
+     "max konk: (4.42:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Ceny › Ceny u konkurencji",
+      "Więcej",
+      "Więcej",
+      "Więcej",
+      "Więcej",
+      "Więcej",
+      "Więcej › Mój cennik",
+      "Więcej › Mój cennik",
+      "Więcej › Mój cennik",
+      "Więcej › Mój cennik",
+      "Więcej › Mój cennik",
+      "Więcej › Ceny u konkurencji",
+      "Więcej › Ceny u konkurencji",
+      "Więcej › Ceny u konkurencji",
+      "Więcej › Ceny u konkurencji",
+      "Więcej › Ceny u konkurencji"
+     ],
+     "6,00 zł (2.54:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "Więcej",
+      "Więcej › Mój cennik",
+      "Więcej › Ceny u konkurencji"
+     ],
+     "1,13 zł (2.54:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "Więcej",
+      "Więcej › Mój cennik",
+      "Więcej › Ceny u konkurencji"
+     ],
+     "4,00 zł (2.54:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "Więcej",
+      "Więcej › Mój cennik",
+      "Więcej › Ceny u konkurencji"
+     ],
+     "6,50 zł (2.54:1, 13px)": [
+      "Ceny › Ceny u konkurencji",
+      "Więcej",
+      "Więcej › Mój cennik",
+      "Więcej › Ceny u konkurencji"
+     ],
+     "Rozliczenie (2.54:1, 14px)": [
+      "menu › Papiery i podatki"
+     ],
+     "ZłomPol Sp. z o.o. · 27.11.2026 (4.42:1, 13px)": [
+      "menu › Podpowiedzi"
+     ],
+     "Tomasz Lewandowski · 27.11.2026 (4.42:1, 13px)": [
+      "menu › Podpowiedzi"
+     ],
+     "Stal-Serwis · 26.11.2026 (4.42:1, 13px)": [
+      "menu › Podpowiedzi",
+      "menu › Podpowiedzi"
+     ],
+     "Instal-Bud Sp. z o.o. · 23.11.2026 (4.42:1, 13px)": [
+      "menu › Podpowiedzi"
+     ],
+     "Henryk Jankowski · 20.11.2026 (4.42:1, 13px)": [
+      "menu › Podpowiedzi"
+     ],
+     "Grzegorz Woźniak · 19.11.2026 (4.42:1, 13px)": [
+      "menu › Podpowiedzi"
+     ],
+     "Elektro-Mont Sp. j. · 18.11.2026 (4.42:1, 13px)": [
+      "menu › Podpowiedzi",
+      "menu › Podpowiedzi"
+     ],
+     "Instal-Bud Sp. z o.o. · 17.11.2026 (4.42:1, 13px)": [
+      "menu › Podpowiedzi"
+     ],
+     "Marek Kowalczyk · 13.11.2026 (4.42:1, 13px)": [
+      "menu › Podpowiedzi"
+     ],
+     "Henryk Jankowski · 11.11.2026 (4.42:1, 13px)": [
+      "menu › Podpowiedzi"
+     ],
+     "Anna Wiśniewska · 9.11.2026 (4.42:1, 13px)": [
+      "menu › Podpowiedzi"
+     ],
+     "Ryszard Kozłowski · 9.11.2026 (4.42:1, 13px)": [
+      "menu › Podpowiedzi"
+     ],
+     "Hydro-Instal Sp. z o.o. · 5.11.2026 (4.42:1, 13px)": [
+      "menu › Podpowiedzi"
+     ],
+     "Stal-Serwis · 4.11.2026 (4.42:1, 13px)": [
+      "menu › Podpowiedzi"
+     ],
+     "Krzysztof Wójcik · 2.11.2026 (4.42:1, 13px)": [
+      "menu › Podpowiedzi"
+     ],
+     "Wydatki na skup (4.42:1, 12px)": [
+      "menu › Doradca AI"
+     ],
+     "Co napędza Twój biznes (4.42:1, 12px)": [
+      "menu › Doradca AI"
+     ],
+     "Wartość magazynu (4.42:1, 12px)": [
+      "menu › Doradca AI"
+     ],
+     "Gotówka w obrocie (4.42:1, 12px)": [
+      "menu › Doradca AI"
+     ],
+     "Najlepsi dostawcy (4.42:1, 12px)": [
+      "menu › Doradca AI"
+     ],
+     "Demontaż-Pro (3.42:1, 14px)": [
+      "start › szczegóły przyjęcia",
+      "start › dokument FPO/KPO",
+      "menu › Przyjęcia › szczegóły przyjęcia",
+      "menu › Przyjęcia › dokument FPO/KPO"
+     ]
+    },
+    "cele": {
+     "BUTTON 44×44": [
+      "start",
+      "start",
+      "Dziś",
+      "Dziś",
+      "Więcej",
+      "Więcej › Mój cennik",
+      "Więcej › Ceny u konkurencji"
+     ],
+     "Wszystkie 101×22": [
+      "start",
+      "Dziś"
+     ],
+     "Oznacz jako zrobione 44×44": [
+      "start",
+      "start",
+      "start",
+      "start",
+      "Dziś",
+      "Dziś",
+      "Dziś",
+      "Dziś"
+     ],
+     "Mój cennik 173×40": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "Ceny › Ceny u konkurencji",
+      "Więcej",
+      "Więcej › Mój cennik",
+      "Więcej › Ceny u konkurencji"
+     ],
+     "Ceny u konkurencji 173×40": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "Ceny › Ceny u konkurencji",
+      "Więcej",
+      "Więcej › Mój cennik",
+      "Więcej › Ceny u konkurencji"
+     ],
+     "BUTTON 46×44": [
+      "Ceny",
+      "Ceny › Mój cennik"
+     ],
+     "Wszystkie 97×36": [
+      "Ceny",
+      "Ceny › Mój cennik"
+     ],
+     "Żelazo i stal 126×36": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "menu › Przyjęcia"
+     ],
+     "Miedź 87×36": [
+      "Ceny",
+      "Ceny › Mój cennik"
+     ],
+     "Aluminium 117×36": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "menu › Przyjęcia"
+     ],
+     "Ołów 80×36": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "menu › Przyjęcia"
+     ],
+     "Cynk 81×36": [
+      "Ceny",
+      "Ceny › Mój cennik"
+     ],
+     "Mieszaniny metali 166×36": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "menu › Przyjęcia"
+     ],
+     "Kable 84×36": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "menu › Przyjęcia"
+     ],
+     "Akumulatory ołowiowe 198×36": [
+      "Ceny",
+      "Ceny › Mój cennik",
+      "menu › Przyjęcia"
+     ],
+     "Zużyte urządzenia 170×36": [
+      "Ceny",
+      "Ceny › Mój cennik"
+     ],
+     "+ Dodaj skup 107×28": [
+      "Ceny › Ceny u konkurencji",
+      "Więcej",
+      "Więcej › Mój cennik",
+      "Więcej › Ceny u konkurencji"
+     ],
+     "Dziś 57×36": [
+      "menu › Przyjęcia"
+     ],
+     "7 dni 60×36": [
+      "menu › Przyjęcia"
+     ],
+     "14 dni 67×36": [
+      "menu › Przyjęcia"
+     ],
+     "30 dni 70×36": [
+      "menu › Przyjęcia"
+     ],
+     "Wszystko 93×36": [
+      "menu › Przyjęcia"
+     ],
+     "Miedź, brąz, mosiądz 189×36": [
+      "menu › Przyjęcia"
+     ],
+     "FPO · osoby 109×36": [
+      "menu › Przyjęcia"
+     ],
+     "KPO · firmy 104×36": [
+      "menu › Przyjęcia"
+     ],
+     "Finanse 115×37": [
+      "menu › Papiery i podatki"
+     ],
+     "Podatki 115×37": [
+      "menu › Papiery i podatki"
+     ],
+     "Więcej 115×37": [
+      "menu › Papiery i podatki"
+     ],
+     "Rozliczenie 99×30": [
+      "menu › Papiery i podatki"
+     ],
+     "Kalkulator zysku 134×30": [
+      "menu › Papiery i podatki"
+     ],
+     "Rentowność 106×30": [
+      "menu › Papiery i podatki"
+     ],
+     "Historia 76×30": [
+      "menu › Papiery i podatki"
+     ],
+     "Więcej liczb (zysk po kosztach, doku 358×44": [
+      "menu › Papiery i podatki"
+     ],
+     "⚙️ 40×40": [
+      "menu › Doradca AI"
+     ],
+     "❖ Analiza biznesu 160×39": [
+      "menu › Doradca AI"
+     ],
+     "★ Prezes (CEO) 142×39": [
+      "menu › Doradca AI"
+     ],
+     "◆ Marketing i wzrost 179×39": [
+      "menu › Doradca AI"
+     ],
+     "▲ Pozyskiwanie klientów 207×39": [
+      "menu › Doradca AI"
+     ],
+     "● Księgowość i podatki 195×39": [
+      "menu › Doradca AI"
+     ],
+     "Zamknij 44×44": [
+      "start › szczegóły przyjęcia",
+      "start › dokument FPO/KPO",
+      "menu › Przyjęcia › szczegóły przyjęcia",
+      "menu › Przyjęcia › dokument FPO/KPO"
+     ]
+    }
+   }
+  }
+ },
+ "przyjecie": [
+  {
+   "rodzaj": "KPO",
+   "zapisane": true,
+   "taps": 8,
+   "czas_s": 15.8,
+   "dodatkowe": []
+  },
+  {
+   "rodzaj": "FPO",
+   "zapisane": true,
+   "taps": 10,
+   "czas_s": 19.8,
+   "dodatkowe": [
+    "źródło",
+    "oświadczenie"
+   ]
+  }
+ ],
+ "kciuk": {
+  "owner": {
+   "y": 808,
+   "H": 844,
+   "wStrefie": true
+  },
+  "operator": {
+   "y": 808,
+   "H": 844,
+   "wStrefie": true
+  },
+  "pracownik": {
+   "y": 808,
+   "H": 844,
+   "wStrefie": true
+  },
+  "kierowca": null,
+  "controller": null,
+  "marketing": null,
+  "accountant": null
+ },
+ "uwaga": "przyjęcie przeliczone tą samą metodą co „po” (najkrótsza poprawna ścieżka, bez opcjonalnego rodzaju odpadu)"
+}

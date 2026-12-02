@@ -466,6 +466,47 @@ console.log("SkupOS e2e");
     ok("Pracownik: brak błędów JS", errs.length === 0, errs.join(" | "));
     await ctx.close(); }
 }
+{ // 12. Podpowiedzi (8888): cena sprzedaży tylko u właściciela — alert „Strata” i skan AI bez cen huty dla marketingu
+  const { ctx, p, errs } = await fresh();
+  // przyjęcie kupione drożej niż cena sprzedaży (to wyzwala alert „Strata”)
+  await p.evaluate(() => { const m = JSON.parse(localStorage.getItem("sk_mat_v2")); const t = JSON.parse(localStorage.getItem("sk_tx_v2")); const x = m[0];
+    t.unshift({ ...t[0], id: "e2e_strata", ts: Date.now(), pos: [{ matId: x.id, n: x.n, g: x.g, w: 100, price: +(x.sell * 1.5).toFixed(2) }] }); localStorage.setItem("sk_tx_v2", JSON.stringify(t)); });
+  const open = async () => { await p.locator("nav button", { hasText: /Szef|Więcej/ }).click(); await p.waitForTimeout(300); await p.locator(".sk-kat-item").filter({ hasText: "Podpowiedzi" }).first().click(); await p.waitForTimeout(600); };
+  await p.reload(); await p.waitForTimeout(1300); await open();
+  ok("Podpowiedzi właściciel: widzi „Strata” (kontrola, że test działa)", await p.getByText("Strata", { exact: true }).isVisible());
+  ok("Podpowiedzi: zgrupowane, bez ściany kart (maks. 2 pozycje na grupę przed „Pokaż wszystkie”)", (await p.getByRole("button", { name: /Pokaż wszystkie/ }).count()) >= 1);
+  const sell = await p.evaluate(() => JSON.parse(localStorage.getItem("sk_mat_v2"))[0].sell.toFixed(2).replace(".", ","));
+  await p.evaluate(() => { const u = JSON.parse(localStorage.getItem("sk_users_v2")); u.push({ id: "u_m", login: "m", pass: "x", name: "Ola Marketing", role: "marketing" }); localStorage.setItem("sk_users_v2", JSON.stringify(u)); localStorage.setItem("sk_session_v2", JSON.stringify("u_m")); });
+  await p.reload(); await p.waitForTimeout(1300); await open();
+  const txt = await p.evaluate(() => document.querySelector(".sk-main").innerText);
+  ok("Podpowiedzi marketing: brak alertu „Strata” i ceny sprzedaży", !/\bStrata\b/.test(txt) && !txt.includes(`sprzedaż ${sell}`), sell);
+  let body = "";
+  await p.route("https://api.anthropic.com/**", async (r) => { body = r.request().postData() || ""; await r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ content: [{ type: "text", text: "ok" }] }) }); });
+  await p.getByRole("button", { name: /Skan AI/ }).click(); await p.waitForTimeout(900);
+  ok("Skan AI marketing: do modelu idzie cennik bez cen sprzedaży", body.length > 0 && body.includes("skup ") && !/sprzeda[żz] \d/.test(body), body.slice(0, 120));
+  ok("Podpowiedzi: brak błędów JS", errs.length === 0, errs.join(" | "));
+  await ctx.close();
+}
+{ // 13. Stały klient FPO (8888): źródło pochodzenia podpowiedziane z poprzedniego przyjęcia, oświadczenie zawsze ręcznie
+  const { ctx, p, errs } = await fresh();
+  const id = await p.evaluate(() => { const t = JSON.parse(localStorage.getItem("sk_tx_v2")).filter((x) => x.osoba && x.zrodlo); return t.length; });
+  ok("Dane pokazowe: FPO mają źródło pochodzenia (jak w prawdziwej firmie)", id > 0, String(id));
+  await p.locator("nav button", { hasText: "Przyjęcie" }).click(); await p.waitForTimeout(400);
+  let found = false;
+  for (let i = 0; i < 10 && !found; i++) {
+    await p.locator("button", { hasText: /wizyt/ }).nth(i).click(); await p.waitForTimeout(300);
+    await p.locator("button").filter({ hasText: /zł\/kg$/ }).first().click(); await p.waitForTimeout(250);
+    for (const d of ["1", "0"]) await p.getByRole("button", { name: "Cyfra " + d }).click();
+    await p.getByRole("button", { name: "Dalej", exact: true }).click(); await p.waitForTimeout(350);
+    if (await p.getByRole("button", { name: "Własne gospodarstwo domowe" }).count()) { found = true; break; }
+    await p.getByRole("button", { name: "Zamknij" }).first().click(); await p.waitForTimeout(300);
+    await p.locator("nav button", { hasText: "Przyjęcie" }).click(); await p.waitForTimeout(400);
+  }
+  ok("Stały klient FPO: źródło podpowiedziane („jak ostatnio”), do zmiany", found && await p.getByText(/jak ostatnio/).isVisible());
+  ok("Stały klient FPO: oświadczenie NIE jest zaznaczone za klienta", found && !(await p.locator("input[type=checkbox]").first().isChecked()));
+  ok("Stały klient FPO: brak błędów JS", errs.length === 0, errs.join(" | "));
+  await ctx.close();
+}
 if (przywrocono) console.log(`  (Chrome file:// zgubił pamięć przy przeładowaniu ${przywrocono}× — przywrócona przez test, nie przez aplikację)`);
 await browser.close();
 console.log(`\n${passed} OK, ${failed} błędów`);

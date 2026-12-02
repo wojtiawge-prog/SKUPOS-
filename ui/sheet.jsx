@@ -23,7 +23,7 @@ export function Sheet({ open, onClose, title, children, wide }) {
             <SheetHandle onClose={onClose} />
             <div className="flex items-center justify-between gap-3 px-5 pt-2 pb-3">
               <h3 className="m-0 text-[19px] font-semibold tracking-tight" style={{ color: "var(--text)" }}>{title}</h3>
-              <button onClick={onClose} aria-label="Zamknij" className="press h-11 w-11 shrink-0 grid place-items-center rounded-full border-0 cursor-pointer" style={{ background: "var(--surface2)", color: "var(--muted)" }}><X size={18} strokeWidth={1.8} /></button>
+              <button onClick={onClose} aria-label="Zamknij" className="press h-12 w-12 shrink-0 grid place-items-center rounded-full border-0 cursor-pointer" style={{ background: "var(--surface2)", color: "var(--muted)" }}><X size={18} strokeWidth={1.8} /></button>
             </div>
             <div className="overflow-y-auto px-[18px] pb-7" style={{ overscrollBehavior: "contain" }}>{children}</div>
           </motion.div>

@@ -19,7 +19,7 @@ export function PapieryKpi({ tot, sprzedaz, marza, dochod, docs, fpoN, kpoN, mag
         <Card className="py-3.5"><Label>Wydano na skup</Label><div className="text-[20px] font-semibold tnum mt-1 text-fg"><CountUp value={tot} format={zlShort} /></div></Card>
         <Card className="py-3.5"><Label>Sprzedaż do huty</Label><div className="text-[20px] font-semibold tnum mt-1 text-fg"><CountUp value={sprzedaz} format={zlShort} /></div></Card>
       </div>
-      <button onClick={() => setOpen(!open)} className="press w-full mt-2 h-11 rounded-ctl bg-transparent border-0 cursor-pointer text-[14px] font-medium text-muted hover:text-fg inline-flex items-center justify-center gap-1.5">
+      <button onClick={() => setOpen(!open)} className="press w-full mt-2 h-12 rounded-ctl bg-transparent border-0 cursor-pointer text-[14px] font-medium text-muted hover:text-fg inline-flex items-center justify-center gap-1.5">
         {open ? "Mniej liczb" : "Więcej liczb (zysk po kosztach, dokumenty, magazyn)"} <ChevronDown size={16} className={cn("transition-transform", open && "rotate-180")} />
       </button>
       <AnimatePresence initial={false}>

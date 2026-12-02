@@ -1,0 +1,198 @@
+{
+ "data": "2026-12-02",
+ "role": {
+  "owner/light": {
+   "ekrany": 27,
+   "tekstow": 1509,
+   "kontrastZly": 0,
+   "celow": 642,
+   "celowMalych": 0,
+   "przyklady": {
+    "kontrast": {},
+    "cele": {}
+   }
+  },
+  "operator/light": {
+   "ekrany": 21,
+   "tekstow": 963,
+   "kontrastZly": 0,
+   "celow": 390,
+   "celowMalych": 0,
+   "przyklady": {
+    "kontrast": {},
+    "cele": {}
+   }
+  },
+  "pracownik/light": {
+   "ekrany": 20,
+   "tekstow": 907,
+   "kontrastZly": 0,
+   "celow": 366,
+   "celowMalych": 0,
+   "przyklady": {
+    "kontrast": {},
+    "cele": {}
+   }
+  },
+  "kierowca/light": {
+   "ekrany": 5,
+   "tekstow": 178,
+   "kontrastZly": 0,
+   "celow": 56,
+   "celowMalych": 0,
+   "przyklady": {
+    "kontrast": {},
+    "cele": {}
+   }
+  },
+  "controller/light": {
+   "ekrany": 14,
+   "tekstow": 473,
+   "kontrastZly": 0,
+   "celow": 192,
+   "celowMalych": 0,
+   "przyklady": {
+    "kontrast": {},
+    "cele": {}
+   }
+  },
+  "marketing/light": {
+   "ekrany": 13,
+   "tekstow": 496,
+   "kontrastZly": 0,
+   "celow": 139,
+   "celowMalych": 0,
+   "przyklady": {
+    "kontrast": {},
+    "cele": {}
+   }
+  },
+  "accountant/light": {
+   "ekrany": 17,
+   "tekstow": 582,
+   "kontrastZly": 0,
+   "celow": 229,
+   "celowMalych": 0,
+   "przyklady": {
+    "kontrast": {},
+    "cele": {}
+   }
+  },
+  "owner/dark": {
+   "ekrany": 27,
+   "tekstow": 1525,
+   "kontrastZly": 0,
+   "celow": 642,
+   "celowMalych": 0,
+   "przyklady": {
+    "kontrast": {},
+    "cele": {}
+   }
+  },
+  "operator/dark": {
+   "ekrany": 21,
+   "tekstow": 975,
+   "kontrastZly": 0,
+   "celow": 390,
+   "celowMalych": 0,
+   "przyklady": {
+    "kontrast": {},
+    "cele": {}
+   }
+  },
+  "pracownik/dark": {
+   "ekrany": 20,
+   "tekstow": 919,
+   "kontrastZly": 0,
+   "celow": 366,
+   "celowMalych": 0,
+   "przyklady": {
+    "kontrast": {},
+    "cele": {}
+   }
+  },
+  "kierowca/dark": {
+   "ekrany": 5,
+   "tekstow": 178,
+   "kontrastZly": 0,
+   "celow": 56,
+   "celowMalych": 0,
+   "przyklady": {
+    "kontrast": {},
+    "cele": {}
+   }
+  },
+  "controller/dark": {
+   "ekrany": 14,
+   "tekstow": 485,
+   "kontrastZly": 0,
+   "celow": 192,
+   "celowMalych": 0,
+   "przyklady": {
+    "kontrast": {},
+    "cele": {}
+   }
+  },
+  "marketing/dark": {
+   "ekrany": 13,
+   "tekstow": 502,
+   "kontrastZly": 0,
+   "celow": 139,
+   "celowMalych": 0,
+   "przyklady": {
+    "kontrast": {},
+    "cele": {}
+   }
+  },
+  "accountant/dark": {
+   "ekrany": 17,
+   "tekstow": 594,
+   "kontrastZly": 0,
+   "celow": 229,
+   "celowMalych": 0,
+   "przyklady": {
+    "kontrast": {},
+    "cele": {}
+   }
+  }
+ },
+ "przyjecie": [
+  {
+   "rodzaj": "KPO",
+   "zapisane": true,
+   "taps": 8,
+   "czas_s": 15.8,
+   "dodatkowe": []
+  },
+  {
+   "rodzaj": "FPO",
+   "zapisane": true,
+   "taps": 9,
+   "czas_s": 18.5,
+   "dodatkowe": [
+    "oświadczenie"
+   ]
+  }
+ ],
+ "kciuk": {
+  "owner": {
+   "y": 808,
+   "H": 844,
+   "wStrefie": true
+  },
+  "operator": {
+   "y": 808,
+   "H": 844,
+   "wStrefie": true
+  },
+  "pracownik": {
+   "y": 808,
+   "H": 844,
+   "wStrefie": true
+  },
+  "kierowca": null,
+  "controller": null,
+  "marketing": null,
+  "accountant": null
+ }
+}

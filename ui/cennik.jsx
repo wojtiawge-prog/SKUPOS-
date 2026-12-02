@@ -18,7 +18,7 @@ export function CennikList({ materials, q, setQ, canEdit, showMargin, onOpen, on
           <h1 className="m-0 text-[26px] font-semibold tracking-tight text-fg">Cennik</h1>
           <div className="text-[14px] text-muted mt-0.5">{canEdit ? (showMargin ? "Skup i sprzedaż · zł/kg · dotknij, aby zmienić" : "Ceny skupu · zł/kg · dotknij, aby zmienić") : "Ceny skupu · zł/kg"}</div>
         </div>
-        <button onClick={onGfx} title="Cennik jako grafika do druku i na Facebooka" className="press shrink-0 h-11 px-3.5 rounded-ctl bg-surface2 text-fg hover:bg-surface3 border-0 cursor-pointer inline-flex items-center gap-2 text-[14px] font-semibold"><Printer {...ICON} size={18} /> <span className="hidden sm:inline">Grafika</span></button>
+        <button onClick={onGfx} title="Cennik jako grafika do druku i na Facebooka" className="press shrink-0 h-12 min-w-[48px] px-3.5 rounded-ctl bg-surface2 text-fg hover:bg-surface3 border-0 cursor-pointer inline-flex items-center gap-2 text-[14px] font-semibold"><Printer {...ICON} size={18} /> <span className="hidden sm:inline">Grafika</span></button>
       </header>
       <div className="mt-4 relative">
         <Search {...ICON} size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted pointer-events-none" />
@@ -27,7 +27,7 @@ export function CennikList({ materials, q, setQ, canEdit, showMargin, onOpen, on
       <div className="mt-3 -mx-4 px-4 flex gap-2 overflow-x-auto no-scrollbar pb-1">
         <FilterChip active={!fam} onClick={() => setFam(null)}>Wszystkie</FilterChip>
         {groups.map((g) => (
-          <button key={g} onClick={() => setFam(fam === g ? null : g)} className={cn("press h-9 px-3.5 rounded-full text-sm font-medium whitespace-nowrap inline-flex items-center gap-2 border-0 cursor-pointer", fam === g ? "bg-fg text-bg" : "bg-surface2 text-fg hover:bg-surface3")}><MetalDot g={g} />{C[g].label.split(",")[0]}</button>
+          <button key={g} onClick={() => setFam(fam === g ? null : g)} className={cn("press h-12 px-4 rounded-full text-[15px] font-medium whitespace-nowrap inline-flex items-center gap-2 border-0 cursor-pointer", fam === g ? "bg-fg text-bg" : "bg-surface2 text-fg hover:bg-surface3")}><MetalDot g={g} />{C[g].label.split(",")[0]}</button>
         ))}
       </div>
       {!any && <Card className="mt-5"><EmptyState icon={Search} title="Nic nie pasuje" sub="Zmień wyszukiwanie albo filtr metalu." /></Card>}

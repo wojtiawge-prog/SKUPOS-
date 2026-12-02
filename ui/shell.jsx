@@ -11,7 +11,7 @@ function SideItem({ item, active, collapsed, onClick, badge }) {
   const Icon = item.icon;
   return (
     <button onClick={onClick} aria-current={active ? "page" : undefined}
-      className={cn("group relative w-full h-11 flex items-center gap-3 rounded-ctl px-3 text-[14.5px] font-medium border-0 bg-transparent cursor-pointer transition-colors text-left",
+      className={cn("group relative w-full h-12 flex items-center gap-3 rounded-ctl px-3 text-[14.5px] font-medium border-0 bg-transparent cursor-pointer transition-colors text-left",
         active ? "text-fg" : "text-muted hover:text-fg hover:bg-surface2/60", collapsed && "justify-center px-0")}>
       {active && <motion.span layoutId="side-pill" className="absolute inset-0 rounded-ctl bg-surface2 shadow-card" transition={spring} />}
       {active && <motion.span layoutId="side-bar" className="absolute left-0 top-2.5 bottom-2.5 w-[3px] rounded-full bg-primary" transition={spring} />}
@@ -42,7 +42,7 @@ export function Sidebar({ main, more, activeId, onPick, canIn, onIntake, collaps
           <Plus size={20} strokeWidth={2.2} />{!collapsed && "Nowe przyjęcie"}
         </button>
       )}
-      <button onClick={onSearch} title="Szukaj (Ctrl+K)" className={cn("press mt-3 h-10 rounded-ctl bg-surface/70 text-muted hover:text-fg flex items-center gap-2.5 px-3 text-sm border-0 cursor-pointer", collapsed && "w-12 mx-auto justify-center px-0")}>
+      <button onClick={onSearch} title="Szukaj (Ctrl+K)" className={cn("press mt-3 h-12 rounded-ctl bg-surface/70 text-muted hover:text-fg flex items-center gap-2.5 px-3 text-sm border-0 cursor-pointer", collapsed && "w-12 mx-auto justify-center px-0")}>
         <Search {...ICON} size={18} />{!collapsed && <><span className="flex-1 text-left">Szukaj…</span><kbd className="text-[11px] px-1.5 py-0.5 rounded bg-surface2 text-muted font-sans">Ctrl K</kbd></>}
       </button>
       <div role="navigation" aria-label="Menu główne" className="sk-side-nav mt-6 flex flex-col gap-1">
@@ -70,7 +70,7 @@ export function Sidebar({ main, more, activeId, onPick, canIn, onIntake, collaps
           <div className="h-8 w-8 rounded-full bg-surface3 grid place-items-center text-muted shrink-0"><User {...ICON} size={16} /></div>
           {!collapsed && <div className="min-w-0"><div className="text-sm font-medium truncate text-fg">{userName}</div><div className="text-[12px] text-muted truncate">{userRole} · ustawienia</div></div>}
         </button>
-        <button onClick={() => setCollapsed(!collapsed)} title={collapsed ? "Rozwiń menu" : "Zwiń menu"} className={cn("press h-10 rounded-ctl text-muted hover:text-fg hover:bg-surface2/60 flex items-center gap-3 px-3 text-sm border-0 bg-transparent cursor-pointer", collapsed && "justify-center px-0")}>
+        <button onClick={() => setCollapsed(!collapsed)} title={collapsed ? "Rozwiń menu" : "Zwiń menu"} className={cn("press h-12 rounded-ctl text-muted hover:text-fg hover:bg-surface2/60 flex items-center gap-3 px-3 text-sm border-0 bg-transparent cursor-pointer", collapsed && "justify-center px-0")}>
           {collapsed ? <ChevronsRight {...ICON} size={18} /> : <><ChevronsLeft {...ICON} size={18} /> Zwiń</>}
         </button>
       </div>
