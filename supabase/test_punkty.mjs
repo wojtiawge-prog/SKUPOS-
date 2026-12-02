@@ -147,5 +147,69 @@ const autor = await q1(`select utworzyl from public.transakcje where id=$1`, [tx
 ok("0009: autor przyjęcia zapisany przez bazę (kto użył ceny specjalnej)", autor.utworzyl === U.a);
 await as(U.o, null);
 
+// ── 0010: „Plac” — karta wizyty, ważenia przypięte do karty, jedna wypłata ──
+ok("migracja 0010 bez DROP i bez kasowania danych", !/^\s*(drop|delete|truncate)\b/im.test(fs.readFileSync(path.join(dir, "0010_plac_wizyty.sql"), "utf8")));
+await as(U.o, null);
+const opr = "88888888-8888-8888-8888-888888888888";
+await db.exec(`insert into auth.users values ('${opr}')`);
+{ const k = (await q1(`select public.utworz_zaproszenie('operator') k`)).k; await as(opr, null); await db.query(`select public.przyjmij_zaproszenie($1,$2)`, [k, "Kierownik Olek"]); }
+await as(U.o, null);
+const stal = (await q1(`insert into public.cennik(firma_id,app_id,nazwa,grupa,cena_skup) values ($1,'m_st','Złom stalowy','FE',1.00) returning id`, [f])).id;
+const mos = (await q1(`insert into public.cennik(firma_id,app_id,nazwa,grupa,cena_skup) values ($1,'m_mos','Mosiądz','CU',18.00) returning id`, [f])).id;
+const kosz = (await q1(`insert into public.tary_pojemnikow(firma_id,nazwa,tara) values ($1,'Kosz 3',24) returning id`, [f])).id;
+const foto = `${f}/plac/x.jpg`;
+const otworz = async (u, typ = "oba", tablica = "GD 12345") => { await as(u); return q1(`insert into public.wizyty(firma_id,typ,tablica,app_id) values ($1,$2,$3,$4) returning id, numer, punkt_id, tablica`, [f, typ, tablica, "w" + Math.random()]); };
+const waz = async (u, w, rodzaj, masa, extra = {}) => { await as(u); const e = { towar_id: null, cena: null, tara_pojemnika: 0, pojemnik_id: null, z_brutto: false, powod_ceny: null, zdjecie: foto, ...extra };
+  return q1(`insert into public.wazenia(firma_id,wizyta_id,rodzaj,masa,towar_id,cena,pojemnik_id,z_brutto,powod_ceny,zdjecie,app_id) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) returning id, tara_pojemnika::float8 tp, cena_cennik::float8 cc`,
+    [f, w, rodzaj, masa, e.towar_id, e.cena, e.pojemnik_id, e.z_brutto, e.powod_ceny, e.zdjecie, "z" + Math.random()]); };
+const W1 = await otworz(U.a);
+ok("0010: karta dostaje najniższy wolny numer, punkt pracownika i znormalizowaną tablicę", W1.numer === 1 && W1.punkt_id === p1 && W1.tablica === "GD12345", JSON.stringify(W1));
+const W2 = await otworz(U.a, "kolor", "GKS 1");
+ok("0010: drugie auto na placu w tym punkcie = numer 2", W2.numer === 2);
+{ await as(U.a); const r = await q1(`insert into public.wizyty(firma_id,typ,numer,app_id) values ($1,'stal',1,'wdup') returning numer`, [f]);
+  ok("0010: zajęty numer (dwa telefony naraz) → baza daje następny wolny, bez duplikatu", r.numer === 3, r.numer); }
+ok("0010: ważenie bez karty odrzucone", !!(await throws(async () => { await as(U.a); await db.query(`insert into public.wazenia(firma_id,rodzaj,masa,zdjecie) values ($1,'kolor',10,$2)`, [f, foto]); })));
+ok("0010: brutto bez zdjęcia kabiny odrzucone (domyślne ustawienie)", !!(await throws(() => waz(U.a, W1.id, "brutto", 3450, { towar_id: stal, cena: 1.0, zdjecie: null }))));
+await waz(U.a, W1.id, "brutto", 3450, { towar_id: stal, cena: 1.0 });
+const kol = await waz(U.a, W1.id, "kolor", 70, { towar_id: mos, cena: 18.0, pojemnik_id: kosz, z_brutto: true });
+ok("0010: tara pojemnika z biblioteki (Kosz 3 = 24 kg) i cena z cennika ustawia baza", kol.tp === 24 && kol.cc === 18, JSON.stringify(kol));
+ok("0010: kolor bez zdjęcia odrzucony (domyślnie „kolory zawsze”)", !!(await throws(() => waz(U.a, W1.id, "kolor", 30, { towar_id: mos, cena: 18, zdjecie: null }))));
+ok("0010: cena ponad cennik o > 3% bez powodu odrzucona", !!(await throws(() => waz(U.a, W1.id, "kolor", 30, { towar_id: mos, cena: 18.6 }))));
+ok("0010: cena ponad cennik o > 3% z powodem przyjęta", !(await throws(() => waz(U.a, W1.id, "kolor", 30, { towar_id: mos, cena: 18.6, powod_ceny: "stały klient, czysty materiał" }))));
+ok("0010: cena w limicie 3% bez powodu przyjęta", !(await throws(() => waz(U.a, W1.id, "kolor", 20, { towar_id: mos, cena: 18.5 }))));
+await waz(U.a, W1.id, "tara", 1840);
+{ await as(U.a); const z = await q1(`select id from public.wazenia where wizyta_id=$1 and rodzaj='tara'`, [W1.id]);
+  const n = (await db.query(`update public.wazenia set masa=1500 where id=$1 returning id`, [z.id])).rows.length;
+  ok("0010: pracownik NIE zmieni zapisanej wagi", n === 0 || !!(await throws(() => db.query(`update public.wazenia set masa=1500, korekta_powod='x' where id=$1`, [z.id]))));
+  ok("0010: pracownik cofa swoje ważenie zaraz po zapisie", !(await throws(() => db.query(`delete from public.wazenia where id=$1`, [z.id])))); }
+await waz(U.a, W1.id, "tara", 1840);
+{ await as(U.o, null); await db.exec(`set session_replication_role = replica`); await db.query(`update public.wazenia set created_at = now() - interval '2 minutes' where wizyta_id=$1 and rodzaj='tara'`, [W1.id]); await db.exec(`set session_replication_role = origin`);
+  await as(U.a); const z = await q1(`select id from public.wazenia where wizyta_id=$1 and rodzaj='tara'`, [W1.id]);
+  ok("0010: po czasie „Cofnij” niemożliwe — tylko korekta u kierownika", !!(await throws(() => db.query(`delete from public.wazenia where id=$1`, [z.id]))) || (await db.query(`select 1 from public.wazenia where id=$1`, [z.id])).rows.length === 1);
+  await as(opr); ok("0010: korekta kierownika bez powodu odrzucona", !!(await throws(() => db.query(`update public.wazenia set masa=1850 where id=$1`, [z.id]))));
+  const r = await q1(`update public.wazenia set masa=1850, korekta_powod='źle odczytana tara' where id=$1 returning korygowal`, [z.id]);
+  ok("0010: korekta kierownika z powodem — zapisany kto korygował", r && r.korygowal === opr);
+  await as(U.o, null); const dz = await q1(`select count(*)::int n from public.dziennik where tabela='wazenia' and rekord_id=$1 and akcja='UPDATE'`, [z.id]);
+  ok("0010: korekta w dzienniku zmian", dz.n === 1); }
+ok("0010: pracownik nie ustawi „wypłacona” bez wypłaty", !!(await throws(async () => { await as(U.a); await db.query(`update public.wizyty set status='wyplacona' where id=$1`, [W1.id]); })));
+{ await as(U.a); await db.query(`update public.wizyty set status='do_wyplaty' where id=$1`, [W1.id]); }
+const wyplac = async (u, w) => { await as(u); return q1(`insert into public.transakcje(firma_id,rodzaj,utworzyl,wizyta_id) values ($1,'FPO',$2,$3) returning id, nr`, [f, u, w]); };
+const T1 = await wyplac(U.a, W1.id);
+{ await as(U.a); const w = await q1(`select status, transakcja_id from public.wizyty where id=$1`, [W1.id]);
+  ok("0010: wypłata (jedno FPO) zamyka kartę: status „wypłacona” + numer dokumentu", w.status === "wyplacona" && w.transakcja_id === T1.id, JSON.stringify(w)); }
+ok("0010: DRUGA wypłata tej samej karty odrzucona", !!(await throws(() => wyplac(U.o, W1.id))));
+ok("0010: ważenie do wypłaconej karty odrzucone", !!(await throws(() => waz(U.a, W1.id, "kolor", 10, { towar_id: mos, cena: 18 }))));
+const W4 = await otworz(U.a, "stal", "GD 99");
+ok("0010: po wypłacie numer 1 wraca do puli", W4.numer === 1, W4.numer);
+ok("0010: obca firma nie doda ważenia do mojej karty", !!(await throws(async () => { await as(U.o2); await db.query(`insert into public.wazenia(firma_id,wizyta_id,rodzaj,masa,zdjecie) values ($1,$2,'tara',100,$3)`, [f2, W4.id, foto]); })));
+{ await as(U.o2); ok("0010: obca firma nie widzi moich kart (RLS)", (await db.query(`select id from public.wizyty`)).rows.length === 0); }
+{ await as(U.k); ok("0010: kierowca nie widzi placu", (await db.query(`select id from public.wizyty`)).rows.length === 0); }
+{ await as(U.o); const p2w = await q1(`insert into public.wizyty(firma_id,typ,punkt_id,app_id) values ($1,'kolor',$2,'wk') returning id, numer`, [f, p2]);
+  ok("0010: numeracja kart osobna w każdym punkcie (Kartuzy od 1)", p2w.numer === 1);
+  await as(U.a); ok("0010: pracownik Kościerzyny nie widzi kart z Kartuz", (await db.query(`select id from public.wizyty where id=$1`, [p2w.id])).rows.length === 0); }
+await as(U.o); await db.query(`update public.firmy set plac_ustawienia='{"zdjecia":"nigdy","kabina":false}' where id=$1`, [f]);
+ok("0010: właściciel wyłącza zdjęcia → ważenie bez zdjęcia przyjęte", !(await throws(() => waz(U.a, W4.id, "brutto", 2000, { towar_id: stal, cena: 1, zdjecie: null }))));
+await as(U.o, null);
+
 console.log(`\n${passed} ✓  ${failed} ✗`);
 process.exit(failed ? 1 : 0);
