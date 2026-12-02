@@ -302,6 +302,21 @@ async function przygotuj(prof) {
         add: async (nazwa, adres) => { const { data, error } = await getSupa().from("punkty").insert({ firma_id: prof.firma_id, nazwa, adres: adres || null }).select("id,nazwa,adres,aktywny").single(); if (error) throw error; return data; },
         update: async (id, patch) => { const { error } = await getSupa().from("punkty").update(patch).eq("id", id); if (error) throw error; },
         assign: async (profileId, punktId) => { const { error } = await getSupa().from("profile").update({ punkt_id: punktId || null }).eq("id", profileId); if (error) throw error; },
+        // numeracja FPO/KPO: wspólna (false) albo osobna w każdym punkcie (true) — kolumna firmy.numeracja_per_punkt (migracja 0007)
+        setNumeracja: async (perPunkt) => { const { error } = await getSupa().from("firmy").update({ numeracja_per_punkt: !!perPunkt }).eq("id", prof.firma_id); if (error) throw error; localStorage.setItem("sk_num_punkt", perPunkt ? "1" : "0"); },
+    };
+    // Numer FPO/KPO z bazy przy zapisie przyjęcia (rezerwuj_numer, migracja 0007): ciągły, bez powtórzeń między telefonami.
+    // { nr } = OK · { offline: true } = brak sieci/limit czasu (zapis bez numeru, baza nada przy synchronizacji) · { stara: true } = baza bez 0007 (numer lokalny)
+    window.__cloudNumer = {
+        rezerwuj: async (rodzaj, punkt) => {
+            try {
+                const call = getSupa().rpc("rezerwuj_numer", { p_rodzaj: rodzaj, p_punkt: punkt || null });
+                const res = await Promise.race([call, new Promise((r) => setTimeout(() => r({ timeout: true }), 5000))]);
+                if (res.timeout) return { offline: true };
+                if (res.error) return /PGRST202|42883|rezerwuj_numer/.test(String(res.error.code || "") + " " + String(res.error.message || "")) ? { stara: true } : { offline: true };
+                return res.data ? { nr: res.data } : { offline: true };
+            } catch (e) { return { offline: true }; }
+        },
     };
     await pull(prof.firma_id);
     await pullZgloszenia(prof);
@@ -316,8 +331,13 @@ async function przygotuj(prof) {
         users.push({ id: prof.id, login: prof.login || "wlasciciel", pass: "", name: prof.imie || "Właściciel", role: prof.rola || "owner" });
     // Punkty skupu (lokalizacje firmy)
     try {
-        const { data: pk } = await getSupa().from("punkty").select("id,nazwa,adres,aktywny").eq("firma_id", prof.firma_id).order("created_at");
-        localStorage.setItem("sk_punkty", JSON.stringify((pk || []).filter((x) => x.aktywny !== false)));
+        // z prefiksem (0007); gdy baza jeszcze bez 0007 — bez niego (zgodność wstecz)
+        let r = await getSupa().from("punkty").select("id,nazwa,adres,aktywny,prefix").eq("firma_id", prof.firma_id).order("created_at");
+        if (r.error) r = await getSupa().from("punkty").select("id,nazwa,adres,aktywny").eq("firma_id", prof.firma_id).order("created_at");
+        localStorage.setItem("sk_punkty", JSON.stringify((r.data || []).filter((x) => x.aktywny !== false)));
+        const fn = await getSupa().from("firmy").select("numeracja_per_punkt").eq("id", prof.firma_id).single();
+        localStorage.setItem("sk_num_punkt", !fn.error && fn.data && fn.data.numeracja_per_punkt ? "1" : "0");
+        localStorage.setItem("sk_num_0007", fn.error ? "0" : "1"); // czy baza ma już numerację z 0007 (ustawienie widoczne w aplikacji)
     }
     catch (e) { }
     // Zespół z bazy (konta pracowników firmy) → lista użytkowników aplikacji (zadania, przełącznik profili)

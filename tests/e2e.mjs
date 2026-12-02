@@ -216,6 +216,88 @@ console.log("SkupOS e2e");
   ok("Wynik: „bieżący” wraca do tego miesiąca", await next.isDisabled());
   await ctx.close();
 }
+{ // 8. Punkty + numeracja (5555): wybór wspólna/osobna, prefiks punktu; zapis przyjęcia bierze numer z bazy (atrapa chmury)
+  const intakeFPO = async (p) => {
+    await p.getByRole("button", { name: "Nowe przyjęcie" }).click(); await p.waitForTimeout(500);
+    await p.getByRole("button", { name: /^Nowy klient/ }).click(); await p.waitForTimeout(300);
+    await p.getByPlaceholder("Imię").fill("Jan"); await p.getByPlaceholder("Nazwisko").fill("Kowalski");
+    await p.getByPlaceholder("Adres zamieszkania (wymagany)").fill("ul. Polna 1, 00-001 Wieś");
+    await p.getByRole("button", { name: /Dalej: towar/ }).click(); await p.waitForTimeout(300);
+    await p.locator("button").filter({ hasText: /zł\/kg$/ }).first().click(); await p.waitForTimeout(300);
+    await p.locator("input[aria-label='Masa w kg']").fill("10");
+    await p.getByRole("button", { name: "Dalej", exact: true }).click(); await p.waitForTimeout(300);
+    await p.getByRole("button", { name: "Własne gospodarstwo domowe" }).click();
+    await p.getByRole("button", { name: "Rury i rynny" }).click();
+    await p.evaluate(() => [...document.querySelectorAll("input[type=checkbox]")].forEach((x) => { if (!x.checked) x.click(); }));
+    const btn = p.locator("button").filter({ hasText: /Zapisz przyjęcie/ }).last();
+    await btn.click(); await btn.click({ timeout: 300 }).catch(() => {}); // podwójne tapnięcie (rękawice)
+    await p.waitForTimeout(1600);
+    return p.evaluate(() => JSON.parse(localStorage.getItem("sk_tx_v2"))[0]);
+  };
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const p = await ctx.newPage();
+  await p.route(/fonts\.g|supabase\.co|anthropic/, (r) => r.abort());
+  await p.addInitScript(() => { // atrapa chmury: API punktów + rezerwacja numeru (tryb sterowany przez window.__numMode)
+    window.__calls = []; window.__numMode = "ok"; let n = 0;
+    window.__cloudPunkty = { add: async () => ({}), update: async (id, patch) => { window.__calls.push(["update", id, patch]); }, assign: async () => {}, setNumeracja: async (v) => { window.__calls.push(["numeracja", v]); localStorage.setItem("sk_num_punkt", v ? "1" : "0"); } };
+    window.__cloudNumer = { rezerwuj: async (rodzaj, punkt) => { window.__calls.push(["rezerwuj", rodzaj, punkt]); if (window.__numMode === "offline") return { offline: true }; if (window.__numMode === "stara") return { stara: true }; n++; return { nr: `${rodzaj}/KOS/2026/12/${String(n).padStart(4, "0")}` }; } };
+  });
+  await p.goto(URL); await p.waitForTimeout(1300);
+  await p.getByText("Załaduj dane pokazowe").click(); await p.waitForTimeout(1000);
+  await p.evaluate(() => { localStorage.setItem("sk_punkty", JSON.stringify([{ id: "pk1", nazwa: "Kościerzyna", aktywny: true }, { id: "pk2", nazwa: "Kartuzy", prefix: "KAR", aktywny: true }])); localStorage.setItem("sk_num_0007", "1"); localStorage.setItem("sk_num_punkt", "0"); });
+  await p.reload(); await p.waitForTimeout(1300);
+  await p.locator("nav button", { hasText: "Szef" }).click(); await p.waitForTimeout(400);
+  await p.locator(".sk-kat-item").filter({ hasText: "Punkty skupu" }).first().click(); await p.waitForTimeout(600);
+  ok("Punkty: wybór numeracji „Wspólna” / „Osobna w każdym punkcie” (z przykładem numeru)", await p.getByRole("radio", { name: /Wspólna dla całej firmy/ }).isVisible() && await p.getByRole("radio", { name: /Osobna w każdym punkcie.*FPO\/KOS\// }).isVisible());
+  ok("Punkty: domyślnie zaznaczona wspólna", (await p.getByRole("radio", { name: /Wspólna/ }).getAttribute("aria-checked")) === "true");
+  await p.getByRole("radio", { name: /Osobna w każdym punkcie/ }).click(); await p.waitForTimeout(400);
+  const c1 = await p.evaluate(() => window.__calls);
+  ok("Punkty: „Osobna” zapisuje ustawienie firmy (numeracja_per_punkt = true)", c1.some((c) => c[0] === "numeracja" && c[1] === true) && (await p.getByRole("radio", { name: /Osobna/ }).getAttribute("aria-checked")) === "true");
+  const pref = p.getByLabel("Prefiks punktu Kościerzyna");
+  ok("Punkty: pole prefiksu z podpowiedzią KOS (3 litery z nazwy)", await pref.isVisible() && (await pref.getAttribute("placeholder")) === "KOS");
+  await pref.fill("ko-ś1"); await pref.blur(); await p.waitForTimeout(300);
+  const c2 = await p.evaluate(() => window.__calls);
+  ok("Punkty: prefiks tylko A–Z/0–9, max 5, zapis do bazy", (await pref.inputValue()) === "KO1" && c2.some((c) => c[0] === "update" && c[1] === "pk1" && c[2].prefix === "KO1"), await pref.inputValue());
+  // zapis przyjęcia w trybie chmury (APP_MODE = właściciel w chmurze)
+  await p.evaluate(() => { window.APP_MODE = "owner"; });
+  await p.locator("nav button", { hasText: "Dziś" }).click(); await p.waitForTimeout(400);
+  const t1 = await intakeFPO(p);
+  const rez = (await p.evaluate(() => window.__calls)).filter((c) => c[0] === "rezerwuj");
+  ok("Przyjęcie w chmurze: numer z bazy (rezerwuj_numer), nie z telefonu", t1.no === "FPO/KOS/2026/12/0001", t1.no);
+  ok("Przyjęcie: podwójne tapnięcie „Zapisz” = 1 rezerwacja, 1 przyjęcie", rez.length === 1, String(rez.length));
+  await p.keyboard.press("Escape"); await p.goto(URL); await p.waitForTimeout(1200);
+  await p.evaluate(() => { window.APP_MODE = "owner"; window.__numMode = "offline"; });
+  const t2 = await intakeFPO(p);
+  ok("Przyjęcie bez sieci: zapis bez numeru (nada baza przy synchronizacji)", t2.no === "" && t2.nrPoSync === true, JSON.stringify({ no: t2.no, f: t2.nrPoSync }));
+  ok("Przyjęcie bez sieci: dokument mówi „numer po synchronizacji”", await p.getByText("numer po synchronizacji").first().isVisible().catch(() => false));
+  await p.keyboard.press("Escape"); await p.goto(URL); await p.waitForTimeout(1200);
+  await p.evaluate(() => { window.APP_MODE = "owner"; window.__numMode = "stara"; });
+  const t3 = await intakeFPO(p);
+  const mm = (() => { const d = new Date(); return `FPO/${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, "0")}/`; })();
+  ok("Przyjęcie przy starej bazie (bez 0007): numer lokalny w formacie miesiąca", t3.no.startsWith(mm), t3.no);
+  await ctx.close();
+}
+{ // 9. Numer lokalny (podgląd): kolejny po najwyższym w TYM miesiącu, nie „liczba przyjęć + 8”
+  const { ctx, p } = await fresh();
+  const mm = (() => { const d = new Date(); return `FPO/${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, "0")}/`; })();
+  await p.evaluate((pre) => { const t = JSON.parse(localStorage.getItem("sk_tx_v2")); t.unshift({ ...t[0], id: "e2e_n", no: pre + "0041", ts: Date.now() }); localStorage.setItem("sk_tx_v2", JSON.stringify(t)); }, mm);
+  await p.reload(); await p.waitForTimeout(1200);
+  await p.getByRole("button", { name: "Nowe przyjęcie" }).click(); await p.waitForTimeout(400);
+  await p.getByRole("button", { name: /^Nowy klient/ }).click(); await p.waitForTimeout(300);
+  await p.getByPlaceholder("Imię").fill("Jan"); await p.getByPlaceholder("Nazwisko").fill("Nowy");
+  await p.getByPlaceholder("Adres zamieszkania (wymagany)").fill("ul. Polna 1, 00-001 Wieś");
+  await p.getByRole("button", { name: /Dalej: towar/ }).click(); await p.waitForTimeout(300);
+  await p.locator("button").filter({ hasText: /zł\/kg$/ }).first().click(); await p.waitForTimeout(300);
+  await p.locator("input[aria-label='Masa w kg']").fill("10");
+  await p.getByRole("button", { name: "Dalej", exact: true }).click(); await p.waitForTimeout(300);
+  await p.getByRole("button", { name: "Własne gospodarstwo domowe" }).click();
+  await p.getByRole("button", { name: "Rury i rynny" }).click();
+  await p.evaluate(() => [...document.querySelectorAll("input[type=checkbox]")].forEach((x) => { if (!x.checked) x.click(); }));
+  await p.locator("button").filter({ hasText: /Zapisz przyjęcie/ }).last().click(); await p.waitForTimeout(1500);
+  const no = await p.evaluate(() => JSON.parse(localStorage.getItem("sk_tx_v2"))[0].no);
+  ok("Podgląd: numer = najwyższy w miesiącu + 1 (0041 → 0042)", no === mm + "0042", no);
+  await ctx.close();
+}
 await browser.close();
 console.log(`\n${passed} OK, ${failed} błędów`);
 process.exit(failed ? 1 : 0);

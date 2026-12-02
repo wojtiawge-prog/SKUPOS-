@@ -340,6 +340,10 @@ const DEFAULT_PERMS = {
     marketing: { ...BASE_PERMS, cennikView: true, marketing: true },
     accountant: { ...BASE_PERMS, transactions: true, cennikView: true, reports: true, accounting: true },
 };
+// Numer dokumentu na ekran/wydruk: zapis bez sieci nie ma jeszcze numeru — nada go baza przy synchronizacji
+const nrDok = (t) => (t && t.no) || "numer po synchronizacji";
+// Prefiks punktu jak w bazie (prefiks_punktu): 3 litery z nazwy bez polskich znaków, np. Kościerzyna → KOS
+const autoPrefix = (nazwa) => (String(nazwa || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ł/g, "l").replace(/Ł/g, "L").replace(/[^A-Za-z0-9]/g, "").slice(0, 3).toUpperCase() || "P");
 const isLocalMode = () => typeof window === "undefined" || window.APP_MODE === "local"; // podgląd z danymi pokazowymi; „owner” = chmura
 const daysTo = (dateStr) => { const t = new Date(dateStr + "T00:00:00"); const n = new Date(); n.setHours(0, 0, 0, 0); return Math.round((t - n) / 86400000); };
 const downloadText = (filename, text) => {
@@ -779,14 +783,23 @@ export default function App() {
             setToast({ msg: "Nowe zgłoszenie: " + fresh[0].clientName });
         }
     }, [requests, ready, session, users, perms, settings.notif, notifSeen]);
+    // Numer lokalny (podgląd / zapas): najwyższy numer w TYM miesiącu + 1, od 0001 w nowym miesiącu (wcześniej: liczba przyjęć + 8/12)
     const nextNo = (kind) => {
         const d = now();
         const pre = `${kind}/${d.getFullYear()}/${pad(d.getMonth() + 1)}/`;
-        const n = txAll.filter((t) => t.kind === kind).length + (kind === "FPO" ? 8 : 12);
-        return pre + pad(n).padStart(4, "0");
+        const max = txAll.reduce((a, t) => { const s = String(t.no || ""); return s.startsWith(pre) ? Math.max(a, parseInt(s.slice(pre.length), 10) || 0) : a; }, 0);
+        return pre + String(max + 1).padStart(4, "0");
     };
-    const commitIntake = (data) => {
-        const t = { id: uid(), no: nextNo(data.kind), ts: Date.now(), ...(punktOk ? { punkt: punktOk } : {}), ...data };
+    // W chmurze numer FPO/KPO nadaje BAZA (ciągły, bez powtórzeń między telefonami i punktami; wspólny albo osobny w punkcie — wybór w „Punkty skupu”).
+    // Brak sieci → przyjęcie zapisuje się bez numeru, baza nada go przy synchronizacji. Stara baza bez rezerwacji → numer lokalny jak dotąd.
+    const commitIntake = async (data) => {
+        let no = nextNo(data.kind), extra = {};
+        if (!isLocalMode() && typeof window !== "undefined" && window.__cloudNumer) {
+            const r = await window.__cloudNumer.rezerwuj(data.kind, punktOk || null);
+            if (r && r.nr) no = r.nr;
+            else if (r && r.offline) { no = ""; extra = { nrPoSync: true }; }
+        }
+        const t = { id: uid(), no, ...extra, ts: Date.now(), ...(punktOk ? { punkt: punktOk } : {}), ...data };
         setTx((p) => [t, ...p]);
         return t;
     };
@@ -2530,6 +2543,15 @@ function PunktyPanel({ punkty, savePunkty, users, setUsers, punktSel, setPunktSe
     const persistName = (id) => { const p = punkty.find((x) => x.id === id); if (p && api) run(() => api.update(id, { nazwa: p.nazwa.trim() || "Punkt" })); };
     const archive = (id) => { if (!api) return; run(async () => { await api.update(id, { aktywny: false }); savePunkty(punkty.filter((p) => p.id !== id)); if (punktSel === id) setPunktSel(""); }); };
     const assign = (u, pid) => { if (!api) return; run(async () => { await api.assign(u.id, pid); setUsers((prev) => prev.map((x) => x.id === u.id ? { ...x, punkt: pid || null } : x)); }); };
+    // Numeracja FPO/KPO (5555): wspólna dla firmy albo osobna w każdym punkcie (prefiks punktu w numerze). Liczy baza (0007).
+    const ls = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+    const [numPer, setNumPer] = useState(() => ls("sk_num_punkt") === "1");
+    const has0007 = ls("sk_num_0007") === "1";
+    const setNum = (v) => { if (!api || !api.setNumeracja || v === numPer) return; run(async () => { await api.setNumeracja(v); setNumPer(v); }); };
+    const setPrefix = (id, v) => savePunkty(punkty.map((p) => p.id === id ? { ...p, prefix: v.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 5) } : p));
+    const persistPrefix = (id) => { const p = punkty.find((x) => x.id === id); if (p && api) run(() => api.update(id, { prefix: p.prefix || null })); };
+    const ym = (() => { const d = new Date(); return `${d.getFullYear()}/${pad(d.getMonth() + 1)}`; })();
+    const ex = punkty[0] ? (punkty[0].prefix || autoPrefix(punkty[0].nazwa)) : "KOS";
     return React.createElement("div", { style: { padding: "0 16px 40px" } },
         React.createElement("header", { style: { paddingTop: 24 } },
             React.createElement("h1", { style: { margin: 0, fontFamily: "var(--display)", fontSize: 26, fontWeight: 600, letterSpacing: "-.02em" } }, "Punkty skupu"),
@@ -2542,9 +2564,25 @@ function PunktyPanel({ punkty, savePunkty, users, setUsers, punktSel, setPunktSe
                 React.createElement(MapPin, { size: 18, color: "var(--copper)" }),
                 React.createElement("input", { style: { ...inputStyle, marginTop: 0, flex: 1, fontWeight: 700 }, value: p.nazwa, onChange: (e) => rename(p.id, e.target.value), onBlur: () => persistName(p.id) })),
             p.adres && React.createElement("div", { style: { fontSize: 13, color: "var(--muted)", marginTop: 6, paddingLeft: 26 } }, p.adres),
+            numPer && React.createElement("label", { style: { display: "flex", alignItems: "center", gap: 10, marginTop: 10, paddingLeft: 26, fontSize: 14, color: "var(--muted)" } },
+                "Prefiks w numerze",
+                React.createElement("input", { "aria-label": "Prefiks punktu " + p.nazwa, style: { ...inputStyle, marginTop: 0, width: 96, minHeight: 44, fontFamily: "var(--mono)", fontWeight: 700, textTransform: "uppercase" }, value: p.prefix || "", placeholder: autoPrefix(p.nazwa), maxLength: 5, onChange: (e) => setPrefix(p.id, e.target.value), onBlur: () => persistPrefix(p.id) }),
+                React.createElement("span", { style: { fontFamily: "var(--mono)", fontSize: 12.5 } }, `FPO/${p.prefix || autoPrefix(p.nazwa)}/…`)),
             React.createElement("div", { style: { display: "flex", gap: 8, marginTop: 10 } },
                 React.createElement("button", { onClick: () => setPunktSel(p.id), style: { ...btnGhost, flex: 1, marginTop: 0 } }, punktSel === p.id ? "\u2713 Wybrany" : "Poka\u017C ten punkt"),
                 React.createElement("button", { disabled: busy, onClick: () => { if (window.confirm("Ukry\u0107 punkt \u201E" + p.nazwa + "\u201D? Dane zostaj\u0105 w bazie.")) archive(p.id); }, style: { ...btnGhost, width: "auto", marginTop: 0, padding: "0 14px", color: "var(--red)", borderColor: "rgba(220,38,38,.3)" } }, "Ukryj")))),
+        punkty.length > 0 && React.createElement(React.Fragment, null,
+            React.createElement("div", { style: sectionTitle }, "Numeracja dokumentów FPO / KPO"),
+            !has0007 && React.createElement("div", { style: { fontSize: 13.5, color: "var(--muted)", marginBottom: 8, lineHeight: 1.5 } }, "Wybór numeracji włączy się po aktualizacji bazy (migracja 0007). Do tego czasu numeracja jest wspólna."),
+            React.createElement("div", { role: "radiogroup", "aria-label": "Numeracja dokumentów", style: { display: "grid", gap: 8 } },
+                [[false, "Wspólna dla całej firmy", `FPO/${ym}/0001`, "jeden licznik dla wszystkich punktów"], [true, "Osobna w każdym punkcie", `FPO/${ex}/${ym}/0001`, "każdy punkt liczy od 0001, prefiks punktu w numerze"]].map(([v, t, nr, sub]) =>
+                    React.createElement("button", { key: String(v), role: "radio", "aria-checked": numPer === v, disabled: busy || !has0007, onClick: () => setNum(v),
+                        style: { textAlign: "left", minHeight: 64, padding: "12px 14px", borderRadius: 14, cursor: has0007 ? "pointer" : "default", opacity: has0007 ? 1 : .55, background: numPer === v ? "rgba(16,185,129,.10)" : "var(--surface)", border: numPer === v ? "1.5px solid var(--copper)" : "1px solid var(--line2)", color: "var(--text)" } },
+                        React.createElement("div", { style: { display: "flex", justifyContent: "space-between", gap: 10, alignItems: "baseline" } },
+                            React.createElement("span", { style: { fontWeight: 700, fontSize: 15 } }, t),
+                            React.createElement("span", { style: { fontFamily: "var(--mono)", fontSize: 13, color: "var(--muted)", whiteSpace: "nowrap" } }, nr)),
+                        React.createElement("div", { style: { fontSize: 13, color: "var(--muted)", marginTop: 3 } }, sub)))),
+            React.createElement("div", { style: { fontSize: 12.5, color: "var(--faint)", marginTop: 8, lineHeight: 1.5 } }, "Numer nadaje baza przy zapisie przyjęcia — bez powtórzeń między telefonami. Zmiana działa od następnego przyjęcia; wystawione numery zostają.")),
         React.createElement("div", { style: sectionTitle }, "Dodaj punkt"),
         React.createElement("input", { style: inputStyle, value: nazwa, onChange: (e) => setNazwa(e.target.value), placeholder: "Nazwa, np. Punkt Kartuzy" }),
         React.createElement("input", { style: { ...inputStyle, marginTop: 8 }, value: adres, onChange: (e) => setAdres(e.target.value), placeholder: "Adres (opcjonalnie)" }),
@@ -2888,7 +2926,7 @@ function FpoEgzemplarz({ tx, company, dla, waska }) {
     return React.createElement("div", { className: "fpo-egz", style: { color: "#000", background: "#fff", fontFamily: "Arial, Helvetica, sans-serif", width: waska ? "76mm" : "auto" } },
         React.createElement("div", { style: { display: "flex", justifyContent: "space-between", gap: 8, alignItems: "flex-start" } },
             React.createElement("div", { style: { fontWeight: 900, fontSize: waska ? 12 : 15 } }, "FORMULARZ PRZYJĘCIA ODPADÓW METALI"),
-            React.createElement("div", { style: { fontSize: fs, textAlign: "right", whiteSpace: "nowrap" } }, "Nr formularza: ", React.createElement("b", null, tx.no))),
+            React.createElement("div", { style: { fontSize: fs, textAlign: "right", whiteSpace: "nowrap" } }, "Nr formularza: ", React.createElement("b", null, nrDok(tx)))),
         React.createElement("div", { style: { fontSize: waska ? 9 : 10, marginTop: 2 } }, "Egzemplarz dla: ", React.createElement("b", null, dla)),
         sekcja("1. Osoba przekazująca odpady"),
         React.createElement("table", { style: { width: "100%", borderCollapse: "collapse" } }, React.createElement("tbody", null,
@@ -2984,7 +3022,7 @@ function DocOverlay({ tx, company, onClose, onNew, created, onDelete }) {
                 React.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "flex-start", borderBottom: "2px solid var(--text)", paddingBottom: 12 } },
                     React.createElement("div", null,
                         React.createElement("div", { style: { fontFamily: "var(--display)", fontWeight: 800, fontSize: 15, lineHeight: 1.15 } }, tx.kind === "FPO" ? "FORMULARZ PRZYJĘCIA ODPADÓW METALI" : "KARTA PRZEKAZANIA ODPADU"),
-                        React.createElement("div", { style: { fontFamily: "var(--mono)", fontSize: 13.5, color: "var(--muted)", marginTop: 5 } }, tx.no)),
+                        React.createElement("div", { style: { fontFamily: "var(--mono)", fontSize: 13.5, color: "var(--muted)", marginTop: 5 } }, nrDok(tx))),
                     React.createElement("div", { style: { width: 38, height: 38, borderRadius: 9, background: "linear-gradient(135deg,#10B981,#0B8F63)", display: "grid", placeItems: "center", flexShrink: 0 } },
                         React.createElement(Recycle, { size: 20, color: "#fff" }))),
                 React.createElement("div", { style: { display: "flex", gap: 16, marginTop: 12 } },
@@ -6024,4 +6062,4 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
 }
 `;
 /* rejestr pomocników dla nowych komponentów UI (ui/*.jsx) */
-Object.assign(L, { dataPL, drukuj, resizeImage, DocOverlay, fnorm, txTotal, lineVal, txMass, supplierName, fmtDateKey, C, calcWynik, plnShort, pln, kg, r2, PAY, ROLE_LABEL, PL_MON, now, todayStr, uid });
+Object.assign(L, { dataPL, nrDok, drukuj, resizeImage, DocOverlay, fnorm, txTotal, lineVal, txMass, supplierName, fmtDateKey, C, calcWynik, plnShort, pln, kg, r2, PAY, ROLE_LABEL, PL_MON, now, todayStr, uid });

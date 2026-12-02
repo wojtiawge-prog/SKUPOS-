@@ -39,6 +39,7 @@ export function IntakeWizard({ materials, mm, company, onClose, commitIntake, tx
   const [q, setQ] = useState("");
   const [fam, setFam] = useState(null);
   const [saved, setSaved] = useState(null);
+  const [busy, setBusy] = useState(false); // zapis w toku: blokada podwójnego tapnięcia (rękawice) — numer rezerwuje baza
   const [formMode, setFormMode] = useState(false);
   const [cq, setCq] = useState("");
   const [priceEdit, setPriceEdit] = useState(false);
@@ -89,14 +90,17 @@ export function IntakeWizard({ materials, mm, company, onClose, commitIntake, tx
   const upd = (rid, patch) => setPos((p) => p.map((x) => (x.rid === rid ? { ...x, ...patch } : x)));
   const del = (rid) => setPos((p) => p.filter((x) => x.rid !== rid));
   const fail = (msg, s) => { setErr(msg); if (s === 0) setFormMode(true); if (s !== step) { setDir(s > step ? 1 : -1); setStep(s); } buzz([30, 40, 30]); };
-  const submit = () => {
+  const submit = async () => {
+    if (busy) return;
     if (!pos.length || mass <= 0) return fail("Dodaj co najmniej jedną pozycję z masą.", pos.length ? 2 : 1);
     if (kind === "FPO" && (!osoba.imie.trim() || !osoba.nazwisko.trim() || !osoba.adres.trim())) return fail("Uzupełnij dane przekazującego — bez adresu nie wolno przyjąć (wymóg FPO).", 0);
     if (kind === "FPO" && (!zrodlo.trim() || zrodlo.trim() === "Inne:")) return fail("Wskaż źródło pochodzenia odpadów (wymóg ustawowy FPO).", 3);
     if (kind === "FPO" && !oswOk) return fail("Przekazujący musi potwierdzić oświadczenie o pochodzeniu odpadów.", 3);
     if (kind === "KPO" && (!firma.nazwa.trim() || !firma.nip.trim())) return fail("Uzupełnij nazwę firmy i NIP.", 0);
     const data = { kind, payment, plate: plate.trim().toUpperCase(), pos: pos.map(({ rid, ...r }) => ({ ...r, w: numI(r.w), price: numI(r.price) })), ...(photo ? { photo } : {}), ...(kind === "FPO" ? { osoba, zrodlo: zrodlo.trim(), osw: true, ...(produkt.trim() ? { produkt: produkt.trim() } : {}), ...(uwagi.trim() ? { uwagi: uwagi.trim() } : {}) } : { firma }) };
-    const t = commitIntake(data);
+    setBusy(true);
+    let t;
+    try { t = await commitIntake(data); } finally { setBusy(false); }
     setErr("");
     setSaved(t);
     buzz([18, 50, 18]);
@@ -371,7 +375,7 @@ export function IntakeWizard({ materials, mm, company, onClose, commitIntake, tx
                   </div>
                   <div className="px-4 pt-2" style={{ paddingBottom: "max(14px, env(safe-area-inset-bottom))" }}>
                     <AnimatePresence>{err && <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="flex gap-2 items-center mb-2.5 px-3 py-2.5 rounded-ctl text-[14px] font-medium" style={{ background: "rgba(239,68,68,.12)", color: "var(--red)" }}><AlertTriangle size={16} className="shrink-0" />{err}</motion.div>}</AnimatePresence>
-                    <button onClick={submit} className="press w-full h-16 rounded-card bg-primary text-onprimary border-0 cursor-pointer font-semibold text-[17px] flex items-center justify-center gap-2 shadow-glowGreen"><Check size={22} strokeWidth={2.4} /> Zapisz przyjęcie · {pln(total)}</button>
+                    <button onClick={submit} disabled={busy} aria-busy={busy} className="press w-full h-16 rounded-card bg-primary text-onprimary border-0 cursor-pointer font-semibold text-[17px] flex items-center justify-center gap-2 shadow-glowGreen disabled:opacity-80">{busy ? <>Nadaję numer…</> : <><Check size={22} strokeWidth={2.4} /> Zapisz przyjęcie · {pln(total)}</>}</button>
                   </div>
                 </div>
               )}

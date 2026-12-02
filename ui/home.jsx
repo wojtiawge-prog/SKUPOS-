@@ -73,7 +73,7 @@ export function TxDetail({ t, onClose, isOwner, buyers, mm, setViewDoc }) {
   const P = t && L.PAY ? L.PAY[t.payment] || L.PAY.gotowka : null;
   const openDoc = (print) => { const x = t; onClose(); setTimeout(() => { setViewDoc(x); if (print && L.drukuj) setTimeout(() => L.drukuj(x.kind === "FPO" ? "a4" : "a4"), 450); }, 160); };
   return (
-    <SheetV open={!!t} onClose={onClose} title={t ? `Przyjęcie ${t.no || ""}`.trim() : ""}>
+    <SheetV open={!!t} onClose={onClose} title={t ? `Przyjęcie ${t.no || "(numer po synchronizacji)"}`.trim() : ""}>
       {t && (
         <>
           <div className="text-hero tnum mt-1 text-fg">{L.pln(L.txTotal(t))}</div>

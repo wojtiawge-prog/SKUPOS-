@@ -21,6 +21,8 @@ jobs:
       - run: npm run build
       - name: Paczka w repo jest aktualna
         run: git diff --exit-code skupos.bundle.js skupos.css || (echo "paczka (skupos.bundle.js / skupos.css) nieaktualna — uruchom npm run build i dodaj pliki" && exit 1)
+      - name: Schemat bazy — cały łańcuch migracji + punkty i numeracja (PGlite)
+        run: node supabase/test_punkty.mjs
       - run: node tests/lint.mjs && node tests/datalayer.test.mjs && node tests/e2e.mjs && node tests/audit.mjs
   ekrany:
     runs-on: ubuntu-latest
