@@ -153,6 +153,24 @@ console.log("SkupOS e2e");
   ok("portal klienta: mieści się w 390 px", wK <= 390, wK + " px");
   await c.ctx.close();
 }
+{ // 6. Magazyn (3333): hero + 2 KPI, krótki ekran, arkusze metalu i „Kiedy wywozić”, wydanie z karty metalu
+  const { ctx, p } = await fresh();
+  await p.locator("nav button", { hasText: "Magazyn" }).first().click(); await p.waitForTimeout(700);
+  const sh = await p.evaluate(() => document.documentElement.scrollHeight);
+  ok("Magazyn: ≤ 1,5 ekranu przewijania na 390 px", sh - 844 <= 1.5 * 844, `${sh} px`);
+  ok("Magazyn: hero „Na placu” + „Zysk na placu” + „Do wywozu”", await p.getByText("Na placu", { exact: true }).isVisible() && await p.getByText("Zysk na placu").first().isVisible() && await p.getByText("Do wywozu").isVisible());
+  const first = p.locator('[aria-label$="— szczegóły"]').first();
+  const matName = (await first.getAttribute("aria-label")).replace(" — szczegóły", "");
+  await first.click(); await p.waitForTimeout(500);
+  ok("Magazyn: arkusz metalu (średnia cena, kupione za)", await p.getByRole("dialog").getByText("Średnio płaciłeś").isVisible());
+  await p.getByRole("dialog").getByRole("button", { name: /Wydaj ten metal/ }).click(); await p.waitForTimeout(500);
+  const selTxt = await p.locator("select").first().evaluate((s) => s.options[s.selectedIndex].text).catch(() => "");
+  ok("Magazyn: „Wydaj ten metal” podstawia ten metal w wydaniu", selTxt.startsWith(matName), `${matName} vs ${selTxt}`);
+  await p.keyboard.press("Escape"); await p.waitForTimeout(400);
+  await p.locator('[aria-label^="Gotowe do wywozu"]').click(); await p.waitForTimeout(500);
+  ok("Magazyn: „Kiedy wywozić” = konsolidacja transportu", await p.getByRole("dialog").getByText("Konsolidacja transportu do huty").isVisible());
+  await ctx.close();
+}
 await browser.close();
 console.log(`\n${passed} OK, ${failed} błędów`);
 process.exit(failed ? 1 : 0);

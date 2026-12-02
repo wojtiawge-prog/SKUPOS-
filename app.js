@@ -11,7 +11,8 @@ import { ClientHero } from "./ui/client.jsx";
 import { CennikList } from "./ui/cennik.jsx";
 import { SegTabs, zlShort } from "./ui/kit.jsx";
 import { PapieryKpi } from "./ui/papiery.jsx";
-import { Scale, Recycle, Receipt, Banknote, Building2, User, Truck, Warehouse, Factory, Camera, ScanLine, Search, Plus, Coins, TrendingUp, FileText, ChevronRight, ChevronLeft, Check, X, Trash2, ArrowRight, MapPin, Wallet, BadgeCheck, Clock, AlertTriangle, Settings, CreditCard, Printer, Smartphone, Bell, RefreshCw, Sparkles, Calculator, LogOut, Inbox, Send, MessageSquare, ShieldCheck, Megaphone, MoreHorizontal, Users, Download } from "lucide-react";
+import { MagazynView } from "./ui/magazyn.jsx";
+import { Calendar, Scale, Recycle, Receipt, Banknote, Building2, User, Truck, Warehouse, Factory, Camera, ScanLine, Search, Plus, Coins, TrendingUp, FileText, ChevronRight, ChevronLeft, Check, X, Trash2, ArrowRight, MapPin, Wallet, BadgeCheck, Clock, AlertTriangle, Settings, CreditCard, Printer, Smartphone, Bell, RefreshCw, Sparkles, Calculator, LogOut, Inbox, Send, MessageSquare, ShieldCheck, Megaphone, MoreHorizontal, Users, Download } from "lucide-react";
 /* ─────────── storage ─────────── */
 const mem = new Map();
 const lsGet = (k) => { try {
@@ -1317,7 +1318,7 @@ function Pulpit({ buyers, zadania, setZadania, openPalette, tx, dispatch, mm, ma
                             React.createElement("div", { style: { fontSize: 13.5, color: "var(--muted)" } },
                                 c.type ? c.type + " · " : "",
                                 c.date)),
-                        React.createElement("span", { style: { fontFamily: "var(--mono)", fontSize: 14, fontWeight: 700, color: col, whiteSpace: "nowrap" } }, d < 0 ? `${-d} dni po` : d === 0 ? "dziś" : `za ${d} dni`)));
+                        React.createElement("span", { style: { fontFamily: "var(--mono)", fontSize: 14, fontWeight: 700, color: col, whiteSpace: "nowrap" } }, d < 0 ? (d === -1 ? "1 dzień po" : `${-d} dni po`) : d === 0 ? "dziś" : d === 1 ? "jutro" : `za ${d} dni`)));
                 })))),
         React.createElement("div", { style: { height: 6 } }),
         React.createElement(Sheet, { open: setOpen, onClose: () => setSetOpen(false), title: "Ustawienia" },
@@ -2236,6 +2237,16 @@ function Cennik({ materials, setMaterials, canEdit = true, company, showMargin =
 }
 /* ─────────── Magazyn ─────────── */
 /* ─────────── Konsolidacja transportu do huty ─────────── */
+// Wypełnienie auta do huty (stal / kolorowe) — te same parametry i wzory co w KonsolidacjaTransportu (sk_transport_v1).
+function transportReady(materials, stock) {
+    let p = {}; try { p = JSON.parse(localStorage.getItem("sk_transport_v1") || "{}") || {}; } catch { }
+    const num = (x) => { const n = parseFloat(x); return isNaN(n) ? 0 : n; };
+    const dost = (materials || []).map((m) => ({ ...m, st: (stock || {})[m.id] || 0 })).filter((m) => m.st > 0);
+    const stal = dost.filter((m) => m.g === "FE").reduce((a, m) => a + m.st, 0);
+    const kolor = dost.filter((m) => m.g !== "FE").reduce((a, m) => a + m.st, 0);
+    const celStal = num(p.celStal) || num(p.ladownosc) || 24000, celKolor = num(p.celKolor) || 3000;
+    return { stal: { mass: stal, fill: celStal > 0 ? Math.min(100, stal / celStal * 100) : 0 }, kolor: { mass: kolor, fill: celKolor > 0 ? Math.min(100, kolor / celKolor * 100) : 0 } };
+}
 function KonsolidacjaTransportu({ materials, stock, isOwner = true, cost = {} }) {
     const [open, setOpen] = useState(false);
     // Parametry transportu (edytowalne, zapis lokalny)
@@ -2423,7 +2434,6 @@ function Magazyn({ materials, stock, mm, dispatch, setDispatch, buyers = [], set
     const totSell = r2(priced.reduce((a, m) => a + m.st * m.sell, 0));
     const profit = r2(priced.reduce((a, m) => a + m.st * (m.sell - m.buy), 0));
     const bezCeny = rows.length - priced.length;
-    const maxV = rows.length ? rows[0].st * rows[0].buy : 1;
     const recentDisp = (dispatch || []).slice(0, 6);
     const addDispatch = () => {
         const w = parseFloat(wW);
@@ -2437,69 +2447,24 @@ function Magazyn({ materials, stock, mm, dispatch, setDispatch, buyers = [], set
         setWPrice("");
         setWyd(false);
     };
-    return (React.createElement("div", { style: { padding: "0 16px" } },
-        React.createElement("header", { style: { paddingTop: 24, display: "flex", justifyContent: "space-between", alignItems: "center" } },
-            React.createElement("div", null,
-                React.createElement("h1", { style: { margin: 0, fontFamily: "var(--display)", fontSize: 26, fontWeight: 600, letterSpacing: "-.02em" } }, "Magazyn"),
-                React.createElement("div", { style: { color: "var(--muted)", fontSize: 14.5, marginTop: 2 } },
-                    kg(totMass),
-                    " na stanie")),
-            React.createElement("button", { onClick: () => { setWMat(rows[0] ? rows[0].id : (materials[0] && materials[0].id)); setWW(""); setWKontr(""); setWyd(true); }, style: { ...iconBtn, width: "auto", padding: "0 14px", gap: 7, fontSize: 14.5, fontWeight: 700, color: "var(--copper)" } },
-                React.createElement(Truck, { size: 16 }),
-                " Wydaj")),
-        isOwner && React.createElement("button", { onClick: () => setBuyersOpen(true), style: { ...btnGhost, marginTop: 12, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 } }, React.createElement(Factory, { size: 17 }), " Odbiorcy i ich ceny (", (buyers || []).length, ")"),
+    const ready = transportReady(materials, stock); // te same progi co w „Kiedy wywozić”
+    const openWyd = (matId) => { setWMat(matId || (rows[0] ? rows[0].id : (materials[0] && materials[0].id))); setWW(""); setWKontr(""); setWyd(true); };
+    const today = todayStr();
+    return (React.createElement("div", null,
+        React.createElement(MagazynView, {
+            isOwner, rows, totMass, totCost, totSell, profit, bezCeny,
+            minus: minus.map((m) => ({ n: m.n, st: stock[m.id] })),
+            ready,
+            recent: recentDisp.slice(0, 4).map((d) => ({ ...d, matName: mm[d.matId] ? mm[d.matId].n : d.matId })),
+            wydaneDzis: (dispatch || []).filter((d) => d.dateKey === today).reduce((a, d) => a + (+d.w || 0), 0),
+            dispatchFor: (id) => (dispatch || []).filter((d) => d.matId === id).slice(0, 3),
+            onWydaj: openWyd,
+            onDelDisp: (id) => setDispatch(dispatch.filter((x) => x.id !== id)),
+            buyersCount: (buyers || []).length,
+            onBuyers: () => setBuyersOpen(true),
+            konsolidacja: React.createElement(KonsolidacjaTransportu, { materials: materials, stock: stock, isOwner: isOwner, cost }),
+        }),
         isOwner && buyersOpen && React.createElement(OdbiorcyPanel, { buyers, setBuyers, materials, onClose: () => setBuyersOpen(false) }),
-        React.createElement("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 11, marginTop: 16 } },
-            React.createElement(Card, { pad: 14 },
-                React.createElement("div", { style: { fontSize: 13.5, color: "var(--muted)" } }, "Warto\u015B\u0107 (ile zap\u0142aci\u0142e\u015B)"),
-                React.createElement("div", { style: { fontFamily: "var(--mono)", fontWeight: 700, fontSize: 21, marginTop: 4 } }, plnShort(totCost))),
-            isOwner && React.createElement(Card, { pad: 14 },
-                React.createElement("div", { style: { fontSize: 13.5, color: "var(--muted)" } }, "Potencjalny przych\u00F3d"),
-                React.createElement("div", { style: { fontFamily: "var(--mono)", fontWeight: 700, fontSize: 21, marginTop: 4, color: "var(--muted)" } }, plnShort(totSell)))),
-        isOwner && React.createElement(Card, { style: { marginTop: 11, background: "linear-gradient(135deg,var(--goldSoft),transparent)", boxShadow: "0 0 0 1px rgba(212,165,55,.22), var(--cardShadow)" } },
-            React.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center" } },
-                React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 9 } },
-                    React.createElement("div", { style: { width: 36, height: 36, borderRadius: 10, background: "var(--goldSoft)", display: "grid", placeItems: "center" } },
-                        React.createElement(TrendingUp, { size: 18, color: "var(--gold)" })),
-                    React.createElement("span", { style: { fontFamily: "var(--display)", fontWeight: 600, fontSize: 15 } }, "Zysk na placu", React.createElement("span", { style: { display: "block", fontFamily: "var(--body)", fontWeight: 500, fontSize: 12, color: "var(--muted)", marginTop: 2 } }, "gdy sprzedasz to, co teraz leży — inny niż zysk z dzisiejszych przyjęć"))),
-                React.createElement("span", { style: { fontFamily: "var(--mono)", fontWeight: 600, fontSize: 22, color: profit >= 0 ? "var(--gold)" : "var(--red)" } }, plnShort(profit))),
-            bezCeny > 0 && React.createElement("div", { style: { fontSize: 12.5, color: "var(--amber)", marginTop: 8 } }, `${bezCeny} ${bezCeny === 1 ? "materiał" : "materiały"} bez ceny sprzedaży (albo z podejrzaną ceną) — nie wliczone. Uzupełnij w Cenniku.`)),
-        minus.length > 0 && React.createElement(Card, { style: { marginTop: 11, background: "rgba(239,68,68,.08)", border: "1px solid rgba(239,68,68,.3)" } },
-            React.createElement("div", { style: { fontWeight: 600, fontSize: 14.5, color: "var(--red)" } }, "Wydano więcej, niż przyjęto"),
-            React.createElement("div", { style: { fontSize: 13.5, color: "var(--muted)", marginTop: 4, lineHeight: 1.5 } }, minus.map((m) => `${m.n}: ${kg(stock[m.id])}`).join(" · "), "."),
-            React.createElement("div", { style: { fontSize: 13.5, color: "var(--text)", marginTop: 8, lineHeight: 1.5 } }, "Najczęstsza przyczyna: przyjęcia zostały usunięte (anulowane), a wydania tego towaru zostały w systemie. Te metale liczą się jako 0 kg na placu, więc nowe przyjęcia najpierw „spłacają” minus. Usuń zbędne wydania w zakładce Wywozy albo dopisz brakujące przyjęcia.")),
-        React.createElement(KonsolidacjaTransportu, { materials: materials, stock: stock, isOwner: isOwner, cost }),
-        React.createElement("div", { style: sectionTitle }, "Stany wg materia\u0142u"),
-        rows.map((m) => (React.createElement(Card, { key: m.id, pad: 13, style: { marginBottom: 9 } },
-            React.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 } },
-                React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 8, minWidth: 0 } },
-                    React.createElement("span", { style: { width: 9, height: 9, borderRadius: 3, background: C[m.g].color, flexShrink: 0 } }),
-                    React.createElement("span", { style: { fontSize: 14, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, m.n)),
-                React.createElement("span", { style: { fontFamily: "var(--mono)", fontWeight: 700, fontSize: 14.5, whiteSpace: "nowrap" } }, kg(m.st))),
-            React.createElement(Bar, { pct: (m.st * m.buy / maxV) * 100, color: C[m.g].color, h: 6 }),
-            React.createElement("div", { style: { display: "flex", justifyContent: "space-between", marginTop: 7, fontSize: 13, color: "var(--muted)" } },
-                React.createElement("span", { style: { fontFamily: "var(--mono)" } },
-                    "koszt ",
-                    plnShort(m.st * m.buy)),
-                isOwner && React.createElement("span", { style: { fontFamily: "var(--mono)" } },
-                    "sprzeda\u017C ",
-                    plnShort(m.st * m.sell)))))),
-        recentDisp.length > 0 && (React.createElement(React.Fragment, null,
-            React.createElement("div", { style: sectionTitle }, "Ostatnie wydania"),
-            React.createElement(Card, { pad: 6 }, recentDisp.map((d, i) => (React.createElement("div", { key: d.id, style: { display: "flex", alignItems: "center", gap: 11, padding: "11px 10px", borderBottom: i < recentDisp.length - 1 ? "1px solid var(--line)" : "none" } },
-                React.createElement("div", { style: { width: 32, height: 32, borderRadius: 9, background: "rgba(156,163,175,.12)", display: "grid", placeItems: "center", flexShrink: 0 } },
-                    React.createElement(Truck, { size: 16, color: "var(--muted)" })),
-                React.createElement("div", { style: { flex: 1, minWidth: 0 } },
-                    React.createElement("div", { style: { fontSize: 15, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, mm[d.matId] ? mm[d.matId].n : d.matId),
-                    React.createElement("div", { style: { fontSize: 13, color: "var(--muted)" } },
-                        d.contractor,
-                        " \u00B7 ",
-                        dataPL(d.dateKey))),
-                React.createElement("span", { style: { fontFamily: "var(--mono)", fontWeight: 700, fontSize: 15, color: "var(--muted)", whiteSpace: "nowrap" } },
-                    "\u2212",
-                    kg(d.w)),
-                React.createElement("button", { onClick: () => setDispatch(dispatch.filter((x) => x.id !== d.id)), style: { ...iconBtn, width: 44, height: 44, border: "none", background: "transparent", boxShadow: "none", color: "var(--faint)" }, title: "Usuń", "aria-label": "Usuń" },
-                    React.createElement(X, { size: 15 })))))))),
         React.createElement(Sheet, { open: wyd, onClose: () => setWyd(false), title: "Wydanie do kontrahenta" },
             React.createElement("label", { style: label }, "Surowiec"),
             React.createElement("select", { value: wMat, onChange: (e) => setWMat(e.target.value), style: { ...inputStyle } }, materials.map((m) => React.createElement("option", { key: m.id, value: m.id },
@@ -3420,7 +3385,7 @@ function Zadania({ zadania, setZadania, users, currentUser, isOwner }) {
     const userName = (id) => { const u = (users || []).find(x => x.id === id); return u ? u.name : "—"; };
     const termKol = (due, status) => { if (!due || status === "done")
         return "var(--muted)"; const d = Math.ceil((new Date(due) - Date.now()) / 86400000); return d < 0 ? "var(--red)" : d <= 1 ? "var(--amber)" : "var(--green)"; };
-    const termTxt = (due) => { const d = Math.ceil((new Date(due) - Date.now()) / 86400000); return d < 0 ? `${-d} dni po terminie` : d === 0 ? "dziś" : d === 1 ? "jutro" : `za ${d} dni`; };
+    const termTxt = (due) => { const d = Math.ceil((new Date(due) - Date.now()) / 86400000); return d < 0 ? (d === -1 ? "1 dzień po terminie" : `${-d} dni po terminie`) : d === 0 ? "dziś" : d === 1 ? "jutro" : `za ${d} dni`; };
     const widoczne = (zadania || []).filter(z => filtr === "moje" ? z.assignee === (currentUser && currentUser.id) : true);
     const aktywne = widoczne.filter(z => z.status !== "done").sort((a, b) => (a.due || "9").localeCompare(b.due || "9"));
     const zrobione = widoczne.filter(z => z.status === "done").sort((a, b) => (b.doneAt || 0) - (a.doneAt || 0));
@@ -5250,6 +5215,7 @@ function Wywozy({ pickups, setPickups }) {
     const col = (d) => d < 0 ? "var(--red)" : d <= 2 ? "var(--amber)" : "var(--green)";
     const [calRef, setCalRef] = useState(() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1); });
     const [dayFilter, setDayFilter] = useState(null);
+    const [calOpen, setCalOpen] = useState(false); // kalendarz zwinięty: na wejściu lista zleceń (3333)
     const keyOf = (dt) => `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}`;
     const openOrders = (pickups || []).filter((p) => p.status !== "done");
     const overdue = openOrders.filter((p) => daysTo(p.due) < 0).length;
@@ -5305,11 +5271,13 @@ function Wywozy({ pickups, setPickups }) {
                 React.createElement("h1", { style: { margin: 0, fontFamily: "var(--display)", fontSize: 26, fontWeight: 600, letterSpacing: "-.02em" } }, "Wywozy"),
                 React.createElement("div", { style: { color: "var(--muted)", fontSize: 14.5, marginTop: 2 } }, "Planer odbior\u00F3w i wywoz\u00F3w z\u0142omu")),
             React.createElement(Truck, { size: 26, color: "var(--copper)" })),
-        React.createElement("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 9, marginTop: 16 } },
+        React.createElement("div", { style: { display: "grid", gridTemplateColumns: avgDays != null ? "1fr 1fr 1fr" : "1fr 1fr", gap: 9, marginTop: 16 } },
             React.createElement(KPI, { v: openOrders.length, l: "Zaplanowane" }),
             React.createElement(KPI, { v: overdue, l: "Po terminie", c: overdue ? "var(--red)" : undefined }),
-            React.createElement(KPI, { v: avgDays != null ? avgDays + " dni" : "—", l: "\u015Ar. czas" })),
-        React.createElement(Card, { pad: 12, style: { marginTop: 14 } },
+            avgDays != null && React.createElement(KPI, { v: avgDays + " dni", l: "\u015Ar. czas" })), // pusty KPI „—” nie zajmuje miejsca
+        React.createElement("button", { onClick: () => setCalOpen(!calOpen), style: { width: "100%", minHeight: 48, marginTop: 10, borderRadius: 12, border: "none", background: "transparent", color: "var(--muted)", fontWeight: 600, fontSize: 14.5, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 } },
+            React.createElement(Calendar, { size: 17 }), calOpen ? "Ukryj kalendarz" : "Pokaż kalendarz"),
+        calOpen && React.createElement(Card, { pad: 12, style: { marginTop: 4 } },
             React.createElement("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 } },
                 React.createElement("button", { onClick: () => setCalRef(new Date(cy, cmo - 1, 1)), style: iconBtn },
                     React.createElement(ChevronLeft, { size: 18 })),
@@ -5330,7 +5298,7 @@ function Wywozy({ pickups, setPickups }) {
                     React.createElement("span", { style: { display: "flex", gap: 2, height: 5, alignItems: "center" } }, orders.slice(0, 3).map((o, j) => React.createElement("span", { key: j, style: { width: 5, height: 5, borderRadius: 99, background: (PRIO[o.priority] || PRIO.medium).c } })))));
             }))),
         React.createElement("div", { style: { ...sectionTitle, display: "flex", justifyContent: "space-between", alignItems: "center" } },
-            React.createElement("span", null, dayFilter ? "Zlecenia: " + dayFilter : "Zlecenia (wg priorytetu)"),
+            React.createElement("span", null, dayFilter ? "Zlecenia: " + dataPL(dayFilter) : "Zlecenia (wg priorytetu)"),
             React.createElement("span", { style: { display: "flex", gap: 12, alignItems: "center", textTransform: "none", letterSpacing: 0 } },
                 dayFilter && React.createElement("span", { onClick: () => setDayFilter(null), style: { color: "var(--muted)", cursor: "pointer", fontSize: 13.5 } }, "poka\u017C wszystkie"),
                 React.createElement("span", { onClick: openNew, style: { color: "var(--copper)", cursor: "pointer", fontSize: 14 } }, "+ Dodaj"))),
@@ -5346,7 +5314,7 @@ function Wywozy({ pickups, setPickups }) {
                         React.createElement("div", { style: { flex: 1, minWidth: 0, cursor: "pointer" }, onClick: () => { setEdit({ ...p, manual: true }); setOpen(true); } },
                             React.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 } },
                                 React.createElement("span", { style: { fontSize: 14.5, fontWeight: 700, textDecoration: isDone ? "line-through" : "none" } }, p.contractor || p.address || "Zlecenie"),
-                                React.createElement("span", { style: { fontSize: 11.5, fontWeight: 800, padding: "3px 8px", borderRadius: 99, background: pr.bg, color: pr.c, whiteSpace: "nowrap" } }, pr.label.toUpperCase())),
+                                React.createElement("span", { style: { fontSize: 12.5, fontWeight: 700, padding: "3px 9px", borderRadius: 99, background: pr.bg, color: pr.c, whiteSpace: "nowrap" } }, pr.label)), // bez WIELKICH liter (brief: spokojnie)
                             p.address && React.createElement("div", { style: { fontSize: 14, color: "var(--muted)", marginTop: 3, display: "flex", alignItems: "center", gap: 5 } },
                                 React.createElement(MapPin, { size: 12 }),
                                 " ",
@@ -5363,7 +5331,7 @@ function Wywozy({ pickups, setPickups }) {
                                     React.createElement("span", { style: { color: "var(--muted)" } },
                                         "Termin ",
                                         dataPL(p.due)),
-                                    React.createElement("span", { style: { fontFamily: "var(--mono)", fontWeight: 700, color: col(d) } }, d < 0 ? `${-d} dni po` : d === 0 ? "dziś" : `za ${d} dni`))
+                                    React.createElement("span", { style: { fontFamily: "var(--mono)", fontWeight: 700, color: col(d) } }, d < 0 ? (d === -1 ? "1 dzień po" : `${-d} dni po`) : d === 0 ? "dziś" : d === 1 ? "jutro" : `za ${d} dni`))
                                 : React.createElement("div", { style: { fontSize: 13.5, marginTop: 6, color: "var(--green)", fontWeight: 600 } }, "Zrealizowano ")))));
             }),
         React.createElement(Sheet, { open: open, onClose: () => setOpen(false), title: edit && edit.id ? "Zlecenie wywozu" : "Nowe zlecenie" }, edit && (React.createElement(React.Fragment, null,

@@ -21,6 +21,20 @@ export const ago = (ts) => { const m = Math.max(0, Math.round((Date.now() - ts) 
 export const dayKeysBack = (n) => { const out = []; const d = new Date(); for (let i = n - 1; i >= 0; i--) { const x = new Date(d); x.setDate(d.getDate() - i); out.push(L.fmtDateKey(x.getTime())); } return out; };
 export const metalColor = (g) => ((L.C || {})[g] || {}).color || "#888";
 export const metalLabel = (g) => ((L.C || {})[g] || {}).label || g;
+// Kolor po MATERIALE (nie tylko po grupie): mosiądz = mosiądz, kable miedziane = miedź, kable alu = aluminium.
+// Jasny motyw: ciemniejsze odcienie aluminium/nierdzewki/stali, żeby były widoczne na białym (słońce na placu).
+const PALETA = {
+  dark: { cu: "#B87333", br: "#C9A227", al: "#A8B2BD", fe: "#5B6770", pb: "#6E7B8B", ss: "#D6DCE1", zn: "#7F8B97", el: "#7C6F9B" },
+  light: { cu: "#A0602A", br: "#9C7A12", al: "#6F7C8A", fe: "#4A5560", pb: "#5A6676", ss: "#8C97A3", zn: "#6B7783", el: "#6A5D8A" },
+};
+const GRUPA = { FE: "fe", CU: "cu", AL: "al", PB: "pb", ZN: "zn", SS: "ss", KAB: "cu", AKU: "pb", EL: "el" };
+export const isLight = () => typeof document !== "undefined" && !!document.querySelector(".sk-root.sk-light");
+export function matColor(m) {
+  const n = String((m && m.n) || "").toLowerCase();
+  const k = /mosi[aą]dz|brąz|braz/.test(n) ? "br" : /nierdz|kwasówk|kwasowk|inox/.test(n) ? "ss" : /alu/.test(n) ? "al"
+    : /mied|kabl/.test(n) ? "cu" : /ołów|olow|akumul/.test(n) ? "pb" : /cynk/.test(n) ? "zn" : GRUPA[m && m.g] || "fe";
+  return PALETA[isLight() ? "light" : "dark"][k];
+}
 
 export function Card({ className, interactive, ...p }) {
   return <div className={cn("rounded-card bg-surface shadow-card p-4 sm:p-5", interactive && "press cursor-pointer hover:bg-surface2", className)} {...p} />;

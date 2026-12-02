@@ -84,7 +84,7 @@ Właściciel zatwierdził pełny brief redesignu:
 - Grafika cennika: stały format 1080×1350 (4:5), 1–2 kolumny dobierane automatycznie, ikona metalu przy każdej grupie, kolor ceny wg metalu.
 
 ## 6b. Stan redesignu
-- Zrobione (30.11): tokeny, szkielet, pulpity, kreator przyjęcia, Przyjęcia, portal (hero), Ceny (karty), Papiery (hero + 2 KPI), zakładki z pillem. Do przebudowy na komponenty `ui/`: Wynik, Magazyn (lista stanów), Doradca, Wywozy, Konkurencja, Zadania.
+- Zrobione (30.11): tokeny, szkielet, pulpity, kreator przyjęcia, Przyjęcia, portal (hero), Ceny (karty), Papiery (hero + 2 KPI), zakładki z pillem. 2.12: **Magazyn** (`ui/magazyn.jsx`: hero „Na placu” + „Zysk na placu”/„Wydane dziś” + „Do wywozu”, karty metali → arkusz, konsolidacja w arkuszu „Kiedy wywozić”; kolory metali po materiale `matColor` z wariantem jasnym). Do przebudowy na komponenty `ui/`: Wynik, Doradca, Wywozy (2.12 tylko: lista na górze, kalendarz zwinięty), Konkurencja, Zadania.
 - Decyzja 1.12.2026: **księgowa widzi sprzedaż i marżę w Papierach** (rozlicza skup, i tak zna liczby). Tylko Papiery — reszta ekranów i Doradca AI bez cen sprzedaży. W `tests/leak.mjs` jako jawny wyjątek `ALLOW.accountant`.
 
 ## 7. Otwarte sprawy przed 22.12
