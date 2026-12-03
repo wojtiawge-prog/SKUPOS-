@@ -145,8 +145,9 @@ export function IntakeWizard({ materials, mm, company, onClose, commitIntake, tx
   useEffect(() => {
     if (!wizyta || autoRef.current) return; autoRef.current = true;
     const p = (wizyta.plate || "").replace(/\s/g, "").toUpperCase(); if (!p) return;
-    const c = clients.find((x) => (x.t.plate || "").replace(/\s/g, "").toUpperCase() === p);
-    if (c) pickClient(c);
+    // tablica ≠ tożsamość: sam podpinamy tylko jednego pasującego klienta; przy kilku (ojciec/syn, auto firmowe) kasjer wybiera z listy zawężonej do tej tablicy
+    const m = clients.filter((x) => (x.t.plate || "").replace(/\s/g, "").toUpperCase() === p);
+    if (m.length === 1) pickClient(m[0]); else if (m.length > 1) setCq(wizyta.plate);
   }, []); // eslint-disable-line
   // wynik zapisu: po wszystkich hookach (React #300 — inaczej mniej hooków w tym renderze)
   if (result) return React.createElement(DocOverlay, { tx: result, company, onClose, onNew: wizyta ? onClose : () => { setResult(null); setSaved(null); setOsoba({ imie: "", nazwisko: "", adres: "", dowod: "", scanned: false }); setFirma({ nazwa: "", nip: "" }); setPlate(""); setPos([]); setPhoto(false); setZrodlo(""); setProdukt(""); setUwagi(""); setOswOk(false); setErr(""); setStep(0); setFormMode(false); setCq(""); }, created: true });

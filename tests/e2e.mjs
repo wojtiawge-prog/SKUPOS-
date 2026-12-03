@@ -579,8 +579,10 @@ console.log("SkupOS e2e");
   const cyfry = async (s) => { for (const d of s) await p.getByRole("button", { name: d === "," ? "Cyfra ," : "Cyfra " + d }).click(); };
   // stały klient FPO z historii + jego wcześniejsza wizyta (tara 1800 kg); ustawienie „zdjęcie zawsze”, bez zdjęcia kabiny (sprawdzamy regułę „zawsze”)
   const P = await p.evaluate(() => {
-    const tx = JSON.parse(localStorage.getItem("sk_tx_v2")); const kto = (x) => (x.osoba ? "O:" + x.osoba.nazwisko : "F:" + (x.firma && x.firma.nazwa)); const jeden = (pl) => new Set(tx.filter((x) => x.plate === pl).map(kto)).size === 1;
-    const t = tx.find((x) => x.plate && x.osoba && x.osoba.adres && x.zrodlo && x.punkt === "pk_kos" && jeden(x.plate)) || tx.find((x) => x.plate && x.osoba && x.osoba.adres && x.zrodlo && jeden(x.plate));
+    const KL = (plate, nazwisko) => { const tx = JSON.parse(localStorage.getItem("sk_tx_v2")); const wz = tx.find((x) => x.osoba && x.osoba.adres && x.zrodlo && x.pos && x.pos.length);
+    tx.unshift({ ...wz, id: "kl_" + nazwisko, no: "FPO/2026/11/9" + nazwisko.length, ts: Date.now() - 5 * 86400000, plate, punkt: "pk_kos", osoba: { ...wz.osoba, imie: "Jan", nazwisko }, kind: "FPO" });
+    localStorage.setItem("sk_tx_v2", JSON.stringify(tx)); return plate; };
+    const t = { plate: KL("GD 7E2E1", "Testowy") };
     const w = JSON.parse(localStorage.getItem("sk_plac_v1")).filter((x) => x.plate !== t.plate);
     w.push({ id: "e2e_hist", no: 60, kolor: 3, plate: t.plate, typ: "stal", status: "wyplacona", punkt: "pk_kos", ts: Date.now() - 3 * 86400000, kto: "u_demo_ania", alerty: [], waz: [{ id: "e2e_h1", rodzaj: "tara", w: 1800, ts: Date.now() - 3 * 86400000, kto: "u_demo_ania" }] });
     localStorage.setItem("sk_plac_v1", JSON.stringify(w));

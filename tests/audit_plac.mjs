@@ -57,10 +57,10 @@ await p.route(/fonts\.g|supabase\.co|anthropic/, (r) => r.abort());
 await p.goto(URL); await p.waitForTimeout(1400);
 await p.getByText("Załaduj dane pokazowe").click(); await p.waitForTimeout(1300);
 const plate = await p.evaluate((W) => {
-  const tx = JSON.parse(localStorage.getItem("sk_tx_v2"));
-  const kto = (x) => (x.osoba ? "O:" + x.osoba.nazwisko : "F:" + (x.firma && x.firma.nazwa));
-  const jeden = (pl) => new Set(tx.filter((x) => x.plate === pl).map(kto)).size === 1; // tablica tylko jednej osoby (dane pokazowe są losowe)
-  const t = tx.find((x) => x.plate && x.osoba && x.osoba.adres && x.zrodlo && x.punkt === "pk_kos" && jeden(x.plate)) || tx.find((x) => x.plate && x.osoba && x.osoba.adres && x.zrodlo && jeden(x.plate));
+  const KL = (plate, nazwisko) => { const tx = JSON.parse(localStorage.getItem("sk_tx_v2")); const wz = tx.find((x) => x.osoba && x.osoba.adres && x.zrodlo && x.pos && x.pos.length);
+    tx.unshift({ ...wz, id: "kl_" + nazwisko, no: "FPO/2026/11/9" + nazwisko.length, ts: Date.now() - 5 * 86400000, plate, punkt: "pk_kos", osoba: { ...wz.osoba, imie: "Jan", nazwisko }, kind: "FPO" });
+    localStorage.setItem("sk_tx_v2", JSON.stringify(tx)); return plate; };
+  const t = { plate: KL("GD 7AUD1", "Audytowy") };
   const mats = JSON.parse(localStorage.getItem("sk_mat_v2")); const id = (g) => mats.find((m) => m.g === g && !m.wariantOd).id;
   const w = JSON.parse(localStorage.getItem("sk_plac_v1")).filter((x) => x.plate !== t.plate);
   w.unshift({ ...W, id: "audyt_w", no: 77, plate: t.plate, punkt: "pk_kos", status: "do_wyplaty", doKasyTs: Date.now(), alerty: [], waz: W.waz.map((q) => (q.matId ? { ...q, matId: id(q.g) } : q)) });
@@ -88,6 +88,22 @@ const pccApp = await p.evaluate(() => (window.__skPcc ? window.__skPcc(JSON.pars
 ok(`PCC tej wypłaty liczone per transakcja = ${Epcc} zł`, pccApp === Epcc, String(pccApp));
 const W2 = await p.evaluate(() => JSON.parse(localStorage.getItem("sk_plac_v1")).find((x) => x.id === "audyt_w"));
 ok("karta zamknięta jedną wypłatą (status „wypłacona”, numer dokumentu)", W2.status === "wyplacona" && W2.txId === t.id);
+// tablica dwóch klientów (ojciec/syn): kasa NIE podpina nikogo sama — lista zawężona do tablicy, wybiera kasjer
+await p.getByRole("button", { name: "Zamknij" }).first().click().catch(() => {}); await p.keyboard.press("Escape").catch(() => {});
+await p.evaluate(() => {
+  const tx = JSON.parse(localStorage.getItem("sk_tx_v2")); const wz = tx.find((x) => x.osoba && x.osoba.adres && x.zrodlo);
+  ["Ojciec", "Syn"].forEach((n, i) => tx.unshift({ ...wz, id: "dw_" + n, ts: Date.now() - (i + 2) * 86400000, plate: "GD 7DWA1", punkt: "pk_kos", osoba: { ...wz.osoba, imie: "Adam", nazwisko: "Dwojak" + n }, kind: "FPO" }));
+  localStorage.setItem("sk_tx_v2", JSON.stringify(tx));
+  const w = JSON.parse(localStorage.getItem("sk_plac_v1")); w.unshift({ id: "dw_w", no: 78, kolor: 1, plate: "GD 7DWA1", typ: "kolor", status: "do_wyplaty", punkt: "pk_kos", ts: Date.now() - 600000, doKasyTs: Date.now(), kto: "u_demo_ania", alerty: [], waz: [{ id: "dw_z", rodzaj: "kolor", matId: JSON.parse(localStorage.getItem("sk_mat_v2")).find((m) => m.g === "CU").id, n: "Miedź", g: "CU", w: 10, price: 27, cennik: 27, ts: Date.now(), kto: "u_demo_ania", foto: "demo" }] });
+  localStorage.setItem("sk_plac_v1", JSON.stringify(w));
+});
+await p.reload(); await p.waitForTimeout(1500);
+await p.locator("aside button:visible", { hasText: "Plac" }).first().click(); await p.waitForTimeout(400);
+await p.getByRole("button", { name: "Do kasy", exact: true }).click(); await p.waitForTimeout(400);
+await p.getByRole("button", { name: /^Wypłać kartę 78,/ }).click(); await p.waitForTimeout(800);
+const szuk = await p.locator('input[placeholder^="Nazwisko lub tablica"]').inputValue().catch(() => "");
+const txt = await p.locator("body").innerText();
+ok("tablica dwóch klientów: kasa nie podpina nikogo sama, pokazuje obu do wyboru", szuk === "GD 7DWA1" && /DwojakOjciec/.test(txt) && /DwojakSyn/.test(txt), JSON.stringify({ szuk }));
 ok("zero błędów JS", errs.length === 0, errs.join(" | "));
 await browser.close();
 console.log(`\n${passed} OK, ${failed} błędów`);
