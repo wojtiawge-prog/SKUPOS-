@@ -6,7 +6,7 @@
   "scripts": {
     "test:teren": "STRICT=1 node tests/field.mjs",
     "build": "tailwindcss -c tailwind.config.cjs -i ui/tw.css -o skupos.css --minify && esbuild entry.js --bundle --format=iife --minify --target=es2019 --jsx=automatic --loader:.js=jsx --define:process.env.NODE_ENV=\\\"production\\\" --outfile=skupos.bundle.js && esbuild node_modules/qrcode/lib/browser.js --bundle --format=iife --global-name=QRCodeLib --minify --target=es2019 --outfile=vendor/qrcode.js",
-    "test": "node supabase/test_punkty.mjs && node tests/lint.mjs && node tests/datalayer.test.mjs && node tests/e2e.mjs && node tests/leak.mjs && node tests/format.mjs && node tests/audit.mjs",
+    "test": "node supabase/test_punkty.mjs && node tests/lint.mjs && node tests/datalayer.test.mjs && node tests/e2e.mjs && node tests/leak.mjs && node tests/format.mjs && node tests/audit.mjs && node tests/audit_plac.mjs",
     "lint": "node tests/lint.mjs",
     "audit": "node tests/audit.mjs"
   },

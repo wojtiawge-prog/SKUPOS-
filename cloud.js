@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { createClient } from "@supabase/supabase-js";
 import App from "./app.js";
-import { loadAll, saveKey, TABLE_KEYS, rowToMat, setV0009 } from "./datalayer.js";
+import { loadAll, loadPlac, saveKey, TABLE_KEYS, rowToMat, setV0009, setV0010, hasV0010 } from "./datalayer.js";
 // kod QR: lokalny plik vendor/qrcode.js (bez CDN — zasada CSP), ładowany dopiero przy otwarciu zaproszeń
 function loadQR() {
     if (window.QRCodeLib) return Promise.resolve(window.QRCodeLib);
@@ -152,7 +152,7 @@ function patchStorage(firmaId) {
                     let nv = [], pv = [];
                     try { nv = JSON.parse(v) || []; } catch (e) { }
                     try { pv = JSON.parse(prevRaw || "[]") || []; } catch (e) { }
-                    _tq = _tq.then(() => saveKey(s2, firmaId, k, nv, pv)).then(() => { delete _pending["tbl:" + k]; syncBanner(); }, (err) => { console.error("SkupOS zapis do tabel:", err); _pending["tbl:" + k] = { firmaId, val: null }; syncBanner(); });
+                    _tq = _tq.then(() => saveKey(s2, firmaId, k, nv, pv, { foto: (id) => (window.__fotoCzytaj ? window.__fotoCzytaj(id) : null) })).then(() => { delete _pending["tbl:" + k]; syncBanner(); }, (err) => { console.error("SkupOS zapis do tabel:", err); _pending["tbl:" + k] = { firmaId, val: null }; syncBanner(); });
                 }
                 return;
             }
@@ -173,6 +173,15 @@ function patchStorage(firmaId) {
         }
         catch (e) { } },
     };
+}
+// ── Plac na żywo: zmiana karty/ważenia na innym urządzeniu → odśwież listę aut (po zapisach z tego urządzenia, bez nadpisywania kolejki) ──
+let _placT = null, _placCh = null;
+function placNaZywo() {
+    const s = getSupa(); if (!s || _placCh || !s.channel) return;
+    const odswiez = () => { clearTimeout(_placT); _placT = setTimeout(() => { _tq = _tq.then(async () => {
+        try { const p = await loadPlac(s); const v = JSON.stringify(p.list); localStorage.setItem("sk_plac_v1", v); if (window.__placOdswiez) window.__placOdswiez(p.list); } catch (e) { console.error("SkupOS plac na żywo:", e); }
+    }); }, 700); };
+    try { _placCh = s.channel("plac").on("postgres_changes", { event: "*", schema: "public", table: "wizyty" }, odswiez).on("postgres_changes", { event: "*", schema: "public", table: "wazenia" }, odswiez).subscribe(); } catch (e) { }
 }
 // ── Pobierz wszystkie dane firmy z bazy do localStorage ──
 async function pull(firmaId) {
@@ -195,6 +204,7 @@ async function pull(firmaId) {
             else localStorage.removeItem("sk_mat_v2");
             localStorage.setItem("sk_tx_v2", JSON.stringify(d.tx));
             localStorage.setItem("sk_disp_v2", JSON.stringify(d.dispatch));
+            if (d.plac) localStorage.setItem("sk_plac_v1", JSON.stringify(d.plac));
         }
         catch (e) { console.error("SkupOS odczyt tabel:", e); }
     }
@@ -334,6 +344,13 @@ async function przygotuj(prof) {
     };
     // 0009 (cennik: warianty, widoczność, migawka ceny specjalnej): wysyłaj nowe pola dopiero, gdy baza ma kolumny
     try { const { error } = await getSupa().from("cennik").select("publiczny").limit(1); setV0009(!error); } catch (e) { setV0009(false); }
+    // 0010 (Plac): karty wizyt i ważenia w tabelach + lista aut na żywo między urządzeniami (wagowy telefon + kasa PC)
+    try { const { error } = await getSupa().from("wizyty").select("id").limit(1); setV0010(!error); } catch (e) { setV0010(false); }
+    if (hasV0010()) {
+        placNaZywo();
+        // ustawienia placu → firmy.plac_ustawienia (baza sprawdza zdjęcia i limit ceny tymi samymi progami co aplikacja)
+        window.__cloudPlacUst = async (c) => { try { await getSupa().from("firmy").update({ plac_ustawienia: { zdjecia: c.zdjecia, zdjecia_kwota: +c.zdjeciaKwota || 0, kabina: !!c.kabina, limit_pct: +c.limitPct || 0, tara_odch: +c.taraOdch || 0, alert_min: +c.alertMin || 0 } }).eq("id", prof.firma_id); } catch (e) { console.error("SkupOS ustawienia placu:", e); } };
+    }
     // imiona ludzi z firmy (kto przyjął — zestawienie cen specjalnych); właściciel/kierownik widzi profile całej firmy (RLS)
     try { const { data } = await getSupa().from("profile").select("id,imie,rola"); if (data) localStorage.setItem("sk_ludzie", JSON.stringify(Object.fromEntries(data.map((p) => [p.id, { imie: p.imie || "", rola: p.rola }])))); } catch (e) { }
     await pull(prof.firma_id);

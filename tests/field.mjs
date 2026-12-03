@@ -85,6 +85,8 @@ export async function intakeTaps(browser) {
     const p = await ctx.newPage(); await p.route(/fonts\.g|supabase\.co|anthropic/, (r) => r.abort());
     await p.goto(URL); await p.waitForTimeout(1400);
     await p.getByText("Załaduj dane pokazowe").click(); await p.waitForTimeout(1200);
+    // pomiar kreatora bez kart wizyt (właściciel może wyłączyć „Szczelne przyjęcie”); Plac mierzy placTaps()
+    await p.evaluate(() => { const s = JSON.parse(localStorage.getItem("sk_set_v2") || "{}"); s.plac = { ...(s.plac || {}), szczelne: false }; localStorage.setItem("sk_set_v2", JSON.stringify(s)); }); await p.reload(); await p.waitForTimeout(1400);
     let res = null;
     for (let i = 0; i < 8 && !res; i++) {
       await p.evaluate(() => { window.__taps = 0; window.__screens = 1; if (!window.__tapL) { window.__tapL = true; document.addEventListener("pointerdown", () => { window.__taps++; }, true); } });
@@ -118,6 +120,50 @@ export async function intakeTaps(browser) {
   return out;
 }
 
+// Plac (101): stały klient przy kasie — karta zważona → „Do kasy” → karta → dane z historii po tablicy → zapis (cel ≤ 6 tapnięć, ≤ 10 s)
+export async function placTaps(browser) {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
+  const p = await ctx.newPage(); await p.route(/fonts\.g|supabase\.co|anthropic/, (r) => r.abort());
+  await p.goto(URL); await p.waitForTimeout(1400);
+  await p.getByText("Załaduj dane pokazowe").click(); await p.waitForTimeout(1300);
+  const out = [];
+  for (const want of ["KPO", "FPO"]) {
+    // karta „do wypłaty” z tablicą stałego klienta danego rodzaju (z historii przyjęć)
+    const ok = await p.evaluate((want) => {
+      const tx = JSON.parse(localStorage.getItem("sk_tx_v2") || "[]");
+      const t = tx.find((x) => x.plate && (want === "FPO" ? x.osoba && x.osoba.adres && x.zrodlo : x.firma && x.firma.nip));
+      if (!t) return false;
+      const w = JSON.parse(localStorage.getItem("sk_plac_v1") || "[]");
+      const T = Date.now();
+      w.unshift({ id: "pt_" + want, no: want === "FPO" ? 41 : 42, kolor: 0, plate: t.plate, typ: "kolor", status: "do_wyplaty", punkt: "pk_kos", ts: T - 600000, doKasyTs: T - 60000, kto: "u_demo_ania", alerty: [],
+        waz: [{ id: "pz_" + want, rodzaj: "kolor", matId: "m_br1", n: "Mosiądz", g: "CU", w: 52, price: 18, cennik: 18, ts: T - 300000, kto: "u_demo_ania", foto: "demo" }] });
+      localStorage.setItem("sk_plac_v1", JSON.stringify(w)); return true;
+    }, want);
+    if (!ok) { out.push({ rodzaj: want, zapisane: false, taps: null, czas_s: null, dodatkowe: ["brak stałego klienta"] }); continue; }
+    await p.reload(); await p.waitForTimeout(1500);
+    await p.locator("nav button:visible", { hasText: /Plac|Szef/ }).first().click(); await p.waitForTimeout(300);
+    if (await p.locator(".sk-kat-item", { hasText: "Plac" }).count()) { await p.locator(".sk-kat-item", { hasText: "Plac" }).first().click(); await p.waitForTimeout(400); }
+    await p.evaluate(() => { window.__taps = 0; if (!window.__tapL) { window.__tapL = true; document.addEventListener("pointerdown", () => { window.__taps++; }, true); } });
+    const extra = [];
+    await p.getByRole("button", { name: "Do kasy", exact: true }).click(); await p.waitForTimeout(350);
+    await p.getByRole("button", { name: new RegExp(`^Wypłać kartę ${want === "FPO" ? 41 : 42},`) }).click(); await p.waitForTimeout(700);
+    if (want === "FPO") {
+      if (!(await p.getByText("jak ostatnio").count()) && (await p.getByRole("button", { name: "Własne gospodarstwo domowe" }).count())) { await p.getByRole("button", { name: "Własne gospodarstwo domowe" }).click(); extra.push("źródło"); }
+      const n = await p.locator("input[type=checkbox]:not(:checked)").count();
+      for (let k = 0; k < n; k++) { await p.locator("input[type=checkbox]:not(:checked)").first().click({ force: true }).catch(() => {}); extra.push("oświadczenie"); }
+    }
+    const n0 = await p.evaluate(() => JSON.parse(localStorage.getItem("sk_tx_v2") || "[]").length);
+    await p.locator("button").filter({ hasText: /Zapisz przyjęcie/ }).last().click().catch(() => {}); await p.waitForTimeout(1400);
+    const n1 = await p.evaluate(() => JSON.parse(localStorage.getItem("sk_tx_v2") || "[]").length);
+    const taps = await p.evaluate(() => window.__taps);
+    const screens = 3; // kolejka kasy, podsumowanie, dokument
+    out.push({ rodzaj: "Plac " + want, zapisane: n1 === n0 + 1, taps, czas_s: Math.round((taps * 1.3 + screens * 1.35) * 10) / 10, dodatkowe: extra });
+    await p.keyboard.press("Escape").catch(() => {}); await p.getByRole("button", { name: "Zamknij" }).first().click().catch(() => {}); await p.waitForTimeout(300);
+  }
+  await ctx.close();
+  return out;
+}
+
 async function thumb(browser, snap, role) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
   const p = await ctx.newPage(); await p.route(/fonts\.g|supabase\.co|anthropic/, (r) => r.abort());
@@ -126,7 +172,7 @@ async function thumb(browser, snap, role) {
   await p.goto(URL); await p.waitForTimeout(1500);
   const r = await p.evaluate(() => {
     const H = innerHeight;
-    const cand = [...document.querySelectorAll("nav button, button")].filter((b) => /Przyjęcie|przyjęcie|Nowe przyjęcie/.test(b.innerText || b.getAttribute("aria-label") || "")).map((b) => b.getBoundingClientRect()).filter((r) => r.width && r.height && r.top < H);
+    const cand = [...document.querySelectorAll("nav button, button")].filter((b) => /Przyjęcie|przyjęcie|Nowe przyjęcie|Nowe auto/.test(b.innerText || b.getAttribute("aria-label") || "")).map((b) => b.getBoundingClientRect()).filter((r) => r.width && r.height && r.top < H);
     const best = cand.sort((a, b) => b.bottom - a.bottom)[0];
     return best ? { y: Math.round(best.top + best.height / 2), H } : null;
   });
@@ -156,14 +202,14 @@ if (isMain) {
     }
   }
   for (const role of ROLES) report.kciuk[role] = await thumb(browser, snapForThumb, role);
-  report.przyjecie = await intakeTaps(browser);
+  report.przyjecie = [...(await intakeTaps(browser)), ...(await placTaps(browser))];
   console.log("kciuk:", Object.entries(report.kciuk).map(([r, v]) => `${r} ${v ? (v.wStrefie ? "OK" : "ZA WYSOKO") + " y=" + v.y : "brak"}`).join(" · "));
   console.log("przyjęcie stałego klienta:", report.przyjecie.map((x) => `${x.rodzaj}: ${x.taps} tapnięć, ~${x.czas_s} s${x.zapisane ? "" : " (NIE ZAPISANE)"}`).join(" · "));
   if (process.env.OUT) { fs.mkdirSync(process.env.OUT.replace(/\/[^/]+$/, ""), { recursive: true }); fs.writeFileSync(process.env.OUT, JSON.stringify(report, null, 1)); console.log("zapisano", process.env.OUT); }
   if (process.env.SHOW) for (const [k, v] of Object.entries(report.role)) { console.log("\n##", k); for (const [t, s] of Object.entries(v.przyklady.kontrast)) console.log("  K", t, "←", [...new Set(s)].slice(0, 3).join(", ")); for (const [t, s] of Object.entries(v.przyklady.cele)) console.log("  C", t, "←", [...new Set(s)].slice(0, 3).join(", ")); }
   await browser.close();
   if (process.env.STRICT) {
-    const fail = Object.values(report.role).some((a) => a.kontrastZly || a.celowMalych) || Object.values(report.kciuk).some((v) => v && !v.wStrefie) || report.przyjecie.some((x) => !x.zapisane || x.taps > 10 || x.czas_s > 20);
+    const fail = Object.values(report.role).some((a) => a.kontrastZly || a.celowMalych) || Object.values(report.kciuk).some((v) => v && !v.wStrefie) || report.przyjecie.some((x) => !x.zapisane || x.taps > (/^Plac/.test(x.rodzaj) ? 6 : 10) || x.czas_s > (/^Plac/.test(x.rodzaj) ? 10 : 20));
     process.exit(fail ? 1 : 0);
   }
 }

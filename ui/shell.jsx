@@ -25,7 +25,7 @@ function SideItem({ item, active, collapsed, onClick, badge }) {
 
 const ICON_SRC = (typeof location !== "undefined" && /\/klient\//.test(location.pathname) ? "../" : "") + "icon.svg";
 const monogram = (name) => { const w = String(name || "").replace(/sp\.?\s*z\s*o\.?\s*o\.?|s\.?a\.?|s\.c\./gi, "").trim().split(/[\s\-]+/).filter(Boolean); if (!w.length) return "S"; return (w.length > 1 ? w[0][0] + w[1][0] : w[0].slice(0, 2)).toUpperCase(); };
-export function Sidebar({ main, more, activeId, onPick, canIn, onIntake, collapsed, setCollapsed, onSearch, userName, userRole, onUser, badges = {}, company }) {
+export function Sidebar({ main, more, activeId, onPick, canIn, onIntake, intakeLabel = "Nowe przyjęcie", collapsed, setCollapsed, onSearch, userName, userRole, onUser, badges = {}, company }) {
   const moreActive = more.some((m) => m.id === activeId);
   const [open, setOpen] = useState(moreActive);
   useEffect(() => { if (moreActive) setOpen(true); }, [moreActive]);
@@ -38,8 +38,8 @@ export function Sidebar({ main, more, activeId, onPick, canIn, onIntake, collaps
         {!collapsed && <div className="min-w-0"><div className="font-semibold tracking-tight leading-tight text-fg text-[16px] truncate" title={company || ""}>{company || "Twój skup"}</div><div className="flex items-center gap-1 mt-0.5 text-[11px] text-muted"><img src={ICON_SRC} alt="" width="12" height="12" style={{ borderRadius: 3 }} />SkupOS</div></div>}
       </div>
       {canIn && (
-        <button onClick={onIntake} title="Nowe przyjęcie" className={cn("press mt-6 h-12 rounded-ctl bg-primary text-onprimary font-semibold text-[15px] flex items-center justify-center gap-2 border-0 cursor-pointer hover:bg-primary-hover shadow-glowGreen", collapsed && "w-12 mx-auto")}>
-          <Plus size={20} strokeWidth={2.2} />{!collapsed && "Nowe przyjęcie"}
+        <button onClick={onIntake} title={intakeLabel} className={cn("press mt-6 h-12 rounded-ctl bg-primary text-onprimary font-semibold text-[15px] flex items-center justify-center gap-2 border-0 cursor-pointer hover:bg-primary-hover shadow-glowGreen", collapsed && "w-12 mx-auto")}>
+          <Plus size={20} strokeWidth={2.2} />{!collapsed && intakeLabel}
         </button>
       )}
       <button onClick={onSearch} title="Szukaj (Ctrl+K)" className={cn("press mt-3 h-12 rounded-ctl bg-surface/70 text-muted hover:text-fg flex items-center gap-2.5 px-3 text-sm border-0 cursor-pointer", collapsed && "w-12 mx-auto justify-center px-0")}>
@@ -79,7 +79,7 @@ export function Sidebar({ main, more, activeId, onPick, canIn, onIntake, collaps
 }
 
 /* Mobile: dolny pasek (4 sekcje + centralny FAB). Etykiety przycisków = test e2e. */
-export function MobileNav({ items, onIntake, canIn }) {
+export function MobileNav({ items, onIntake, canIn, intakeLabel = "Nowe przyjęcie", intakeShort = "Przyjęcie" }) {
   const btn = (it) => {
     const Icon = it.icon;
     return (
@@ -93,11 +93,11 @@ export function MobileNav({ items, onIntake, canIn }) {
   };
   const els = items.map(btn);
   if (canIn) els.splice(Math.min(2, els.length), 0, (
-    <button key="intake" onClick={() => { buzz(8); onIntake(); }} aria-label="Nowe przyjęcie" className="sk-fab relative flex-1 min-w-0 flex flex-col items-center justify-start gap-1 border-0 bg-transparent cursor-pointer p-0">
+    <button key="intake" onClick={() => { buzz(8); onIntake(); }} aria-label={intakeLabel} className="sk-fab relative flex-1 min-w-0 flex flex-col items-center justify-start gap-1 border-0 bg-transparent cursor-pointer p-0">
       <motion.span whileTap={{ scale: 0.92 }} className="-mt-6 h-[60px] w-[60px] rounded-full bg-primary text-onprimary grid place-items-center shadow-glowGreen" style={{ boxShadow: "0 0 0 5px var(--bg), 0 16px 30px -12px rgba(16,185,129,.7)" }}>
         <Plus size={28} strokeWidth={2.4} />
       </motion.span>
-      <span className="text-[11px] font-semibold leading-none text-primary">Przyjęcie</span>
+      <span className="text-[11px] font-semibold leading-none text-primary">{intakeShort}</span>
     </button>
   ));
   return (

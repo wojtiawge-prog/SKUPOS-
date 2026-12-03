@@ -15,6 +15,7 @@ import { MagazynView } from "./ui/magazyn.jsx";
 import { WynikView } from "./ui/wynik.jsx";
 import { Onboarding, onbState, onbLeft } from "./ui/onboarding.jsx";
 import { CenySpecjalne, specjalneWpisy } from "./ui/specjalne.jsx";
+import { PlacView, NoweAutoSheet, WybierzKarteSheet, KartaSheet, KasaSheet, WazenieOverlay, PlacUstawienia, placCfg, wolnyNumer, stanKarty, pozycjeKarty, taraHistoryczna, zdjecieWymagane, ponadLimit, NA_PLACU, normTab, fotoZapisz, fotoCzytaj } from "./ui/plac.jsx";
 import { Calendar, Scale, Recycle, Receipt, Banknote, Building2, User, Truck, Warehouse, Factory, Camera, ScanLine, Search, Plus, Coins, TrendingUp, FileText, ChevronRight, ChevronLeft, Check, X, Trash2, ArrowRight, MapPin, Wallet, BadgeCheck, Clock, AlertTriangle, Settings, CreditCard, Printer, Smartphone, Bell, RefreshCw, Sparkles, Calculator, LogOut, Inbox, Send, MessageSquare, ShieldCheck, Megaphone, MoreHorizontal, Users, Download } from "lucide-react";
 /* ─────────── storage ─────────── */
 const mem = new Map();
@@ -287,6 +288,30 @@ const DEMO_PUNKTY = [
     { id: "pk_byt", nazwa: "Bytów", adres: "ul. Lęborska 12, Bytów", aktywny: true },
     { id: "pk_cho", nazwa: "Chojnice", adres: "ul. Kolejowa 7, Chojnice", aktywny: true },
 ];
+// Plac (101): auta na placu w różnych stanach + wcześniejsze wizyty (historia tar). Zdjęcia w podglądzie: znacznik „demo”.
+const DEMO_TARY = [{ id: "t_k1", n: "Kosz 1", tara: 18 }, { id: "t_k3", n: "Kosz 3", tara: 24 }, { id: "t_sk", n: "Skrzynia", tara: 42 }, { id: "t_bb", n: "Big-bag", tara: 3 }];
+const demoWizyty = () => {
+    const T = Date.now(), M = 60000, kto = "u_demo_ania";
+    const zb = (min, matId, n, w, price) => ({ id: "dz" + Math.random().toString(36).slice(2, 9), rodzaj: "brutto", matId, n, g: "FE", w, price, cennik: price, ts: T - min * M, kto, foto: "demo" });
+    const zt = (min, w, extra = {}) => ({ id: "dz" + Math.random().toString(36).slice(2, 9), rodzaj: "tara", w, ts: T - min * M, kto, foto: "demo", ...extra });
+    const zk = (min, matId, n, g, w, price, poj, extra = {}) => ({ id: "dz" + Math.random().toString(36).slice(2, 9), rodzaj: "kolor", matId, n, g, w, price, cennik: price, ts: T - min * M, kto, foto: "demo", ...(poj ? { taraPoj: poj.tara, poj: poj.n, pojId: poj.id } : {}), ...extra });
+    const K3 = DEMO_TARY[1], K1 = DEMO_TARY[0], SK = DEMO_TARY[2];
+    const w = (no, plate, typ, min, waz, status = "otwarta", extra = {}) => ({ id: "dw" + no + "_" + Math.random().toString(36).slice(2, 7), no, kolor: (no - 1) % 8, plate, typ, status, punkt: "pk_kos", ts: T - min * M, kto, waz, alerty: [], ...extra });
+    const hist = [1, 3, 6].map((d, i) => w(90 + i, "GKA 77310", "stal", d * 1440, [zb(d * 1440 - 5, "m_fe1", "Złom stalowy wsadowy", 3200 + i * 140, 1.2), zt(d * 1440 - 15, 1830 + i * 10)], "wyplacona", { no: 10 + i }));
+    const naPlacu = [
+        w(1, "GKS 12345", "oba", 12, [zb(11, "m_fe1", "Złom stalowy wsadowy", 3450, 1.2)]),
+        w(2, "GD 4F21", "kolor", 6, [zk(5, "m_br1", "Mosiądz", "CU", 70, 18, K3), zk(3, "m_cu2", "Miedź mix", "CU", 31.5, 27, K1)]),
+        w(3, "GKA 77310", "stal", 18, [zb(17, "m_fe1", "Złom stalowy wsadowy", 3020, 1.2), zt(4, 1690, { taraHist: 1840 })], "do_wyplaty", { doKasyTs: T - 4 * M, alerty: [{ typ: "tara", ts: T - 4 * M, kto, txt: "GKA 77310: tara zwykle 1840 kg, dziś 1690 kg (−150 kg)" }] }),
+        w(4, "", "kolor", 2, []),
+        w(5, "GBY 20941", "oba", 25, [zb(24, "m_fe2", "Złom ciężki (gruby)", 2860, 1.35), zk(20, "m_al1", "Aluminium twarde", "AL", 88, 6, SK, { zBrutto: true }), zt(9, 1710)], "do_wyplaty", { doKasyTs: T - 9 * M }),
+        w(6, "GCH 5512", "stal", 1, []),
+        w(7, "GKS 90876", "oba", 47, [zb(46, "m_fe5", "Blacha mieszana", 2380, 1.0), zk(40, "m_kab1", "Kable miedziane", "KAB", 42, 18.6, null, { zBrutto: true, powod: "Stały klient" })], "otwarta", { alerty: [{ typ: "cena", ts: T - 40 * M, kto, txt: "Kable miedziane: 18,60 zł/kg przy cenniku 18,00 — Stały klient" }] }),
+        w(8, "GKW 3310", "kolor", 9, [zk(8, "m_al3", "Puszki aluminiowe", "AL", 21.4, 3.5, null)]),
+        { ...w(1, "GKR 1002", "stal", 15, [zb(14, "m_fe1", "Złom stalowy wsadowy", 2900, 1.2)]), punkt: "pk_kar" },
+        { ...w(2, "", "kolor", 4, []), punkt: "pk_kar" },
+    ];
+    return [...naPlacu, ...hist];
+};
 const demoPunkt = () => { const r = Math.random(); return r < 0.4 ? "pk_kos" : r < 0.65 ? "pk_kar" : r < 0.85 ? "pk_byt" : "pk_cho"; };
 const demoDispatch = (txs) => {
     const WEEK = 7 * 86400000, cut = Date.now() - 6 * 86400000, by = {};
@@ -299,10 +324,10 @@ const demoPickups = () => {
     const t = todayStr();
     const day = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
     return [
-        { id: uid(), contractor: "MetalTech S.A.", address: "ul. Przemysłowa 12, 41-200 Sosnowiec", phone: "601234567", material: "Złom stalowy + blacha", qtyKg: "1800", priority: "high", note: "Brama od strony magazynu, pytać o Pana Marka", created: t, due: t, status: "planned" },
-        { id: uid(), contractor: "Instal-Bud Sp. z o.o.", address: "ul. Budowlana 5, 40-100 Katowice", phone: "602345678", material: "Kable miedziane, miedź", qtyKg: "240", priority: "medium", note: "", created: t, due: day(1), status: "planned" },
-        { id: uid(), contractor: "Demontaż-Pro", address: "ul. Fabryczna 88, 41-300 Dąbrowa Górnicza", phone: "603456789", material: "Aluminium, nierdzewka", qtyKg: "520", priority: "medium", note: "Załadunek HDS-em", created: t, due: day(2), status: "planned" },
-        { id: uid(), contractor: "Bud-Rem Sp. z o.o.", address: "ul. Robotnicza 3, 41-500 Chorzów", phone: "604567890", material: "Złom mieszany", qtyKg: "900", priority: "low", note: "", created: t, due: day(4), status: "planned" },
+        { id: uid(), contractor: "MetalTech S.A.", address: "ul. Przemysłowa 12, 83-400 Kościerzyna", phone: "601234567", material: "Złom stalowy + blacha", qtyKg: "1800", priority: "high", note: "Brama od strony magazynu, pytać o Pana Marka", created: t, due: t, status: "planned" },
+        { id: uid(), contractor: "Instal-Bud Sp. z o.o.", address: "ul. Budowlana 5, 83-300 Kartuzy", phone: "602345678", material: "Kable miedziane, miedź", qtyKg: "240", priority: "medium", note: "", created: t, due: day(1), status: "planned" },
+        { id: uid(), contractor: "Demontaż-Pro", address: "ul. Fabryczna 88, 77-100 Bytów", phone: "603456789", material: "Aluminium, nierdzewka", qtyKg: "520", priority: "medium", note: "Załadunek HDS-em", created: t, due: day(2), status: "planned" },
+        { id: uid(), contractor: "Bud-Rem Sp. z o.o.", address: "ul. Robotnicza 3, 89-600 Chojnice", phone: "604567890", material: "Złom mieszany", qtyKg: "900", priority: "low", note: "", created: t, due: day(4), status: "planned" },
     ];
 };
 const demoTasks = (users) => {
@@ -480,6 +505,9 @@ export default function App() {
     const [txAll, setTx] = useState([]);
     const [company, setCompany] = useState(SEED_COMPANY);
     const [intakeOpen, setIntakeOpen] = useState(false);
+    // ── Plac (101): karty wizyt aut na placu ──
+    const [wizytyAll, setWizyty] = useState([]);
+    const [placUi, setPlacUi] = useState({ nowe: false, wybierz: false, kasa: false, karta: null, waz: null, kasaW: null });
     const [viewDoc, setViewDoc] = useState(null);
     const [dispatchAll, setDispatch] = useState([]);
     const [controls, setControls] = useState([]);
@@ -522,6 +550,7 @@ export default function App() {
     // (inaczej wywóz żeliwa nie zdejmie wariantu ze stanu, a średni koszt żeliwa byłby zaniżony). Nazwy pozycji zostają (dokumenty, lista).
     const baseOf = useMemo(() => { const o = {}; (materials || []).forEach((m) => { if (m.wariantOd) o[m.id] = m.wariantOd; }); return o; }, [materials]);
     const txV = useMemo(() => Object.keys(baseOf).length ? tx.map((t) => (t.pos || []).some((p) => baseOf[p.matId]) ? { ...t, pos: t.pos.map((p) => baseOf[p.matId] ? { ...p, matId: baseOf[p.matId], wariant: p.matId } : p) } : t) : tx, [tx, baseOf]);
+    const wizyty = useMemo(() => punktOk ? wizytyAll.filter((w) => w.punkt === punktOk) : wizytyAll, [wizytyAll, punktOk]);
     const dispatch = useMemo(() => { const d0 = punktOk ? dispatchAll.filter((d) => d.punkt === punktOk) : dispatchAll; return Object.keys(baseOf).length ? d0.map((d) => baseOf[d.matId] ? { ...d, matId: baseOf[d.matId] } : d) : d0; }, [dispatchAll, punktOk, baseOf]);
     const [buyers, setBuyers] = useState([]); // odbiorcy (huty, pośrednicy) z własnymi cennikami
     const buyersLoaded = useRef(false);
@@ -577,6 +606,7 @@ export default function App() {
                     load("sk_req_v2", null), load("sk_perms_v2", null), load("sk_notif_v2", null), load("sk_mkt_v2", null),
                     load("sk_pick_v2", null), load("sk_tasks_v2", null),
                 ]);
+                load("sk_plac_v1", null).then((w) => { if (!cancelled && Array.isArray(w)) setWizyty(w); });
                 if (cancelled)
                     return;
                 if (m)
@@ -640,6 +670,10 @@ export default function App() {
         save("sk_rep_v2", reports); }, [reports, ready]);
     useEffect(() => { if (ready)
         save("sk_set_v2", settings); }, [settings, ready]);
+    useEffect(() => { if (ready)
+        save("sk_plac_v1", wizytyAll); }, [wizytyAll, ready]);
+    // kilka urządzeń / kart przeglądarki (wagowy + kasa): lista aut na żywo; w chmurze odświeża ją realtime (cloud.js → __placOdswiez)
+    useEffect(() => { const on = (e) => { if (e.key === "sk_plac_v1" && e.newValue) { try { const v = JSON.parse(e.newValue); if (Array.isArray(v)) setWizyty(v); } catch (er) { } } }; window.addEventListener("storage", on); window.__placOdswiez = (v) => { if (Array.isArray(v)) setWizyty(v); }; window.__fotoCzytaj = fotoCzytaj; return () => window.removeEventListener("storage", on); }, []);
     useEffect(() => { if (ready)
         save("sk_client_v2", clientProfile); }, [clientProfile, ready]);
     useEffect(() => { if (ready)
@@ -823,9 +857,17 @@ export default function App() {
     // W chmurze numer FPO/KPO nadaje BAZA (ciągły, bez powtórzeń między telefonami i punktami; wspólny albo osobny w punkcie — wybór w „Punkty skupu”).
     // Brak sieci → przyjęcie zapisuje się bez numeru, baza nada go przy synchronizacji. Stara baza bez rezerwacji → numer lokalny jak dotąd.
     const commitIntake = async (data) => {
+        // Plac: wypłata karty wizyty — jedna. Drugie tapnięcie / druga kasa na tej samej karcie → odmowa (w bazie pilnuje tego 0010)
+        let pkTx = punktOk || null; // punkt przyjęcia: widok punktu albo — przy wypłacie karty — plac, na którym stało auto
+        if (data.wizyta) {
+            const cur = wizRef.current.find((x) => x.id === data.wizyta);
+            if (!cur || !NA_PLACU(cur)) throw new Error("Ta karta jest już wypłacona — druga wypłata niemożliwa.");
+            wizRef.current = wizRef.current.map((x) => (x.id === cur.id ? { ...x, status: "wyplacona" } : x));
+            if (cur.punkt) pkTx = cur.punkt;
+        }
         let no = nextNo(data.kind), extra = {};
         if (!isLocalMode() && typeof window !== "undefined" && window.__cloudNumer) {
-            const r = await window.__cloudNumer.rezerwuj(data.kind, punktOk || null);
+            const r = await window.__cloudNumer.rezerwuj(data.kind, pkTx);
             if (r && r.nr) no = r.nr;
             else if (r && r.offline) { no = ""; extra = { nrPoSync: true }; }
         }
@@ -833,16 +875,64 @@ export default function App() {
         const mById = {}; (materials || []).forEach((m) => { mById[m.id] = m; });
         const pos = (data.pos || []).map((p) => {
             const m = mById[p.matId]; if (!m) return p;
-            const q = { ...p, cennik: +m.buy }; // cena z cennika w chwili przyjęcia → wykrywa ręczną zmianę ceny przy wadze
+            const q = { ...p, cennik: p.cennik != null ? +p.cennik : +m.buy }; // cena z cennika w chwili przyjęcia (Plac: w chwili ważenia) → wykrywa ręczną zmianę ceny przy wadze
             if (m.pub !== false) return q;
             const b = m.wariantOd && mById[m.wariantOd];
             return { ...q, ukryty: true, ...(b ? { bazowa: +b.buy } : {}) };
         });
-        const t = { id: uid(), no, ...extra, ts: Date.now(), ...(punktOk ? { punkt: punktOk } : {}), kto: currentUser.id, ...data, pos };
+        const t = { id: uid(), no, ...extra, ts: Date.now(), ...(pkTx ? { punkt: pkTx } : {}), kto: currentUser.id, ...data, pos };
         setTx((p) => [t, ...p]);
+        if (data.wizyta) setWizyty((p) => p.map((x) => (x.id === data.wizyta ? { ...x, status: "wyplacona", txId: t.id, txNo: t.no || "", wyplTs: Date.now() } : x)));
         try { localStorage.setItem("sk_pierwsze_" + currentUser.id, "1"); } catch (e) { } // koniec powitania „Twoje pierwsze przyjęcie”
         return t;
     };
+    // ── Plac (101): karty wizyt, ważenia, kasa ──
+    const wizRef = useRef([]);
+    wizRef.current = wizytyAll;
+    const cfgPlac = placCfg(settings);
+    const setCfgPlac = (c) => { setSettings((x) => ({ ...x, plac: c })); if (typeof window !== "undefined" && window.__cloudPlacUst) window.__cloudPlacUst(c); };
+    const dziennikWpis = (a, d) => { try { const who = (users.find((u) => u.id === session) || {}).name || "\u2014"; const log = JSON.parse(localStorage.getItem("sk_audit_v1") || "[]"); save("sk_audit_v1", [{ ts: Date.now(), who, a, d }, ...log].slice(0, 3000)); } catch (e) { } };
+    const zmienW = (id, fn) => setWizyty((p) => p.map((w) => (w.id === id ? fn(w) : w)));
+    const statusPo = (x) => { const st = stanKarty(x); if (x.typ !== "kolor" && st.gotowa) return x.status === "do_wyplaty" ? x : { ...x, status: "do_wyplaty", doKasyTs: Date.now() }; if (x.status === "do_wyplaty" && !st.gotowa && x.typ !== "kolor") return { ...x, status: "otwarta", doKasyTs: null }; return x; };
+    const nowaWizyta = ({ plate, typ, punkt: pkWyb }) => {
+        const pk = punktOk || pkWyb || null;
+        const no = wolnyNumer(wizRef.current, pk);
+        if (!no) { setToast("Na placu jest już 99 aut — wypłać albo zamknij karty."); return null; }
+        const w = { id: uid(), no, kolor: (no - 1) % 8, plate: normTab(plate) ? String(plate).trim().toUpperCase() : "", typ, status: "otwarta", ...(pk ? { punkt: pk } : {}), ts: Date.now(), kto: currentUser.id, waz: [], alerty: [] };
+        wizRef.current = [w, ...wizRef.current];
+        setWizyty((p) => [w, ...p]);
+        return w;
+    };
+    const zapiszWazenie = (w, z0) => {
+        const cur = wizRef.current.find((x) => x.id === w.id);
+        if (!cur || !NA_PLACU(cur)) { setToast("Karta zamknięta — ważenie odrzucone."); return; }
+        const id = uid();
+        let foto = z0.foto; if (typeof foto === "string" && foto.startsWith("data:")) { fotoZapisz(id, foto); foto = "idb"; }
+        const z = { ...z0, id, ts: Date.now(), kto: currentUser.id, ...(foto ? { foto } : {}) };
+        const al = [];
+        if (z.taraHist != null) al.push({ typ: "tara", ts: z.ts, kto: z.kto, txt: `${cur.plate}: tara zwykle ${kg(z.taraHist)}, dziś ${kg(z.w)} (${z.w > z.taraHist ? "+" : "\u2212"}${kg(Math.abs(z.w - z.taraHist))})` });
+        if (z.powod) al.push({ typ: "cena", ts: z.ts, kto: z.kto, txt: `${z.n}: ${String(z.price.toFixed(2)).replace(".", ",")} zł/kg przy cenniku ${String((+z.cennik).toFixed(2)).replace(".", ",")} — ${z.powod}` });
+        // nowe ważenie cofa kartę z kolejki kasy na plac (tak samo robi baza, 0010); stal/stal+kolor kompletna wraca do kasy sama
+        zmienW(w.id, (x) => statusPo({ ...x, status: x.status === "do_wyplaty" ? "otwarta" : x.status, waz: [...(x.waz || []), z], alerty: [...(x.alerty || []), ...al] }));
+        setPlacUi((u) => ({ ...u, waz: null }));
+        try { localStorage.setItem("sk_pierwsze_" + currentUser.id, "1"); } catch (e) { } // pierwsze ważenie też kończy powitanie
+    };
+    const cofnijWazenie = (w, z) => {
+        if (z.kto !== currentUser.id || Date.now() - z.ts > 30000) { setToast("Po 30 s korektę robi kierownik albo właściciel."); return; }
+        zmienW(w.id, (x) => statusPo({ ...x, waz: (x.waz || []).filter((q) => q.id !== z.id) }));
+    };
+    const korektaWazenia = (w, z, masa, powod) => {
+        if (!(currentUser.role === "owner" || currentUser.role === "operator") || !powod) return;
+        const k = { przed: z.w, po: masa, powod, kto: currentUser.id, ts: Date.now() };
+        zmienW(w.id, (x) => statusPo({ ...x, waz: (x.waz || []).map((q) => (q.id === z.id ? { ...q, w: masa, korekty: [...(q.korekty || []), k] } : q)), alerty: [...(x.alerty || []), { typ: "korekta", ts: k.ts, kto: k.kto, txt: `Korekta karty ${x.no}: ${kg(z.w)} → ${kg(masa)} — ${powod}` }] }));
+        dziennikWpis("Korekta ważenia", `Karta ${w.no}${w.plate ? " " + w.plate : ""}: ${kg(z.w)} → ${kg(masa)} — ${powod}`);
+    };
+    const doKasy = (w) => { zmienW(w.id, (x) => (x.status === "otwarta" ? { ...x, status: "do_wyplaty", doKasyTs: Date.now() } : x)); setPlacUi((u) => ({ ...u, karta: null })); };
+    const anulujWizyte = (w, powod) => { if (!(currentUser.role === "owner" || currentUser.role === "operator")) return; zmienW(w.id, (x) => ({ ...x, status: "anulowana", powodAnul: powod, anulTs: Date.now() })); dziennikWpis("Anulowana karta wizyty", `Karta ${w.no}${w.plate ? " " + w.plate : ""} — ${powod}`); setPlacUi((u) => ({ ...u, karta: null })); };
+    const otworzKase = (w) => setPlacUi((u) => ({ ...u, karta: null, kasa: false, kasaW: w }));
+    const otworzWazenie = (w, rodzaj) => setPlacUi((u) => ({ ...u, karta: null, wybierz: false, waz: { id: w.id, rodzaj } }));
+    // „Waż” → numer z kartki → od razu ważenie, gdy jest tylko jedna możliwość; inaczej karta z wyborem
+    const wybranoKarte = (w) => { const st = stanKarty(w); const mozl = [st.stal && !st.brutto && "brutto", st.stal && st.brutto && !st.tara && "tara", st.kol && "kolor"].filter(Boolean); if (mozl.length === 1) otworzWazenie(w, mozl[0]); else setPlacUi((u) => ({ ...u, wybierz: false, karta: w.id })); };
     const [theme, setThemeS] = useState(() => { try { return localStorage.getItem("sk_theme") || "dark"; } catch (e) { return "dark"; } });
     const [big, setBigS] = useState(() => { try { return localStorage.getItem("sk_big") === "1"; } catch (e) { return false; } });
     const setTheme = (t) => { setThemeS(t); try { localStorage.setItem("sk_theme", t); } catch (e) { } };
@@ -870,8 +960,9 @@ export default function App() {
             });
             return { ...t, kto, pos, punkt: demoPunkt() };
         });
-        setTx(_dt); setDispatch(demoDispatch(_dt)); setPickups(demoPickups()); setZadania(demoTasks(users)); setTab("home"); };
-    const clearDemo = () => { if (!isLocalMode()) return; setTx([]); setPickups([]); setZadania([]); setMaterials((prev) => prev.map((m) => ({ ...m, stock: 0 }))); };
+        setTx(_dt); setDispatch(demoDispatch(_dt)); setPickups(demoPickups()); setZadania(demoTasks(users)); setTab("home");
+        setWizyty(demoWizyty()); setSettings((x) => ({ ...x, plac: { ...placCfg(x), tary: DEMO_TARY } })); };
+    const clearDemo = () => { if (!isLocalMode()) return; setTx([]); setWizyty([]); setPickups([]); setZadania([]); setMaterials((prev) => prev.map((m) => ({ ...m, stock: 0 }))); };
     if (!ready) {
         return (React.createElement("div", { style: rootBase },
             React.createElement("style", null, CSS),
@@ -919,12 +1010,20 @@ export default function App() {
     const can = (k) => isOwner ? true : !!rolePerms[k];
     const newReqCount = requests.filter((r) => r.status === "new").length;
     const myLastSeen = notifSeen[currentUser.id] || 0;
-    const notifItems = (isOwner || can("requests"))
+    const canInPlac = isOwner || can("intake") || currentUser.role === "operator";
+    const placAlerty = isOwner ? wizytyAll.flatMap((w) => (w.alerty || []).filter((a) => a.ts > myLastSeen).map((a, i) => ({ id: w.id + "_" + i + "_" + a.ts, ts: a.ts, title: a.typ === "tara" ? "Tara inna niż zwykle" : a.typ === "cena" ? "Cena ponad cennik" : "Korekta ważenia", body: a.txt }))) : [];
+    // karta za długo na placu (domyślnie 40 min) — właściciel i kierownik
+    if (isOwner || currentUser.role === "operator") { const lim = (+cfgPlac.alertMin || 40) * 60000; wizyty.filter((w) => NA_PLACU(w) && Date.now() - w.ts > lim && w.ts + lim > myLastSeen).forEach((w) => placAlerty.push({ id: w.id + "_dlugo", ts: w.ts + lim, title: "Auto długo na placu", body: `Karta ${w.no}${w.plate ? " · " + w.plate : ""}: ${Math.round((Date.now() - w.ts) / 60000)} min` })); }
+    const notifItems = [...((isOwner || can("requests"))
         ? requests.filter((r) => r.ts > myLastSeen).slice().sort((a, b) => b.ts - a.ts).map((r) => ({ id: r.id, ts: r.ts, title: "Nowe zgłoszenie / wycena", body: (r.clientName || "Klient") + (r.plate ? " · " + r.plate : "") }))
-        : [];
+        : []), ...placAlerty].sort((a, b) => b.ts - a.ts);
+    // szczelne przyjęcie (101): „+” otwiera nową kartę auta, nie formularz z wagą „luzem”
+    const szczelne = cfgPlac.szczelne !== false && canInPlac;
+    const openIntake = () => { if (szczelne) { setTab("plac"); setPlacUi((u) => ({ ...u, nowe: true })); } else setIntakeOpen(true); };
     const markNotifsRead = () => setNotifSeen((s) => ({ ...s, [currentUser.id]: Date.now() }));
     const NAV = [
         { id: "home", label: "Dzi\u015B", icon: Scale },
+        ...(canInPlac ? [{ id: "plac", label: "Plac", icon: Truck }] : []),
         ...(can("cennikView") ? [{ id: "cennik", label: "Ceny", icon: Coins }] : []),
         ...(can("magazyn") ? [{ id: "mag", label: "Magazyn", icon: Warehouse }] : []),
         ...(can("transactions") ? [{ id: "tx", label: "Przyj\u0119cia", icon: Receipt }] : []),
@@ -934,6 +1033,7 @@ export default function App() {
         ...(can("requests") ? [{ id: "req", label: "Zg\u0142oszenia", icon: Inbox }] : []),
         ...(isOwner ? [{ id: "kopia", label: "Eksport, kopia, dziennik", icon: ShieldCheck }] : []),
         ...(isOwner && typeof window !== "undefined" && (window.__cloudPunkty || isLocalMode()) ? [{ id: "punkty", label: "Punkty skupu", icon: MapPin }] : []),
+        ...(isOwner ? [{ id: "placust", label: "Wagi i tary", icon: Scale }] : []),
         ...((can("marketing") || can("accounting")) ? [{ id: "nadzorca", label: "Podpowiedzi", icon: AlertTriangle }] : []),
         ...((can("marketing") || can("accounting")) ? [{ id: "ai", label: "Doradca AI", icon: Sparkles }] : []),
         ...(can("pickups") ? [{ id: "wyw", label: "Wywozy", icon: Truck }] : []),
@@ -943,7 +1043,7 @@ export default function App() {
     ];
     const activeTab = NAV.some((n) => n.id === tab) ? tab : "home";
     const hasMag = NAV.some((n) => n.id === "mag");
-    const PRIMARY = ["home", "cennik", "mag", ...(hasMag ? [] : ["wyw"])];
+    const PRIMARY = ["home", ...(szczelne && !isOwner ? ["plac"] : ["cennik"]), "mag", ...(hasMag ? [] : ["wyw"])];
     const MERGED = [...(hasMag ? ["wyw"] : []), "konkur"]; // wywozy → w Magazynie, konkurencja → w Cenach
     const primaryTabs = NAV.filter((n) => PRIMARY.includes(n.id));
     const moreTabs = NAV.filter((n) => !PRIMARY.includes(n.id) && !MERGED.includes(n.id));
@@ -961,20 +1061,22 @@ export default function App() {
                 (activeTab === "cennik" || activeTab === "konkur") && segBar([["cennik", "M\u00F3j cennik"], ["konkur", "Ceny u konkurencji"]]),
                 isOwner && punkty.length > 0 && React.createElement(PunktSwitch, { punkty, value: punktOk, onChange: setPunktSel }),
                 !isOwner && myPunkt && React.createElement(PunktBadge, { nazwa: (punkty.find((x) => x.id === myPunkt) || {}).nazwa }),
+                activeTab === "plac" && canInPlac && React.createElement(PlacView, { wizyty, cfg: cfgPlac, punktNazwa: !punktOk && punkty.length > 1 ? (id) => ((punkty.find((x) => x.id === id) || {}).nazwa || "") : null, onNowe: () => setPlacUi((u) => ({ ...u, nowe: true })), onWaz: () => setPlacUi((u) => ({ ...u, wybierz: true })), onKarta: (w) => setPlacUi((u) => ({ ...u, karta: w.id })), onKasa: () => setPlacUi((u) => ({ ...u, kasa: true })) }),
+                activeTab === "placust" && isOwner && React.createElement(PlacUstawienia, { cfg: cfgPlac, setCfg: setCfgPlac }),
                 activeTab === "punkty" && isOwner && React.createElement(PunktyPanel, { punkty, savePunkty, users, setUsers, punktSel: punktOk, setPunktSel }),
                 activeTab === "home" && currentUser?.role === "kierowca" && React.createElement(KierowcaHome, { pickups: pickups, setPickups: setPickups, currentUser: currentUser }),
-                activeTab === "home" && currentUser?.role !== "kierowca" && React.createElement(Pulpit, { buyers, zadania, setZadania, openPalette: () => setPaletteOpen(true), tx: txV, dispatch, mm, materials, stock, company, setCompany, openIntake: () => setIntakeOpen(true), setViewDoc, setTab, controls, setControls, settings, setSettings, reports, generateReport, currentUser, isOwner, can, onLogout: logout, openUsers: () => setUsersOpen(true), openPerms: () => setPermsOpen(true), openClient: () => setMode("client"), newReqCount, notifItems, notifCount: notifItems.length, markNotifsRead, notifOn: settings.notif, onEnableNotif: enableNotif, loadDemo, clearDemo, onbLeft: onbCan ? onbLeft(settings) : 0, openOnb: () => setOnbOpen(true) }),
-                activeTab === "tx" && can("transactions") && React.createElement(TxList, { tx, setViewDoc, isOwner, buyers, mm, clientFilter: txClientFilter, setClientFilter: setTxClientFilter, company, onNew: (isOwner || can("intake") || currentUser.role === "operator") ? () => setIntakeOpen(true) : null }),
+                activeTab === "home" && currentUser?.role !== "kierowca" && React.createElement(Pulpit, { buyers, zadania, setZadania, openPalette: () => setPaletteOpen(true), tx: txV, dispatch, mm, materials, stock, company, setCompany, openIntake: () => openIntake(), setViewDoc, setTab, controls, setControls, settings, setSettings, reports, generateReport, currentUser, isOwner, can, onLogout: logout, openUsers: () => setUsersOpen(true), openPerms: () => setPermsOpen(true), openClient: () => setMode("client"), newReqCount, notifItems, notifCount: notifItems.length, markNotifsRead, notifOn: settings.notif, onEnableNotif: enableNotif, loadDemo, clearDemo, onbLeft: onbCan ? onbLeft(settings) : 0, openOnb: () => setOnbOpen(true) }),
+                activeTab === "tx" && can("transactions") && React.createElement(TxList, { tx, setViewDoc, isOwner, buyers, mm, clientFilter: txClientFilter, setClientFilter: setTxClientFilter, company, onNew: (isOwner || can("intake") || currentUser.role === "operator") ? () => openIntake() : null }),
                 activeTab === "cennik" && onbCan && !onbState(settings).cennik && React.createElement("div", { style: { padding: "12px 16px 0" } }, React.createElement("button", { onClick: () => setOnbOpen(true), className: "press", style: { width: "100%", display: "flex", alignItems: "center", gap: 12, textAlign: "left", padding: "12px 14px", minHeight: 56, borderRadius: 14, border: "1px solid rgba(245,158,11,.4)", background: "rgba(245,158,11,.10)", color: "var(--text)", cursor: "pointer", fontFamily: "inherit" } },
                     React.createElement(AlertTriangle, { size: 20, color: "var(--amber)", style: { flexShrink: 0 } }),
                     React.createElement("span", { style: { flex: 1, fontSize: 14.5, lineHeight: 1.35 } }, React.createElement("b", null, "Ceny przyk\u0142adowe."), " Zatwierd\u017A swoje \u2014 od nich liczy si\u0119 ka\u017Cde przyj\u0119cie."),
                     React.createElement(ChevronRight, { size: 18, color: "var(--muted)" }))),
                 activeTab === "cennik" && can("cennikView") && React.createElement(Cennik, { materials, setMaterials, canEdit: can("cennikEdit"), company, showMargin: isOwner }),
-                activeTab === "intel" && isOwner && React.createElement(InteligencjaCen, { materials, setMaterials, stock, tx: txV, dispatch, onNew: () => setIntakeOpen(true), users }),
-                activeTab === "mag" && can("magazyn") && React.createElement(Magazyn, { materials, stock, mm, dispatch, setDispatch, buyers, setBuyers, isOwner, punkt: punktOk, tx: txV, onNew: (isOwner || can("intake") || currentUser.role === "operator") ? () => setIntakeOpen(true) : null }),
+                activeTab === "intel" && isOwner && React.createElement(InteligencjaCen, { materials, setMaterials, stock, tx: txV, dispatch, onNew: () => openIntake(), users }),
+                activeTab === "mag" && can("magazyn") && React.createElement(Magazyn, { materials, stock, mm, dispatch, setDispatch, buyers, setBuyers, isOwner, punkt: punktOk, tx: txV, onNew: (isOwner || can("intake") || currentUser.role === "operator") ? () => openIntake() : null }),
                 activeTab === "mkt" && can("marketing") && React.createElement(Marketing, { requests, materials, campaigns, setCampaigns, tx, company }),
                 activeTab === "wyw" && can("pickups") && React.createElement(Wywozy, { pickups, setPickups }),
-                activeTab === "ksieg" && can("accounting") && React.createElement(Ksiegowosc, { tx: txV, dispatch, materials, stock, company, onNew: (isOwner || can("intake") || currentUser.role === "operator") ? () => setIntakeOpen(true) : null }),
+                activeTab === "ksieg" && can("accounting") && React.createElement(Ksiegowosc, { tx: txV, dispatch, materials, stock, company, onNew: (isOwner || can("intake") || currentUser.role === "operator") ? () => openIntake() : null }),
                 activeTab === "ai" && (can("marketing") || can("accounting")) && React.createElement(DoradcaBiznesowy, { materials: materials.map((m) => ({ ...m, stock: stock[m.id] ?? 0 })), company, tx, isOwner }),
                 activeTab === "nadzorca" && (can("marketing") || can("accounting")) && React.createElement(NadzorcaAI, { tx: tx, materials: materials, isOwner, users }),
                 activeTab === "social" && can("marketing") && React.createElement(SocialAuto, { materials: materials, company: company }),
@@ -988,20 +1090,20 @@ export default function App() {
                 const mItems = primaryTabs.map((n) => ({ id: n.id, label: n.label, icon: n.icon, on: tabOn(n.id), onClick: () => setTab(n.id) }));
                 if (moreTabs.length) mItems.push({ id: "more", label: isOwner ? "Szef" : "Wi\u0119cej", icon: MoreHorizontal, on: moreActive, badge: badges.req || 0, onClick: () => setMoreOpen(true) });
                 // desktop: do 7 pozycji głównych, reszta w grupie „Więcej”
-                const SIDE_MAIN = ["home", "tx", "cennik", "mag", "intel", "ksieg", "zadania"];
+                const SIDE_MAIN = ["home", "plac", "tx", "cennik", "mag", "intel", "ksieg", "zadania"];
                 const sideAll = NAV.filter((n) => !MERGED.includes(n.id) || !hasMag && n.id === "wyw");
                 const sideMain = SIDE_MAIN.map((id) => sideAll.find((n) => n.id === id)).filter(Boolean);
                 const sideMore = sideAll.filter((n) => !SIDE_MAIN.includes(n.id));
                 const sideActive = activeTab === "wyw" && hasMag ? "mag" : activeTab === "konkur" ? "cennik" : activeTab;
                 return React.createElement(React.Fragment, null,
-                    React.createElement(Sidebar, { main: sideMain, more: sideMore, activeId: sideActive, onPick: setTab, canIn, onIntake: () => setIntakeOpen(true), collapsed: sideCollapsed, setCollapsed: setSideCollapsed, onSearch: () => setPaletteOpen(true), userName: currentUser.name, userRole: ROLE_LABEL[currentUser.role] || "", onUser: () => setMoreOpen(true), badges, company: company && company.name }),
-                    React.createElement(MobileNav, { items: mItems, canIn, onIntake: () => setIntakeOpen(true) }),
+                    React.createElement(Sidebar, { main: sideMain, more: sideMore, activeId: sideActive, onPick: setTab, canIn, onIntake: () => openIntake(), ...(szczelne ? { intakeLabel: "Nowe auto" } : {}), collapsed: sideCollapsed, setCollapsed: setSideCollapsed, onSearch: () => setPaletteOpen(true), userName: currentUser.name, userRole: ROLE_LABEL[currentUser.role] || "", onUser: () => setMoreOpen(true), badges, company: company && company.name }),
+                    React.createElement(MobileNav, { items: mItems, canIn, onIntake: () => openIntake(), ...(szczelne ? { intakeLabel: "Nowe auto", intakeShort: "Auto" } : {}) }),
                     React.createElement(CommandPalette, { open: paletteOpen, onClose: () => setPaletteOpen(false), sections: NAV.filter((n) => !MERGED.includes(n.id) || n.id === "wyw"), tx: can("transactions") ? tx : [], materials: can("cennikView") ? materials : [], showMoney: true, onSection: (id) => setTab(id), onTx: (t) => setViewDoc(t), onClient: (name) => { setTxClientFilter(name); setTab(can("transactions") ? "tx" : "home"); }, onMaterial: () => setTab("cennik"), ...(isOwner ? { punkty, punktSel: punktOk, onPunkt: setPunktSel } : {}) }));
             })(),
-            (typeof window !== "undefined" && window.APP_MODE === "local") && React.createElement("button", { onClick: () => setSwitcherOpen(true), className: "sk-switcher hidden lg:flex", style: { position: "fixed", bottom: 24, right: 24, zIndex: 46, alignItems: "center", gap: 7, padding: "9px 13px", borderRadius: 99, border: "none", background: "var(--surface2)", boxShadow: "var(--sh-lift)", color: "var(--muted)", fontSize: 13, fontWeight: 600, cursor: "pointer" } },
-                React.createElement(RefreshCw, { size: 14 }),
-                " ",
-                currentUser ? ROLE_LABEL[currentUser.role] : "Role"),
+            (typeof window !== "undefined" && window.APP_MODE === "local") && React.createElement("button", { onClick: () => setSwitcherOpen(true), className: "sk-switcher hidden lg:flex", title: "Podgląd: zmień rolę", style: { position: "fixed", bottom: 150, left: 16, zIndex: 46, maxWidth: sideCollapsed ? 40 : 208, overflow: "hidden", whiteSpace: "nowrap", alignItems: "center", gap: 7, padding: "9px 13px", borderRadius: 99, border: "none", background: "var(--surface2)", boxShadow: "var(--sh-lift)", color: "var(--muted)", fontSize: 13, fontWeight: 600, cursor: "pointer" } },
+                React.createElement(RefreshCw, { size: 14, style: { flexShrink: 0 } }),
+                !sideCollapsed && " ",
+                !sideCollapsed && (currentUser ? ROLE_LABEL[currentUser.role] : "Role")),
             React.createElement(Sheet, { open: switcherOpen, onClose: () => setSwitcherOpen(false), title: "Prze\u0142\u0105cz profil (test)" },
                 React.createElement("div", { style: { fontSize: 14, color: "var(--muted)", lineHeight: 1.5, marginBottom: 14, padding: "10px 12px", background: "rgba(124,111,155,.1)", borderRadius: 10, border: "1px solid rgba(124,111,155,.3)" } }, "Narz\u0119dzie testowe \u2014 wskocz w dowoln\u0105 rol\u0119, by sprawdzi\u0107, co widzi. W wersji produkcyjnej to zniknie (ka\u017Cdy loguje si\u0119 w\u0142asnym kontem)."),
                 users.filter((u) => u.role !== "client").map((u) => {
@@ -1025,8 +1127,14 @@ export default function App() {
                         React.createElement("div", { style: { fontSize: 13.5, color: "var(--muted)" } }, "Aplikacja dla klienta skupu (demo)")))),
             backHint && (React.createElement("div", { style: { position: "fixed", bottom: 90, left: "50%", transform: "translateX(-50%)", zIndex: 100, background: "rgba(20,24,30,.96)", color: "#fff", padding: "11px 18px", borderRadius: 99, fontSize: 14.5, fontWeight: 600, border: "1px solid var(--line2)", boxShadow: "0 8px 24px rgba(0,0,0,.45)" } }, "Naci\u015Bnij wstecz ponownie, aby wyj\u015B\u0107")),
             moreOpen && React.createElement(KategoriePanel, { nav: moreTabs, activeTab: activeTab, onPick: setTab, onClose: () => setMoreOpen(false), isOwner, theme, setTheme, big, setBig, onLogout: logout, onSwitch: (typeof window !== "undefined" && window.APP_MODE === "local") ? () => setSwitcherOpen(true) : null }),
-            showOnb && React.createElement(Onboarding, { company, setCompany, materials, setMaterials, settings, setSettings, invite: typeof window !== "undefined" ? window.__cloudZapros : null, onClose: () => { setOnbOpen(false); setSettings((x) => ({ ...x, onb: { ...onbState(x), start: onbState(x).start || Date.now() } })); }, onFirstIntake: () => { setOnbOpen(false); setTab("home"); setIntakeOpen(true); } }),
+            showOnb && React.createElement(Onboarding, { company, setCompany, materials, setMaterials, settings, setSettings, invite: typeof window !== "undefined" ? window.__cloudZapros : null, onClose: () => { setOnbOpen(false); setSettings((x) => ({ ...x, onb: { ...onbState(x), start: onbState(x).start || Date.now() } })); }, onFirstIntake: () => { setOnbOpen(false); setTab("home"); openIntake(); } }),
             intakeOpen && React.createElement(IntakeWizard, { materials, mm, company, tx, onClose: () => setIntakeOpen(false), commitIntake }),
+            canInPlac && React.createElement(NoweAutoSheet, { open: placUi.nowe, onClose: () => setPlacUi((u) => ({ ...u, nowe: false })), tx, wizyty: wizytyAll, onCreate: nowaWizyta, punkty: !punktOk && punkty.length > 1 ? punkty.filter((x) => x.aktywny !== false) : null }),
+            canInPlac && React.createElement(WybierzKarteSheet, { open: placUi.wybierz, onClose: () => setPlacUi((u) => ({ ...u, wybierz: false })), wizyty, onPick: wybranoKarte, punktNazwa: !punktOk && punkty.length > 1 ? (id) => ((punkty.find((x) => x.id === id) || {}).nazwa || "") : null }),
+            canInPlac && React.createElement(KasaSheet, { open: placUi.kasa, onClose: () => setPlacUi((u) => ({ ...u, kasa: false })), wizyty, mById: mm, onPick: otworzKase }),
+            canInPlac && React.createElement(KartaSheet, { w: placUi.karta ? wizytyAll.find((x) => x.id === placUi.karta) || null : null, onClose: () => setPlacUi((u) => ({ ...u, karta: null })), mById: mm, me: currentUser.id, canKorekta: isOwner || currentUser.role === "operator", ludzie: Object.fromEntries(users.map((u) => [u.id, { imie: u.name }])), onWaz: otworzWazenie, onDoKasy: doKasy, onCofnij: cofnijWazenie, onKorekta: korektaWazenia, onAnuluj: anulujWizyte, onKasa: otworzKase }),
+            canInPlac && placUi.waz && (() => { const w = wizytyAll.find((x) => x.id === placUi.waz.id); return w && NA_PLACU(w) ? React.createElement(WazenieOverlay, { key: w.id + placUi.waz.rodzaj, w, rodzaj: placUi.waz.rodzaj, materials, tx, wizyty: wizytyAll, cfg: cfgPlac, onSave: zapiszWazenie, onClose: () => setPlacUi((u) => ({ ...u, waz: null })) }) : null; })(),
+            canInPlac && placUi.kasaW && React.createElement(IntakeWizard, { materials, mm, company, tx, wizyta: { id: placUi.kasaW.id, no: placUi.kasaW.no, plate: placUi.kasaW.plate, pos: pozycjeKarty(wizytyAll.find((x) => x.id === placUi.kasaW.id) || placUi.kasaW, mm) }, onClose: () => setPlacUi((u) => ({ ...u, kasaW: null })), commitIntake }),
             viewDoc && React.createElement(DocOverlay, { tx: viewDoc, company: company, onClose: () => setViewDoc(null), onDelete: (id) => { setTx((p) => p.filter((t) => t.id !== id)); setViewDoc(null); } }))));
 }
 /* ─────────── Panel kategorii (szybki, artystyczny przełącznik sekcji) ─────────── */
@@ -3060,6 +3168,8 @@ function drukuj(tryb) {
     try { window.print(); } catch (e) { }
     setTimeout(po, 60000);
 }
+// Plac (101): skąd masa — „waga 3 200 − 1 700 − 46 kg” (brutto − tara − kolor zdjęty z auta) albo „waga 70 − pojemnik 24 kg”
+const skadMasa = (p) => { const k = (n) => new Intl.NumberFormat("pl-PL", { maximumFractionDigits: 1 }).format(n); if (p.brutto != null && p.tara != null) return `waga ${k(p.brutto)} \u2212 ${k(p.tara)}${p.zAuta ? " \u2212 " + k(p.zAuta) : ""} kg`; if (p.brutto != null && p.taraPoj) return `waga ${k(p.brutto)} \u2212 pojemnik ${k(p.taraPoj)} kg`; return ""; };
 function FpoEgzemplarz({ tx, company, dla, waska }) {
     const fs = waska ? 10.5 : 11.5;
     const cell = { border: "1px solid #000", padding: waska ? "3px 4px" : "5px 6px", fontSize: fs, verticalAlign: "top", textAlign: "left" };
@@ -3088,7 +3198,8 @@ function FpoEgzemplarz({ tx, company, dla, waska }) {
                 tx.pos.map((p, i) => React.createElement("tr", { key: i }, React.createElement("td", { style: cell },
                     React.createElement("div", null, React.createElement("b", null, C[p.g].code), " · ", C[p.g].label),
                     React.createElement("div", null, "Produkt: ", prod(p)),
-                    React.createElement("div", { style: { display: "flex", justifyContent: "space-between" } }, React.createElement("span", null, "Masa: ", mgFmt(p.w), " Mg"), React.createElement("span", null, "Wartość: ", zlFmt(lineVal(p)), " zł"))))),
+                    React.createElement("div", { style: { display: "flex", justifyContent: "space-between" } }, React.createElement("span", null, "Masa: ", mgFmt(p.w), " Mg"), React.createElement("span", null, "Wartość: ", zlFmt(lineVal(p)), " zł")),
+                    skadMasa(p) && React.createElement("div", { style: { fontSize: "0.85em" } }, skadMasa(p))))),
                 React.createElement("tr", null, React.createElement("td", { style: { ...cell, fontWeight: 800 } }, React.createElement("div", { style: { display: "flex", justifyContent: "space-between" } }, React.createElement("span", null, "Suma: ", mgFmt(sumKg), " Mg"), React.createElement("span", null, zlFmt(sumZl), " zł"))))))
             : React.createElement("table", { style: { width: "100%", borderCollapse: "collapse", marginTop: 6 } },
                 React.createElement("thead", null, React.createElement("tr", null, ["Kod odpadów", "Rodzaj odpadów", "Rodzaj produktu, z którego powstały odpady", "Masa odpadów [Mg]", "Wartość odpadów [zł]"].map((h) => React.createElement("th", { key: h, style: { ...cell, fontSize: 9.5, fontWeight: 700, background: "#f2f2f2" } }, h)))),
@@ -3097,7 +3208,7 @@ function FpoEgzemplarz({ tx, company, dla, waska }) {
                         React.createElement("td", { style: { ...cell, whiteSpace: "nowrap" } }, C[p.g].code),
                         React.createElement("td", { style: cell }, C[p.g].label + (p.n && p.n !== C[p.g].label ? " (" + p.n + ")" : "")),
                         React.createElement("td", { style: cell }, prod(p)),
-                        React.createElement("td", { style: { ...cell, textAlign: "right", whiteSpace: "nowrap" } }, mgFmt(p.w)),
+                        React.createElement("td", { style: { ...cell, textAlign: "right", whiteSpace: "nowrap" } }, mgFmt(p.w), skadMasa(p) && React.createElement("div", { style: { fontSize: 8.5, color: "#444" } }, skadMasa(p))),
                         React.createElement("td", { style: { ...cell, textAlign: "right", whiteSpace: "nowrap" } }, zlFmt(lineVal(p))))),
                     React.createElement("tr", null,
                         React.createElement("td", { style: { ...cell, fontWeight: 800, textAlign: "right" }, colSpan: 3 }, "Suma"),
@@ -6195,7 +6306,7 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
 
   /* nawigacja: dolny pasek ukryty, zamiast niego sidebar (ui/shell.jsx, .sk-side) */
   .sk-root .sk-nav { display: none !important; }
-  .sk-switcher { left: auto !important; right: 24px !important; bottom: 24px !important; }
+  .sk-switcher { right: auto !important; } /* podgląd: przełącznik ról w pustym miejscu paska bocznego, nie na treści (pakiet 3.12 § 3) */
 
   /* panel Szef: modal na środku, siatka 2 kolumny */
   .sk-kat-ov { align-items: center !important; padding: 32px; }
@@ -6224,4 +6335,5 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
 :where(.sk-root) :where(label:has(> input[type=checkbox]), label:has(> input[type=radio])){ min-height:48px; }
 `;
 /* rejestr pomocników dla nowych komponentów UI (ui/*.jsx) */
-Object.assign(L, { dataPL, nrDok, drukuj, resizeImage, DocOverlay, fnorm, txTotal, lineVal, txMass, supplierName, fmtDateKey, C, calcWynik, plnShort, pln, kg, r2, PAY, ROLE_LABEL, PL_MON, now, todayStr, uid });
+if (typeof window !== "undefined") window.__skPcc = pccOf; // audyt (tests/audit_plac.mjs): PCC wypłaty z karty tym samym wzorem co Papiery
+Object.assign(L, { pozycjeKarty, stanKarty, taraHistoryczna, wolnyNumer, dataPL, nrDok, drukuj, resizeImage, DocOverlay, fnorm, txTotal, lineVal, txMass, supplierName, fmtDateKey, C, calcWynik, plnShort, pln, kg, r2, PAY, ROLE_LABEL, PL_MON, now, todayStr, uid });

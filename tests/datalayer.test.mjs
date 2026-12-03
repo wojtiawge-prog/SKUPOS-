@@ -1,6 +1,6 @@
 // Test mapowania aplikacja ↔ tabele (bez bazy): dane demo → wiersze → z powrotem = to samo
 import assert from "node:assert/strict";
-import { matToRow, rowToMat, txToRows, rowsToTx, klientToRow, klientKey, dispToRow, rowToDisp, setV0009 } from "../datalayer.js";
+import { matToRow, rowToMat, txToRows, rowsToTx, klientToRow, klientKey, dispToRow, rowToDisp, setV0009, setV0010, TABLE_KEYS, wizToRow, wazToRow, rowsToWiz, alertyPlacu, savePlac } from "../datalayer.js";
 const F = "f1";
 const mats = [{ id: "m_cu1", n: "Miedź 1A", g: "CU", buy: 30.5, sell: 33 }, { id: "m_fe1", n: "Stal", g: "FE", buy: 1.2, sell: 1.45 }];
 const matRows = mats.map((m, i) => ({ ...matToRow(m, F), id: "db" + i }));
@@ -45,4 +45,48 @@ const backW = rowsToTx([{ ...txRow, id: "tx9", created_at: "2026-12-02T10:00:00Z
 assert.equal(backW[0].kto, "u-ania", "autor przyjęcia z bazy");
 assert.equal(backW[0].pos[0].ukryty, true); assert.equal(backW[0].pos[0].bazowa, 1.1); assert.equal(backW[0].pos[0].cennik, 1.2);
 setV0009(false);
-console.log("datalayer: mapowanie w obie strony OK (cennik, klienci, przyjęcia z pozycjami, grupa towaru, produkt/uwagi FPO, wydania, 0009: warianty / widoczność / migawka / autor)");
+{
+// 0010 (Plac): przed migracją karty nie są kluczem tabelowym, przyjęcie bez wizyta_id i bez brutto/tara
+const tW = { id: "tw", no: "FPO/2026/12/0001", ts: Date.now(), kind: "FPO", payment: "gotowka", plate: "GD 1", wizyta: "w_app1", osoba: { imie: "A", nazwisko: "B", adres: "C" }, pos: [{ matId: "m_fe1", n: "Stal", w: 1454, price: 1.2, brutto: 3200, tara: 1700, zAuta: 46 }, { matId: "m_cu1", n: "Mosiądz", w: 46, price: 18, brutto: 70, taraPoj: 24 }] };
+assert.ok(!TABLE_KEYS.includes("sk_plac_v1"));
+{ const r = txToRows(tW, F, "k1", mm, { w_app1: "wdb1" }); assert.equal(r.tx.wizyta_id, undefined); assert.equal(r.pozycje[0].brutto, undefined); }
+setV0010(true);
+assert.ok(TABLE_KEYS.includes("sk_plac_v1"));
+{ const r = txToRows(tW, F, "k1", mm, { w_app1: "wdb1" }); assert.equal(r.tx.wizyta_id, "wdb1"); assert.equal(r.pozycje[0].brutto, 3200); assert.equal(r.pozycje[0].tara, 1700); assert.equal(r.pozycje[1].tara_pojemnika, 24);
+  const b = rowsToTx([{ ...r.tx, id: "xw", created_at: new Date().toISOString() }], r.pozycje.map((p) => ({ ...p, transakcja_id: "xw" })), [{ id: "k1" }], back, {}, { wdb1: "w_app1" })[0];
+  assert.equal(b.wizyta, "w_app1"); assert.equal(b.pos[0].brutto, 3200); assert.equal(b.pos[1].taraPoj, 24); }
+// karta i ważenia: tara bez towaru i ceny; kolor z pojemnikiem; w obie strony
+const W = { id: "w_app1", no: 14, kolor: 5, plate: "GD12345", typ: "oba", status: "otwarta", punkt: "pk1", ts: Date.parse("2026-12-03T08:00:00Z"), kto: "u1",
+  waz: [{ id: "z1", rodzaj: "brutto", matId: "m_fe1", n: "Stal", w: 3200, price: 1.2, ts: Date.parse("2026-12-03T08:01:00Z"), kto: "u1", foto: "idb" },
+        { id: "z2", rodzaj: "kolor", matId: "m_cu1", n: "Mosiądz", w: 70, taraPoj: 24, zBrutto: true, price: 18.5, powod: "Stały klient", ts: Date.parse("2026-12-03T08:03:00Z"), kto: "u1", foto: "idb" },
+        { id: "z3", rodzaj: "tara", w: 1700, ts: Date.parse("2026-12-03T08:10:00Z"), kto: "u1", foto: "idb" }] };
+const wr = { ...wizToRow(W, F), id: "wdb1", status: "otwarta", created_at: "2026-12-03T08:00:00Z", utworzyl: "u1" };
+assert.equal(wr.numer, 14); assert.equal(wr.punkt_id, "pk1"); assert.equal(wr.typ, "oba");
+const zr = W.waz.map((z, i) => ({ ...wazToRow(z, F, "wdb1", mm, "f1/plac/w_app1/" + z.id + ".jpg"), id: "zdb" + i, created_at: new Date(z.ts).toISOString(), utworzyl: "u1", cena_cennik: z.rodzaj === "kolor" ? 18 : z.rodzaj === "brutto" ? 1.2 : null }));
+assert.equal(zr[2].towar_id, null); assert.equal(zr[2].cena, null); assert.equal(zr[1].tara_pojemnika, 24); assert.equal(zr[1].z_brutto, true); assert.equal(zr[0].tara_pojemnika, 0);
+const wb = rowsToWiz([wr], zr, back, { db0: "CU", db1: "FE" })[0];
+assert.equal(wb.id, "w_app1"); assert.equal(wb.no, 14); assert.equal(wb.waz.length, 3); assert.equal(wb.waz[1].taraPoj, 24); assert.equal(wb.waz[1].zBrutto, true); assert.equal(wb.waz[1].cennik, 18); assert.equal(wb.waz[2].matId, undefined);
+assert.ok(wb.waz.every((z) => z.foto && z.foto.startsWith("s:f1/plac/")));
+// alerty z danych: powód ceny → „cena”; tara inna niż średnia z poprzednich wizyt o > 50 kg → „tara”
+const hist = { ...wb, id: "w_old", ts: wb.ts - 86400000, status: "wyplacona", waz: [{ id: "h", rodzaj: "tara", w: 1840, ts: wb.ts - 86400000 }] };
+const al = alertyPlacu([wb, hist]).find((x) => x.id === "w_app1").alerty;
+assert.ok(al.some((a) => a.typ === "cena" && /Stały klient/.test(a.txt))); assert.ok(al.some((a) => a.typ === "tara" && /zwykle 1840 kg, dziś 1700 kg \(\u2212140 kg\)/.test(a.txt)), JSON.stringify(al));
+// savePlac: nowa karta → insert; nowe ważenie → zdjęcie do Storage, potem insert z ścieżką; „Cofnij” → delete; do kasy → update statusu PO ważeniach
+const calls = [];
+const q = (tab) => { const o = { _t: tab, insert: (r) => { calls.push(["insert", tab, r]); return Promise.resolve({ error: null }); }, delete: () => ({ eq: (k, v) => { calls.push(["delete", tab, v]); return Promise.resolve({ error: null }); } }),
+  update: (r) => ({ eq: (k, v) => { calls.push(["update", tab, r, v]); return Promise.resolve({ error: null }); } }),
+  select: () => ({ in: (k, ids) => Promise.resolve({ data: ids.map((a) => ({ id: "db_" + a, app_id: a })), error: null }), then: (f) => Promise.resolve({ data: [{ id: "db0", app_id: "m_cu1" }, { id: "db1", app_id: "m_fe1" }], error: null }).then(f) }) }; return o; };
+const sbF = { from: q, storage: { from: () => ({ upload: (p) => { calls.push(["upload", p]); return Promise.resolve({ error: null }); } }) } };
+const PNG = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+const w0 = { ...W, waz: [W.waz[0], W.waz[1]] }, w1 = { ...W, status: "do_wyplaty", waz: [W.waz[0], W.waz[2]] };
+await savePlac(sbF, F, [w1], [w0], { foto: async () => PNG });
+const ix = (t) => calls.findIndex((c) => c[0] === t[0] && c[1] === t[1]);
+assert.deepEqual(calls.filter((c) => c[0] === "delete").map((c) => c[2]), ["z2"], "Cofnij = delete");
+const ins = calls.find((c) => c[0] === "insert" && c[1] === "wazenia"); assert.equal(ins[2].app_id, "z3"); assert.equal(ins[2].zdjecie, "f1/plac/w_app1/z3.png"); assert.equal(ins[2].wizyta_id, "db_w_app1");
+assert.ok(calls.findIndex((c) => c[0] === "upload") < ix(["insert", "wazenia"]), "zdjęcie przed ważeniem");
+const up = calls.find((c) => c[0] === "update" && c[1] === "wizyty"); assert.equal(up[2].status, "do_wyplaty"); assert.ok(calls.indexOf(up) > ix(["insert", "wazenia"]), "status po ważeniach");
+calls.length = 0; await savePlac(sbF, F, [{ id: "w_new", no: 3, kolor: 2, plate: "", typ: "kolor", status: "otwarta", waz: [] }], [], {});
+assert.equal(calls[0][0], "insert"); assert.equal(calls[0][1], "wizyty"); assert.equal(calls[0][2][0].app_id, "w_new");
+setV0010(false); assert.ok(!TABLE_KEYS.includes("sk_plac_v1"));
+}
+console.log("datalayer: mapowanie w obie strony OK (cennik, klienci, przyjęcia z pozycjami, grupa towaru, produkt/uwagi FPO, wydania, 0009: warianty / widoczność / migawka / autor, 0010: karty, ważenia, alerty, kolejność zapisu Placu)");
