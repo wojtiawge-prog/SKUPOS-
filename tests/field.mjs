@@ -130,9 +130,12 @@ export async function placTaps(browser) {
   for (const want of ["KPO", "FPO"]) {
     // karta „do wypłaty” z tablicą stałego klienta danego rodzaju (z historii przyjęć)
     const ok = await p.evaluate((want) => {
+      // stały klient z unikalną tablicą (dane pokazowe są losowe, a kasa podpina klienta tylko po jednoznacznej tablicy)
       const tx = JSON.parse(localStorage.getItem("sk_tx_v2") || "[]");
-      const t = tx.find((x) => x.plate && (want === "FPO" ? x.osoba && x.osoba.adres && x.zrodlo : x.firma && x.firma.nip));
-      if (!t) return false;
+      const wz = tx.find((x) => (want === "FPO" ? x.osoba && x.osoba.adres && x.zrodlo : x.firma && x.firma.nip));
+      if (!wz) return false;
+      const t = { ...wz, id: "ft_" + want, ts: Date.now() - 60000, plate: want === "FPO" ? "GD 7FPO1" : "GD 7KPO1", punkt: "pk_kos", ...(want === "FPO" ? { osoba: { ...wz.osoba, nazwisko: "Terenowy" } } : { firma: { ...wz.firma, nazwa: "Terenowa Sp. z o.o." } }) };
+      tx.unshift(t); localStorage.setItem("sk_tx_v2", JSON.stringify(tx));
       const w = JSON.parse(localStorage.getItem("sk_plac_v1") || "[]");
       const T = Date.now();
       w.unshift({ id: "pt_" + want, no: want === "FPO" ? 41 : 42, kolor: 0, plate: t.plate, typ: "kolor", status: "do_wyplaty", punkt: "pk_kos", ts: T - 600000, doKasyTs: T - 60000, kto: "u_demo_ania", alerty: [],
@@ -172,7 +175,7 @@ async function thumb(browser, snap, role) {
   await p.goto(URL); await p.waitForTimeout(1500);
   const r = await p.evaluate(() => {
     const H = innerHeight;
-    const cand = [...document.querySelectorAll("nav button, button")].filter((b) => /Przyjęcie|przyjęcie|Nowe przyjęcie|Nowe auto/.test(b.innerText || b.getAttribute("aria-label") || "")).map((b) => b.getBoundingClientRect()).filter((r) => r.width && r.height && r.top < H);
+    const cand = [...document.querySelectorAll("nav button, button")].filter((b) => /Przyjęcie|przyjęcie|Nowe przyjęcie|Nowe auto/.test((b.innerText || "") + " " + (b.getAttribute("aria-label") || ""))).map((b) => b.getBoundingClientRect()).filter((r) => r.width && r.height && r.top < H);
     const best = cand.sort((a, b) => b.bottom - a.bottom)[0];
     return best ? { y: Math.round(best.top + best.height / 2), H } : null;
   });

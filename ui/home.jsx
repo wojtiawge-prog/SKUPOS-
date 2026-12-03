@@ -326,7 +326,7 @@ export function OwnerHome({ tx, dispatch, materials, mm, buyers, settings, setSe
 }
 
 /* ─────────── PRACOWNIK (bez cen sprzedaży i marż) ─────────── */
-export function WorkerHome({ tx, setViewDoc, openIntake, zadania, setZadania, currentUser, canIntake, setTab }) {
+export function WorkerHome({ tx, setViewDoc, openIntake, zadania, setZadania, currentUser, canIntake, setTab, plac }) {
   const [det, setDet] = useState(null);
   const today = L.fmtDateKey(Date.now());
   const todayTx = tx.filter((t) => L.fmtDateKey(t.ts) === today).sort((a, b) => b.ts - a.ts);
@@ -343,13 +343,13 @@ export function WorkerHome({ tx, setViewDoc, openIntake, zadania, setZadania, cu
       {nowy && (
         <div className="mt-5">
           <div className="text-[22px] font-semibold tracking-tight text-fg leading-tight">Witaj w zespole{imie ? `, ${imie}` : ""}</div>
-          <div className="text-[15px] text-muted mt-1 leading-snug">Twoje pierwsze przyjęcie zajmie minutę. Numer FPO i wydruk zrobią się same.</div>
+          <div className="text-[15px] text-muted mt-1 leading-snug">{plac ? "Auto wjeżdża → karta z numerem → ważysz → kasa wypłaca. Numer FPO i wydruk zrobią się same." : "Twoje pierwsze przyjęcie zajmie minutę. Numer FPO i wydruk zrobią się same."}</div>
         </div>
       )}
       {canIntake && (
-        <motion.button whileTap={{ scale: 0.98 }} onClick={() => { buzz(8); openIntake(); }} aria-label="Rozpocznij przyjęcie" className="mt-5 w-full rounded-[22px] bg-primary text-onprimary p-6 sm:p-8 flex items-center gap-5 shadow-glowGreen text-left border-0 cursor-pointer">
+        <motion.button whileTap={{ scale: 0.98 }} onClick={() => { buzz(8); openIntake(); }} aria-label={plac ? "Nowe auto na placu" : "Rozpocznij przyjęcie"} className="mt-5 w-full rounded-[22px] bg-primary text-onprimary p-6 sm:p-8 flex items-center gap-5 shadow-glowGreen text-left border-0 cursor-pointer">
           <div className="h-16 w-16 rounded-card grid place-items-center shrink-0" style={{ background: "rgba(4,20,13,.14)" }}><Plus size={34} strokeWidth={2.2} /></div>
-          <div><div className="text-[24px] sm:text-[28px] font-semibold tracking-tight leading-tight">Nowe przyjęcie</div><div className="text-[14px] mt-0.5">{nowy ? "Twoje pierwsze — zacznij tutaj" : "Klient → metal → waga → gotowe"}</div></div>
+          <div><div className="text-[24px] sm:text-[28px] font-semibold tracking-tight leading-tight">{plac ? "Nowe auto" : "Nowe przyjęcie"}</div><div className="text-[14px] mt-0.5">{nowy ? "Twoje pierwsze — zacznij tutaj" : plac ? "Tablica → karta → ważenie → kasa" : "Klient → metal → waga → gotowe"}</div></div>
         </motion.button>
       )}
       {!(nowy && !todayTx.length) && <div className="mt-3 grid grid-cols-2 gap-3">

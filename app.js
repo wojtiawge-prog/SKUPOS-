@@ -1462,7 +1462,7 @@ function Pulpit({ buyers, zadania, setZadania, openPalette, tx, dispatch, mm, ma
                 " Za\u0142aduj dane pokazowe"),
             React.createElement("div", { style: { fontSize: 12.5, color: "var(--faint)", marginTop: 9, textAlign: "center" } }, "Wyczy\u015Bcisz je p\u00F3\u017Aniej w Ustawieniach (z\u0119batka u g\u00F3ry)."))),
         isOwner ? React.createElement(OwnerHome, { tx, dispatch, materials, mm, buyers, settings, setSettings, setViewDoc, setTab, controls, newReqCount, Sheet: SheetV2, openIntake, onbLeft: onbN, openOnb })
-            : React.createElement(WorkerHome, { tx, setViewDoc, openIntake, zadania, setZadania, currentUser, canIntake: can("intake") || (currentUser && currentUser.role === "operator"), setTab }),
+            : React.createElement(WorkerHome, { tx, setViewDoc, openIntake, zadania, setZadania, currentUser, canIntake: can("intake") || (currentUser && currentUser.role === "operator"), setTab, plac: !!placCfg(settings).szczelne }),
         isOwner && (React.createElement(React.Fragment, null,
             React.createElement("div", { style: sectionTitle }, "Zesp\u00F3\u0142"),
             React.createElement(Card, { onClick: openUsers, style: { cursor: "pointer", display: "flex", alignItems: "center", gap: 13 } },
