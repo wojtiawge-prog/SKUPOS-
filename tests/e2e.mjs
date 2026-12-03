@@ -31,7 +31,9 @@ let przywrocono = 0;
       p.goto = (u, x) => (p.url() === "about:blank" ? g(u, x) : safe(() => g(u, x)));
       return p; };
     return c; }; }
-async function fresh(role, opt = {}) {
+// bloki 1–14 testują kreator przyjęcia bez kart wizyt (właściciel może wyłączyć „Szczelne przyjęcie”); blok 15 = Plac (101), szczelne włączone
+async function fresh(role, opt0 = {}) {
+  const { szczelne, ...opt } = opt0;
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: true, ...opt });
   const p = await ctx.newPage();
   const errs = [];
@@ -39,6 +41,7 @@ async function fresh(role, opt = {}) {
   await p.route(/fonts\.g|supabase\.co|anthropic/, (r) => r.abort());
   await p.goto(URL); await p.waitForTimeout(1500);
   await p.getByText("Załaduj dane pokazowe").click(); await p.waitForTimeout(1200);
+  if (!szczelne) { await p.evaluate(() => { const s = JSON.parse(localStorage.getItem("sk_set_v2") || "{}"); s.plac = { ...(s.plac || {}), szczelne: false }; localStorage.setItem("sk_set_v2", JSON.stringify(s)); }); if (!role) { await p.reload(); await p.waitForTimeout(1500); } }
   if (role) {
     await p.evaluate((role) => { const u = JSON.parse(localStorage.getItem("sk_users_v2")); u.push({ id: "u_t", login: role, pass: "x", name: "Test " + role, role }); localStorage.setItem("sk_users_v2", JSON.stringify(u)); localStorage.setItem("sk_session_v2", JSON.stringify("u_t")); }, role);
     await p.reload(); await p.waitForTimeout(1500);
@@ -261,7 +264,7 @@ console.log("SkupOS e2e");
   await p.route(/fonts\.g|supabase\.co|anthropic/, (r) => r.abort());
   await p.addInitScript(() => { // atrapa chmury: API punktów + rezerwacja numeru (tryb sterowany przez window.__numMode)
     window.__calls = []; window.__numMode = "ok"; let n = 0;
-    if (!localStorage.getItem("sk_set_v2")) localStorage.setItem("sk_set_v2", JSON.stringify({ onb: { done: 1 } })); // ten blok testuje numerację, nie kreator 7777 (blok 11)
+    if (!localStorage.getItem("sk_set_v2")) localStorage.setItem("sk_set_v2", JSON.stringify({ onb: { done: 1 }, plac: { szczelne: false } })); // ten blok testuje numerację, nie kreator 7777 (blok 11) ani Plac (blok 15)
     window.__cloudPunkty = { add: async () => ({}), update: async (id, patch) => { window.__calls.push(["update", id, patch]); }, assign: async () => {}, setNumeracja: async (v) => { window.__calls.push(["numeracja", v]); localStorage.setItem("sk_num_punkt", v ? "1" : "0"); } };
     window.__cloudNumer = { rezerwuj: async (rodzaj, punkt) => { window.__calls.push(["rezerwuj", rodzaj, punkt]); if (window.__numMode === "offline") return { offline: true }; if (window.__numMode === "stara") return { stara: true }; n++; return { nr: `${rodzaj}/KOS/2026/12/${String(n).padStart(4, "0")}` }; } };
   });
@@ -377,7 +380,8 @@ console.log("SkupOS e2e");
     await p.goto(URL); await p.waitForTimeout(1500);
     return { ctx, p, errs };
   };
-  const owner = { sk_co_v2: JSON.stringify({ name: "Skup Nowak", nip: "", bdo: "", addr: "" }), sk_users_v2: JSON.stringify([{ id: "u_o", login: "o", pass: "", name: "Wojtek", role: "owner" }]), sk_session_v2: JSON.stringify("u_o") };
+  // blok 11 sprawdza kreator 7777 z klasycznym przyjęciem; przy włączonym Placu (domyślnie) „pierwsze przyjęcie” otwiera nowe auto — blok 15
+  const owner = { sk_set_v2: JSON.stringify({ plac: { szczelne: false } }), sk_co_v2: JSON.stringify({ name: "Skup Nowak", nip: "", bdo: "", addr: "" }), sk_users_v2: JSON.stringify([{ id: "u_o", login: "o", pass: "", name: "Wojtek", role: "owner" }]), sk_session_v2: JSON.stringify("u_o") };
   const kreator = (p) => p.getByRole("dialog", { name: "Pierwsze uruchomienie" });
   { const { ctx, p, errs } = await cloudCtx(owner);
     ok("Chmura, nowa firma: kreator otwiera się sam (krok 1 z 3)", await kreator(p).isVisible() && await p.getByText("Krok 1 z 3").isVisible());
@@ -446,7 +450,7 @@ console.log("SkupOS e2e");
     ok("Podgląd (local): kreator się nie pokazuje", !(await kreator(p).count()));
     await ctx.close(); }
   { // pracownik nowej firmy: powitanie do pierwszego przyjęcia
-    const seed = { ...owner, sk_set_v2: JSON.stringify({ onb: { done: 1 } }), sk_users_v2: JSON.stringify([{ id: "u_o", login: "o", pass: "", name: "Wojtek", role: "owner" }, { id: "u_k", login: "k", pass: "", name: "Kasia Nowak", role: "pracownik" }]), sk_session_v2: JSON.stringify("u_k") };
+    const seed = { ...owner, sk_set_v2: JSON.stringify({ onb: { done: 1 }, plac: { szczelne: false } }), sk_users_v2: JSON.stringify([{ id: "u_o", login: "o", pass: "", name: "Wojtek", role: "owner" }, { id: "u_k", login: "k", pass: "", name: "Kasia Nowak", role: "pracownik" }]), sk_session_v2: JSON.stringify("u_k") };
     const { ctx, p, errs } = await cloudCtx(seed);
     ok("Pracownik: powitanie „Witaj w zespole, Kasia” + „Twoje pierwsze”", await p.getByText("Witaj w zespole, Kasia").isVisible() && await p.getByText("Twoje pierwsze — zacznij tutaj").isVisible());
     ok("Pracownik: bez kreatora właściciela i bez zerowych liczników", !(await kreator(p).count()) && !(await p.getByText("Przyjęcia dziś").count()));
@@ -566,6 +570,117 @@ console.log("SkupOS e2e");
   ok("Magazyn: wariant nie jest osobnym materiałem na placu", ix < 0 && st.war > 0, JSON.stringify(st) + " | " + mag.slice(0, 200).replace(/\n/g, " / ") + " …" + mag.slice(Math.max(0, ix - 150), ix + 40).replace(/\n/g, " / "));
   ok("Cennik: brak błędów JS", errs.length === 0, errs.join(" | "));
   await ctx.close();
+}
+{ // 15. Plac (101): karta wizyty Stal+Kolor → brutto → 2 kolory → tara → kasa → jedno FPO → wypłacona; bez karty nie zważysz; druga wypłata odrzucona
+  const { ctx, p, errs } = await fresh(null, { szczelne: true });
+  const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
+  const foto = async () => { await p.locator('.sk-waz input[type=file]').setInputFiles({ name: "w.png", mimeType: "image/png", buffer: PNG }); await p.waitForTimeout(400); };
+  const metal = async (re) => { const b = p.locator(".sk-waz button").filter({ hasText: re }).first(); if (!(await b.count())) { await p.getByRole("button", { name: /Więcej metali/ }).click(); await p.waitForTimeout(250); } await p.locator(".sk-waz button").filter({ hasText: re }).first().click(); await p.waitForTimeout(250); };
+  const cyfry = async (s) => { for (const d of s) await p.getByRole("button", { name: d === "," ? "Cyfra ," : "Cyfra " + d }).click(); };
+  // stały klient FPO z historii + jego wcześniejsza wizyta (tara 1800 kg); ustawienie „zdjęcie zawsze”, bez zdjęcia kabiny (sprawdzamy regułę „zawsze”)
+  const P = await p.evaluate(() => {
+    const KL = (plate, nazwisko) => { const tx = JSON.parse(localStorage.getItem("sk_tx_v2")); const wz = tx.find((x) => x.osoba && x.osoba.adres && x.zrodlo && x.pos && x.pos.length);
+    tx.unshift({ ...wz, id: "kl_" + nazwisko, no: "FPO/2026/11/9" + nazwisko.length, ts: Date.now() - 5 * 86400000, plate, punkt: "pk_kos", osoba: { ...wz.osoba, imie: "Jan", nazwisko }, kind: "FPO" });
+    localStorage.setItem("sk_tx_v2", JSON.stringify(tx)); return plate; };
+    const t = { plate: KL("GD 7E2E1", "Testowy") };
+    const w = JSON.parse(localStorage.getItem("sk_plac_v1")).filter((x) => x.plate !== t.plate);
+    w.push({ id: "e2e_hist", no: 60, kolor: 3, plate: t.plate, typ: "stal", status: "wyplacona", punkt: "pk_kos", ts: Date.now() - 3 * 86400000, kto: "u_demo_ania", alerty: [], waz: [{ id: "e2e_h1", rodzaj: "tara", w: 1800, ts: Date.now() - 3 * 86400000, kto: "u_demo_ania" }] });
+    localStorage.setItem("sk_plac_v1", JSON.stringify(w));
+    const s = JSON.parse(localStorage.getItem("sk_set_v2") || "{}"); s.plac = { ...(s.plac || {}), szczelne: true, zdjecia: "zawsze", kabina: false }; localStorage.setItem("sk_set_v2", JSON.stringify(s));
+    return t.plate;
+  });
+  await p.reload(); await p.waitForTimeout(1500);
+  // „+” w dolnym pasku = nowa karta auta, nie kreator z wagą luzem
+  await p.getByRole("button", { name: "Nowe auto" }).first().click(); await p.waitForTimeout(500);
+  ok("Plac: „+” zakłada kartę auta (nie ma kreatora z wagą luzem)", await p.getByLabel("Tablica rejestracyjna").isVisible() && !(await p.getByText(/Krok \d z 4/).count()));
+  await p.getByLabel("Tablica rejestracyjna").fill(P);
+  ok("Plac (właściciel, wszystkie punkty): bez wyboru placu karta się nie założy", await p.getByText("Który plac?").isVisible() && await p.getByRole("button", { name: "Stal + Kolor" }).isDisabled());
+  await p.getByRole("button", { name: "Kościerzyna", exact: true }).last().click(); await p.getByRole("button", { name: "Stal + Kolor" }).click(); await p.waitForTimeout(500);
+  const W0 = await p.evaluate((P) => JSON.parse(localStorage.getItem("sk_plac_v1")).find((x) => x.plate === P && x.status === "otwarta"), P);
+  ok("Plac: karta z numerem 1–99 i typem Stal + Kolor", W0 && W0.no >= 1 && W0.no <= 99 && W0.typ === "oba" && (await p.getByText("Daj kierowcy kartkę nr").isVisible()), JSON.stringify(W0 && { no: W0.no, typ: W0.typ }));
+  await p.getByRole("button", { name: "Gotowe" }).click(); await p.waitForTimeout(400);
+  // drugi raz to samo auto → zablokowane
+  await p.getByRole("button", { name: "Nowe auto" }).first().click(); await p.waitForTimeout(400); await p.getByLabel("Tablica rejestracyjna").fill(P); await p.waitForTimeout(200);
+  ok("Plac: to samo auto drugi raz — blokada („już jest na placu”)", await p.getByText(/już jest na placu/).isVisible() && await p.getByRole("button", { name: "Stal + Kolor" }).isDisabled());
+  await p.keyboard.press("Escape"); await p.waitForTimeout(400);
+  // „Waż” = najpierw wybór karty
+  await p.getByRole("button", { name: "Waż", exact: true }).click(); await p.waitForTimeout(400);
+  ok("Plac: „Waż” najpierw pyta o kartę (bez karty nie zważysz)", await p.getByText("Które auto ważysz?").isVisible());
+  await p.getByRole("button", { name: `Waż kartę ${W0.no}, ${P}` }).click(); await p.waitForTimeout(500);
+  await p.getByRole("button", { name: /Waż brutto/ }).click(); await p.waitForTimeout(400);
+  await cyfry("3200"); await p.getByRole("button", { name: "Zapisz", exact: true }).click(); await p.waitForTimeout(250);
+  ok("Plac: zdjęcie „zawsze” — zapis bez zdjęcia odrzucony", await p.getByText(/Zrób zdjęcie/).isVisible() && !(await p.getByRole("button", { name: "Tak", exact: true }).count()));
+  await foto(); await p.getByRole("button", { name: "Zapisz", exact: true }).click(); await p.waitForTimeout(300);
+  ok("Plac: potwierdzenie przed zapisem („… → nr X, tablica?”)", await p.getByText(new RegExp(`→ nr ${W0.no}, ${P.replace(/\s/g, "\\s")}\\?`)).isVisible());
+  await p.getByRole("button", { name: "Tak", exact: true }).click(); await p.waitForTimeout(500);
+  // kolor 1: mosiądz w Koszu 3 (tara 24), był na aucie przy brutto → odejmie się od stali
+  await p.getByRole("button", { name: "Waż", exact: true }).click(); await p.waitForTimeout(300); await p.getByRole("button", { name: `Waż kartę ${W0.no}, ${P}` }).click(); await p.waitForTimeout(400);
+  await p.getByRole("button", { name: /Waż kolor/ }).click(); await p.waitForTimeout(400);
+  await metal(/^Mosiądz/);
+  await p.locator(".sk-waz button").filter({ hasText: /^Kosz 3/ }).click(); await cyfry("70"); await foto();
+  await p.getByRole("button", { name: "Zapisz", exact: true }).click(); await p.waitForTimeout(300); await p.getByRole("button", { name: "Tak", exact: true }).click(); await p.waitForTimeout(500);
+  // kolor 2: miedź mix 28,50 przy cenniku 27,00 (+5,6% > 3%) → bez powodu nie zapisze
+  await p.getByRole("button", { name: "Waż", exact: true }).click(); await p.waitForTimeout(300); await p.getByRole("button", { name: `Waż kartę ${W0.no}, ${P}` }).click(); await p.waitForTimeout(400);
+  await p.getByRole("button", { name: /Waż kolejny kolor/ }).click(); await p.waitForTimeout(400);
+  await metal(/^Miedź mix/);
+  await p.getByTitle("Zmień cenę").click(); await p.getByLabel("Cena za kg").fill("28,50"); await p.keyboard.press("Enter"); await p.waitForTimeout(200);
+  await p.locator(".sk-waz input[type=checkbox]").uncheck(); await cyfry("30"); await foto();
+  await p.getByRole("button", { name: "Zapisz", exact: true }).click(); await p.waitForTimeout(250);
+  ok("Plac: cena ponad cennik > 3% — bez powodu nie zapisze", await p.getByText(/wybierz powód/).isVisible());
+  await p.locator(".sk-waz button", { hasText: "Stały klient" }).click(); await p.getByRole("button", { name: "Zapisz", exact: true }).click(); await p.waitForTimeout(300); await p.getByRole("button", { name: "Tak", exact: true }).click(); await p.waitForTimeout(500);
+  // tara 1700 przy historii 1800 → alert
+  await p.getByRole("button", { name: "Waż", exact: true }).click(); await p.waitForTimeout(300); await p.getByRole("button", { name: `Waż kartę ${W0.no}, ${P}` }).click(); await p.waitForTimeout(400);
+  await p.getByRole("button", { name: /Waż tarę/ }).click(); await p.waitForTimeout(400); await cyfry("1700"); await foto();
+  await p.getByRole("button", { name: "Zapisz", exact: true }).click(); await p.waitForTimeout(300);
+  ok("Plac: tara historyczna — „zwykle 1 800 kg, dziś 1 700 kg (−100 kg)”", await p.getByText(/zwykle 1\s?800 kg, dziś 1\s?700 kg \(−100 kg\)/).isVisible());
+  await p.getByRole("button", { name: "Tak", exact: true }).click(); await p.waitForTimeout(600);
+  const W1 = await p.evaluate((id) => JSON.parse(localStorage.getItem("sk_plac_v1")).find((x) => x.id === id), W0.id);
+  ok("Plac: po tarze karta sama idzie do kasy; alerty tary i ceny zapisane", W1.status === "do_wyplaty" && W1.alerty.some((a) => a.typ === "tara") && W1.alerty.some((a) => a.typ === "cena" && /Stały klient/.test(a.txt)), JSON.stringify({ st: W1.status, al: W1.alerty.map((a) => a.typ) }));
+  ok("Plac: zdjęcia w IndexedDB, w karcie tylko znacznik", W1.waz.every((z) => z.foto === "idb"), JSON.stringify(W1.waz.map((z) => z.foto)));
+  // dwie kasy naraz (dwie karty przeglądarki): obie otwierają tę samą kartę, płaci jedna
+  const p2 = await ctx.newPage(); await p2.route(/fonts\.g|supabase\.co|anthropic/, (r) => r.abort()); await p2.goto(URL); await p2.waitForTimeout(1500);
+  for (const q of [p, p2]) { await q.locator("nav button:visible", { hasText: "Szef" }).click(); await q.waitForTimeout(300); await q.locator(".sk-kat-item", { hasText: "Plac" }).first().click(); await q.waitForTimeout(400); await q.getByRole("button", { name: "Do kasy", exact: true }).click(); await q.waitForTimeout(400); await q.getByRole("button", { name: `Wypłać kartę ${W0.no}, ${P}` }).click(); await q.waitForTimeout(700); }
+  ok("Kasa: dane stałego klienta z karty (po tablicy), wagi zablokowane", await p.getByText(/Kasa · karta/).isVisible() && !(await p.getByRole("button", { name: /Dodaj metal/ }).count()) && !(await p.getByRole("button", { name: "Usuń pozycję" }).count()));
+  for (const q of [p, p2]) { if (!(await q.getByText("jak ostatnio").count()) && await q.getByRole("button", { name: "Własne gospodarstwo domowe" }).count()) await q.getByRole("button", { name: "Własne gospodarstwo domowe" }).click(); await q.evaluate(() => [...document.querySelectorAll("input[type=checkbox]")].forEach((x) => { if (!x.checked) x.click(); })); }
+  const n0 = await txCount(p);
+  await p.locator("button").filter({ hasText: /Zapisz przyjęcie/ }).last().click(); await p.waitForTimeout(1600);
+  const t = await p.evaluate(() => JSON.parse(localStorage.getItem("sk_tx_v2"))[0]);
+  const W2 = await p.evaluate((id) => JSON.parse(localStorage.getItem("sk_plac_v1")).find((x) => x.id === id), W0.id);
+  const stal = t.pos.find((q) => q.g === "FE"), mos = t.pos.find((q) => q.n === "Mosiądz"), cu = t.pos.find((q) => q.n === "Miedź mix");
+  // netto stali = 3200 − 1700 − (70 − 24 mosiądz był na aucie) = 1454; mosiądz 70 − 24 = 46; miedź 30 × 28,50
+  ok("Kasa: jedno FPO na całą wizytę — stal netto 1454 kg, mosiądz 46 kg (−Kosz 3), miedź 30 kg × 28,50", t.kind === "FPO" && t.wizyta === W0.id && t.pos.length === 3 && stal && stal.w === 1454 && stal.brutto === 3200 && stal.tara === 1700 && stal.zAuta === 46 && mos && mos.w === 46 && mos.taraPoj === 24 && cu && cu.w === 30 && cu.price === 28.5 && cu.powod === "Stały klient", JSON.stringify(t.pos.map((q) => [q.n, q.w, q.price])));
+  ok("Kasa: karta wypłacona; przyjęcie w punkcie karty, cena i wagowy z ważenia", W2.status === "wyplacona" && W2.txId === t.id && t.punkt === "pk_kos" && cu.cennik === 27 && cu.kto && (await txCount(p)) === n0 + 1, JSON.stringify({ st: W2.status }));
+  await p2.waitForTimeout(800); await p2.locator("button").filter({ hasText: /Zapisz przyjęcie/ }).last().click(); await p2.waitForTimeout(1200);
+  ok("Kasa: druga wypłata tej samej karty odrzucona (druga kasa)", (await p2.getByText(/druga wypłata niemożliwa/).isVisible()) && (await txCount(p2)) === n0 + 1);
+  await p2.close();
+  await p.getByRole("button", { name: "Zamknij" }).first().click().catch(() => {}); await p.keyboard.press("Escape").catch(() => {}); await p.waitForTimeout(400);
+  ok("Plac: wypłacona karta znika z placu", !(await p.getByRole("button", { name: new RegExp(`^Karta ${W0.no}, `) }).count()));
+  ok("Plac: brak błędów JS", errs.length === 0, errs.join(" | "));
+  await ctx.close();
+}
+{ // 15b. Plac: pracownik nie zmieni zapisanej wagi (tylko „Cofnij” 30 s), korekta kierownika z powodem → dziennik + alert
+  const { ctx, p, errs } = await fresh("pracownik", { szczelne: true });
+  await p.locator("nav button:visible", { hasText: "Plac" }).click(); await p.waitForTimeout(500);
+  await p.locator(".sk-plac button[aria-label^='Karta 1, ']").first().click(); await p.waitForTimeout(500);
+  ok("Pracownik: brak korekty i anulowania zapisanego ważenia", !(await p.getByRole("button", { name: /^Korekta:/ }).count()) && !(await p.getByRole("button", { name: /^Cofnij/ }).count()) && !(await p.getByRole("button", { name: "Anuluj kartę" }).count()));
+  ok("Pracownik na Placu: brak cen sprzedaży i marży", !/marż|huta|sprzeda/i.test(await p.locator("body").innerText()));
+  await p.keyboard.press("Escape"); await p.waitForTimeout(300);
+  // świeże ważenie pracownika → „Cofnij” jest (30 s), potem znika
+  await p.evaluate(() => { const w = JSON.parse(localStorage.getItem("sk_plac_v1")); const c = w.find((x) => x.no === 6 && x.punkt === "pk_kos"); c.waz.push({ id: "e2e_c", rodzaj: "brutto", matId: "m_fe1", n: "Złom stalowy wsadowy", g: "FE", w: 2000, price: 1.2, cennik: 1.2, ts: Date.now(), kto: "u_t" }); localStorage.setItem("sk_plac_v1", JSON.stringify(w)); });
+  await p.reload(); await p.waitForTimeout(1500); await p.locator("nav button:visible", { hasText: "Plac" }).click(); await p.waitForTimeout(400);
+  await p.locator(".sk-plac button[aria-label^='Karta 6, ']").first().click(); await p.waitForTimeout(400);
+  ok("Pracownik: „Cofnij” przez 30 s od swojego zapisu", await p.getByRole("button", { name: /^Cofnij \d+ s/ }).isVisible());
+  ok("Plac (pracownik): brak błędów JS", errs.length === 0, errs.join(" | "));
+  await ctx.close();
+  const k = await fresh("operator", { szczelne: true });
+  await k.p.locator("nav button:visible", { hasText: "Plac" }).click(); await k.p.waitForTimeout(400);
+  await k.p.locator(".sk-plac button[aria-label^='Karta 1, GKS 12345']").first().click(); await k.p.waitForTimeout(400);
+  await k.p.getByRole("button", { name: /^Korekta:/ }).first().click(); await k.p.getByLabel("Poprawna masa").fill("3400");
+  ok("Kierownik: korekta bez powodu zablokowana", await k.p.getByRole("button", { name: "Zapisz korektę" }).isDisabled());
+  await k.p.getByLabel("Powód korekty").fill("Źle odczytana waga"); await k.p.getByRole("button", { name: "Zapisz korektę" }).click(); await k.p.waitForTimeout(500);
+  const kc = await k.p.evaluate(() => { const w = JSON.parse(localStorage.getItem("sk_plac_v1")).find((x) => x.no === 1 && x.punkt === "pk_kos"); const z = w.waz[0]; const log = JSON.parse(localStorage.getItem("sk_audit_v1") || "[]"); return { w: z.w, kor: z.korekty, al: w.alerty.map((a) => a.typ), log: log[0] && log[0].a }; });
+  ok("Kierownik: korekta zapisana z historią (przed/po/powód), alert do właściciela, wpis w dzienniku", kc.w === 3400 && kc.kor && kc.kor[0].przed === 3450 && kc.kor[0].powod === "Źle odczytana waga" && kc.al.includes("korekta") && kc.log === "Korekta ważenia", JSON.stringify(kc));
+  await k.ctx.close();
 }
 if (przywrocono) console.log(`  (Chrome file:// zgubił pamięć przy przeładowaniu ${przywrocono}× — przywrócona przez test, nie przez aplikację)`);
 await browser.close();

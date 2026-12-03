@@ -334,7 +334,9 @@ export function WorkerHome({ tx, setViewDoc, openIntake, zadania, setZadania, cu
   const done = (id) => { buzz(10); setZadania && setZadania((zadania || []).map((z) => (z.id === id ? { ...z, status: "done", doneAt: Date.now() } : z))); };
   // 7777: powitanie, dopóki ta osoba nie zapisała na tym telefonie pierwszego przyjęcia (znacznik ustawia commitIntake)
   const uidKey = "sk_pierwsze_" + ((currentUser && currentUser.id) || "x");
-  const nowy = useMemo(() => { try { return !!canIntake && !localStorage.getItem(uidKey); } catch (e) { return false; } }, [uidKey, canIntake, tx.length]);
+  // znika też, gdy ta osoba ma już przyjęcia w punkcie (inny telefon), a kierownikowi — gdy punkt w ogóle ma przyjęcia
+  const meId = currentUser && currentUser.id, kier = currentUser && currentUser.role === "operator";
+  const nowy = useMemo(() => { try { return !!canIntake && !localStorage.getItem(uidKey) && !(kier && tx.length) && !tx.some((t) => t.kto && t.kto === meId); } catch (e) { return false; } }, [uidKey, canIntake, tx, kier, meId]);
   const imie = String((currentUser && currentUser.name) || "").split(" ")[0];
   return (
     <Screen>

@@ -39,7 +39,8 @@ export function CenySpecjalne({ tx, users = [], ludzie = {} }) {
   const perKto = useMemo(() => {
     const m = new Map();
     txOk.forEach((t) => { const k = t.kto || ""; const o = m.get(k) || { k, tx: 0, spec: [], dopl: 0, kg: 0 }; o.tx++; m.set(k, o); });
-    wpisy.forEach((x) => { const k = x.t.kto || ""; const o = m.get(k); o.spec.push(x); o.dopl = r2(o.dopl + (x.dopl || 0)); o.kg += +x.p.w || 0; });
+    // Plac (101): cenę ustala wagowy — pozycja niesie jego id (p.kto); kasjer to t.kto
+    wpisy.forEach((x) => { const k = x.p.kto || x.t.kto || ""; const o = m.get(k) || (m.set(k, { k, tx: 0, spec: [], dopl: 0, kg: 0 }), m.get(k)); o.spec.push(x); o.dopl = r2(o.dopl + (x.dopl || 0)); o.kg += +x.p.w || 0; });
     return [...m.values()].filter((o) => o.spec.length).sort((a, b) => b.dopl - a.dopl);
   }, [txOk, wpisy]);
   const allTx = txOk.length || 1;

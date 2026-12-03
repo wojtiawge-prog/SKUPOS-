@@ -1,6 +1,6 @@
 // SkupOS — „Nowe przyjęcie”: kreator 1:1 jak w podglądzie v2 — Klient (lista stałych klientów) → Metal (kafelki) → Waga (duża liczba + klawiatura) → Podsumowanie.
 // Logika (walidacja FPO/KPO, dane do commitIntake, ostrzeżenia, stały klient po tablicy) bez zmian względem starego Intake.
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { ChevronLeft, X, User, Building2, BadgeCheck, ChevronRight, Camera, Check, Trash2, Plus, AlertTriangle, Search, Delete, UserPlus, Pencil } from "lucide-react";
 import { cn, ICON, buzz, MetalDot, FilterChip, ago } from "./kit.jsx";
@@ -14,15 +14,16 @@ const fieldStyle = { background: "var(--surface)", color: "var(--text)", fontFam
 const plN = (n) => new Intl.NumberFormat("pl-PL", { maximumFractionDigits: 0 }).format(Math.round(n || 0)) + " zł";
 const pl2 = (n) => (+n || 0).toLocaleString("pl-PL", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-export function IntakeWizard({ materials, mm, company, onClose, commitIntake, tx }) {
+// wizyta (Plac, 101): kasa wypłaca kartę auta — pozycje i masy z ważeń są zablokowane (nie da się dopisać wagi „luzem”), kasa uzupełnia tylko klienta i płatność.
+export function IntakeWizard({ materials, mm, company, onClose, commitIntake, tx, wizyta }) {
   const reduce = useReducedMotion();
   const { uid, r2, kg, pln, lineVal, resizeImage, DocOverlay, PAY, C, fnorm } = L;
   // ── stan (jak w starym Intake) ──
   const [kind, setKind] = useState("FPO");
   const [osoba, setOsoba] = useState({ imie: "", nazwisko: "", adres: "", dowod: "", scanned: false });
   const [firma, setFirma] = useState({ nazwa: "", nip: "" });
-  const [plate, setPlate] = useState("");
-  const [pos, setPos] = useState([]);
+  const [plate, setPlate] = useState(() => (wizyta && wizyta.plate) || "");
+  const [pos, setPos] = useState(() => (wizyta ? (wizyta.pos || []).map((p) => ({ ...p, rid: L.uid() })) : []));
   const [payment, setPayment] = useState("gotowka");
   const [photo, setPhoto] = useState(false);
   const [zrodlo, setZrodlo] = useState("");
@@ -45,7 +46,7 @@ export function IntakeWizard({ materials, mm, company, onClose, commitIntake, tx
   const [formMode, setFormMode] = useState(false);
   const [cq, setCq] = useState("");
   const [priceEdit, setPriceEdit] = useState(false);
-  const go = (s) => { setDir(s > step ? 1 : -1); setStep(s); setErr(""); buzz(6); };
+  const go = (s0) => { const s = wizyta && (s0 === 1 || s0 === 2) ? (s0 > step ? 3 : 0) : s0; setDir(s > step ? 1 : -1); setStep(s); setErr(""); buzz(6); };
 
   const numI = (x) => { const n = parseFloat(x); return isNaN(n) ? 0 : n; };
   const total = r2(pos.reduce((a, p) => a + r2(numI(p.w) * numI(p.price)), 0));
@@ -103,13 +104,13 @@ export function IntakeWizard({ materials, mm, company, onClose, commitIntake, tx
     const data = { kind, payment, plate: plate.trim().toUpperCase(), pos: pos.map(({ rid, ...r }) => ({ ...r, w: numI(r.w), price: numI(r.price) })), ...(photo ? { photo } : {}), ...(kind === "FPO" ? { osoba, zrodlo: zrodlo.trim(), osw: true, ...(produkt.trim() ? { produkt: produkt.trim() } : {}), ...(uwagi.trim() ? { uwagi: uwagi.trim() } : {}) } : { firma }) };
     setBusy(true);
     let t;
-    try { t = await commitIntake(data); } finally { setBusy(false); }
+    try { t = await commitIntake(wizyta ? { ...data, wizyta: wizyta.id } : data); } catch (e) { setBusy(false); return fail((e && e.message) || "Nie udało się zapisać.", 3); }
+    setBusy(false);
     setErr("");
     setSaved(t);
     buzz([18, 50, 18]);
     setTimeout(() => setResult(t), reduce ? 50 : 750);
   };
-  if (result) return React.createElement(DocOverlay, { tx: result, company, onClose, onNew: () => { setResult(null); setSaved(null); setOsoba({ imie: "", nazwisko: "", adres: "", dowod: "", scanned: false }); setFirma({ nazwa: "", nip: "" }); setPlate(""); setPos([]); setPhoto(false); setZrodlo(""); setProdukt(""); setUwagi(""); setOswOk(false); setErr(""); setStep(0); setFormMode(false); setCq(""); }, created: true });
 
 
   // ── stali klienci z historii (najczęściej przyjeżdżający) ──
@@ -139,6 +140,17 @@ export function IntakeWizard({ materials, mm, company, onClose, commitIntake, tx
     const ok = t.osoba ? !!((t.osoba.imie || "").trim() && (t.osoba.nazwisko || "").trim() && (t.osoba.adres || "").trim()) : !!(t.firma && (t.firma.nazwa || "").trim() && (t.firma.nip || "").trim());
     if (ok) { setFormMode(false); go(1); } else setFormMode(true);
   };
+  // kasa karty (Plac): stały klient po tablicy z karty — dane, źródło i płatność jak ostatnio, od razu podsumowanie
+  const autoRef = useRef(false);
+  useEffect(() => {
+    if (!wizyta || autoRef.current) return; autoRef.current = true;
+    const p = (wizyta.plate || "").replace(/\s/g, "").toUpperCase(); if (!p) return;
+    // tablica ≠ tożsamość: sam podpinamy tylko jednego pasującego klienta; przy kilku (ojciec/syn, auto firmowe) kasjer wybiera z listy zawężonej do tej tablicy
+    const m = clients.filter((x) => (x.t.plate || "").replace(/\s/g, "").toUpperCase() === p);
+    if (m.length === 1) pickClient(m[0]); else if (m.length > 1) setCq(wizyta.plate);
+  }, []); // eslint-disable-line
+  // wynik zapisu: po wszystkich hookach (React #300 — inaczej mniej hooków w tym renderze)
+  if (result) return React.createElement(DocOverlay, { tx: result, company, onClose, onNew: wizyta ? onClose : () => { setResult(null); setSaved(null); setOsoba({ imie: "", nazwisko: "", adres: "", dowod: "", scanned: false }); setFirma({ nazwa: "", nip: "" }); setPlate(""); setPos([]); setPhoto(false); setZrodlo(""); setProdukt(""); setUwagi(""); setOswOk(false); setErr(""); setStep(0); setFormMode(false); setCq(""); }, created: true });
   const clientName = (kind === "FPO" ? `${osoba.imie} ${osoba.nazwisko}` : firma.nazwa).trim();
   const activePos = pos.find((p) => p.rid === active) || pos[pos.length - 1];
   const key = (k) => {
@@ -166,7 +178,7 @@ export function IntakeWizard({ materials, mm, company, onClose, commitIntake, tx
         <div className="px-4 pb-3" style={{ paddingTop: "max(12px, env(safe-area-inset-top))" }}>
           <div className="flex items-center gap-2 h-12">
             <button onClick={() => (step === 0 ? (formMode ? setFormMode(false) : onClose()) : go(step - 1))} aria-label="Wstecz" className="press h-12 w-12 -ml-1 grid place-items-center rounded-full border-0 cursor-pointer bg-transparent" style={{ color: "var(--muted)" }}><ChevronLeft {...ICON} size={24} /></button>
-            <div className="flex-1 text-center"><div className="text-[13px]" style={{ color: "var(--muted)" }}>Krok {step + 1} z 4</div><div className="text-[16px] font-semibold" style={{ color: "var(--text)" }}>{STEPS[step]}</div></div>
+            <div className="flex-1 text-center"><div className="text-[13px]" style={{ color: "var(--muted)" }}>{wizyta ? `Kasa · karta ${wizyta.no}${wizyta.plate ? " · " + wizyta.plate : ""}` : `Krok ${step + 1} z 4`}</div><div className="text-[16px] font-semibold" style={{ color: "var(--text)" }}>{STEPS[step]}</div></div>
             <button onClick={onClose} aria-label="Zamknij" className="press h-12 w-12 -mr-1 grid place-items-center rounded-full border-0 cursor-pointer bg-transparent" style={{ color: "var(--muted)" }}><X {...ICON} size={22} /></button>
           </div>
           <div className="mt-2 grid grid-cols-4 gap-1.5">
@@ -355,16 +367,16 @@ export function IntakeWizard({ materials, mm, company, onClose, commitIntake, tx
                       <AnimatePresence initial={false}>
                         {pos.map((p) => (
                           <motion.div key={p.rid} layout initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} className="rounded-card flex items-center gap-3 pl-3.5 pr-1.5 py-2" style={{ background: "var(--surface)" }}>
-                            <button onClick={() => { setActive(p.rid); go(2); }} aria-label={`Zmień wagę: ${p.n}`} className="flex-1 min-w-0 flex items-center gap-3 border-0 bg-transparent cursor-pointer text-left p-0 py-1.5">
+                            <button disabled={!!wizyta} onClick={() => { if (wizyta) return; setActive(p.rid); go(2); }} aria-label={wizyta ? p.n : `Zmień wagę: ${p.n}`} className="flex-1 min-w-0 flex items-center gap-3 border-0 bg-transparent cursor-pointer text-left p-0 py-1.5">
                               <MetalDot g={p.g} />
-                              <div className="flex-1 min-w-0"><div className="font-medium truncate text-[15px]" style={{ color: "var(--text)" }}>{p.n}</div><div className="text-[13px] tnum" style={{ color: numI(p.w) > 0 ? "var(--muted)" : "var(--amber)" }}>{kg(numI(p.w))} × {pl2(p.price)} zł</div></div>
+                              <div className="flex-1 min-w-0"><div className="font-medium truncate text-[15px]" style={{ color: "var(--text)" }}>{p.n}</div><div className="text-[13px] tnum" style={{ color: numI(p.w) > 0 ? "var(--muted)" : "var(--amber)" }}>{kg(numI(p.w))} × {pl2(p.price)} zł{p.brutto != null && p.tara != null ? ` · ${kg(p.brutto)} − ${kg(p.tara)}${p.zAuta ? " − " + kg(p.zAuta) : ""}` : p.taraPoj ? ` · ${kg(p.brutto)} − pojemnik ${kg(p.taraPoj)}` : ""}</div></div>
                               <div className="font-semibold tnum text-[15px]" style={{ color: "var(--text)" }}>{pln(lineVal(p))}</div>
                             </button>
-                            <button onClick={() => del(p.rid)} aria-label="Usuń pozycję" className="press h-12 w-12 grid place-items-center rounded-full border-0 bg-transparent cursor-pointer" style={{ color: "var(--muted)" }}><Trash2 size={18} strokeWidth={1.6} /></button>
+                            {!wizyta && <button onClick={() => del(p.rid)} aria-label="Usuń pozycję" className="press h-12 w-12 grid place-items-center rounded-full border-0 bg-transparent cursor-pointer" style={{ color: "var(--muted)" }}><Trash2 size={18} strokeWidth={1.6} /></button>}
                           </motion.div>
                         ))}
                       </AnimatePresence>
-                      <button onClick={() => go(1)} className="press min-h-[52px] rounded-card border-0 bg-transparent cursor-pointer font-semibold flex items-center justify-center gap-2 text-[15px]" style={{ color: "var(--copper)" }}><Plus size={18} /> Dodaj metal</button>
+                      {!wizyta && <button onClick={() => go(1)} className="press min-h-[52px] rounded-card border-0 bg-transparent cursor-pointer font-semibold flex items-center justify-center gap-2 text-[15px]" style={{ color: "var(--copper)" }}><Plus size={18} /> Dodaj metal</button>}
                     </div>
                     <div className="text-[13px] mt-3 mb-2 px-1" style={{ color: "var(--muted)" }}>Płatność</div>
                     <div className="grid grid-cols-3 gap-2">
@@ -393,10 +405,10 @@ export function IntakeWizard({ materials, mm, company, onClose, commitIntake, tx
                         </label>
                       </>
                     )}
-                    <input id="tw-foto" type="file" accept="image/*" style={{ display: "none" }} onChange={async (e) => { const f = e.target.files && e.target.files[0]; if (!f) return; try { const url = await resizeImage(f); setPhoto(url); } catch (er) {} e.target.value = ""; }} />
-                    <button onClick={() => { if (photo) setPhoto(false); else document.getElementById("tw-foto").click(); }} className="press w-full mt-3 h-[52px] rounded-ctl border-0 cursor-pointer flex items-center justify-center gap-2 font-semibold text-[15px]" style={{ background: "var(--surface2)", color: photo ? "var(--green)" : "var(--text)" }}>
+                    {!wizyta && <input id="tw-foto" type="file" accept="image/*" style={{ display: "none" }} onChange={async (e) => { const f = e.target.files && e.target.files[0]; if (!f) return; try { const url = await resizeImage(f); setPhoto(url); } catch (er) {} e.target.value = ""; }} />}
+                    {!wizyta && <button onClick={() => { if (photo) setPhoto(false); else document.getElementById("tw-foto").click(); }} className="press w-full mt-3 h-[52px] rounded-ctl border-0 cursor-pointer flex items-center justify-center gap-2 font-semibold text-[15px]" style={{ background: "var(--surface2)", color: photo ? "var(--green)" : "var(--text)" }}>
                       {photo ? <><Check size={17} /> Zdjęcie dodane — dotknij, by usunąć</> : <><Camera size={17} /> Dodaj zdjęcie towaru</>}
-                    </button>
+                    </button>}
                   </div>
                   <div className="px-4 pt-2" style={{ paddingBottom: "max(14px, env(safe-area-inset-bottom))" }}>
                     <AnimatePresence>{err && <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="flex gap-2 items-center mb-2.5 px-3 py-2.5 rounded-ctl text-[14px] font-medium" style={{ background: "rgba(239,68,68,.12)", color: "var(--red)" }}><AlertTriangle size={16} className="shrink-0" />{err}</motion.div>}</AnimatePresence>
